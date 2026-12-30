@@ -1,0 +1,19 @@
+const T=require('/home/user/gltest/tscene.js');
+T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap'||this.id==='set3d')return {left:0,top:0,width:VW,height:VH};if(this.classList&&this.classList.contains('sq')){const i=[...this.parentNode.children].indexOf(this);const s=(Math.min(340,VW-20)-16)/5;const x0=(VW-(s*5+16))/2;return {left:x0+(i%5)*(s+4),top:150+Math.floor(i/5)*(s+4),width:s,height:s}}return gb.call(this)};");
+const which=process.argv[4]||'all';
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;const api=()=>F.loop.api;const $=q=>D.querySelector(q);
+ const wait3d=async()=>{await until(()=>D.getElementById('set3d')&&W.FML.loop,{max:4000,label:'set3d'});await sleep(250)};
+ if(which==='all'||which==='op'){let ow=0;for(const n of [1,2,3,5,9,50]){F.opPlay(n);await wait3d();const P=api().OP().P;
+   if(n===1||n===2)T.save('op_'+n+'_a.png');
+   if(P.t==='caesar'){for(let i=0;i<P.sh;i++)api().dial(1)}
+   else if(P.t==='lock'){if(n!==50){const wrong=[...'0123456789'].filter(d=>!P.code.includes(d)).slice(0,P.len).join('');for(const d of wrong)api().key(d);api().key('ok');await sleep(150);if(n===2)T.save('op_2_alarm.png')}for(const d of P.code)api().key(d);api().key('ok')}
+   else if(P.t==='sym'||P.t==='num'){for(const d of P.ans)api().key(d);api().key('ok')}
+   else if(P.t==='acro'){api().pick(P.opts.find(o=>o!==P.ans));api().pick(P.ans)}
+   await until(()=>$('#oP'),{label:'op win '+n+' '+P.t});await sleep(300);if(n===1||n===2)T.save('op_'+n+'_open.png');ow++;click($('#oP'));await sleep(30)}log('operation solved',ow)}
+ if(which==='all'||which==='pa'){F.paPlay(1);await wait3d();T.save('pa_1_a.png');for(let k=0;k<5;k++){const PA=api().PA();const wd=PA.words[PA.i];for(const ch of wd){const i=PA.pool.findIndex(t=>!t.used&&t.c===ch);await api().tapPool(i)}await sleep(10)}await sleep(300);T.save('pa_1_b.png');await until(()=>$('#aP'),{label:'peachy anagram'});log('anagrams done, peaches',W.FML&&1);click($('#aP'));
+  F.paPlay(2);await wait3d();{const PA=api().PA();for(const w of PA.words){api().tapCell(w.x,w.y);api().tapCell(w.x+w.dx*(w.w.length-1),w.y+w.dy*(w.w.length-1))}}await until(()=>$('#aP'),{label:'peachy ws'});log('word search done');click($('#aP'));await sleep(30)}
+ if(which==='all'||which==='bc'){for(const m of [1,3]){F.bcPlay(m);await wait3d();if(m===1)T.save('bc_1_a.png');let B=api().BC();let g=0,shot=0;while(!B.over&&g++<400){const P=B.players[B.turn];if(P.h){let acted=true;let k=0;while(acted&&k++<10){acted=false;for(let i=0;i<B.g.length&&!acted;i++){for(const a of ['challenge','claim']){if(B.g[i]&&(a==='claim'?B.g[i].o===-1:B.g[i].o>=0&&B.g[i].o!==B.turn)){if(api().act(a,i)){acted=true;break}}}}}if(m===1&&B.round===5&&shot===0){api().sel(7);await sleep(300);T.save('bc_1_b.png');shot=1}api().end()}await sleep(2);B=api().BC()}
+   await until(()=>$('#bA'),{label:'butter end'});await sleep(200);if(m===1)T.save('bc_1_c.png');log('butter',m,$('#mcard h2').textContent);click($('#bP'));D.querySelector('#mcard').innerHTML='';await sleep(80)}}
+ F.arcadeHome();await sleep(100);log('after leave',!!D.getElementById('set3d'));log('errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);log(errors.join('|'));process.exit(1)})`);

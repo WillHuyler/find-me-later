@@ -1,0 +1,3 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`(async()=>{await until(()=>$('#tPick'));const F=W.FML;F.subPlay(14);await sleep(80);api().SB().lvl=null;await sleep(60);for(let i=0;i<40;i++)api().step(1/60,{r:true});await sleep(40);fs.writeFileSync('snaps/sub14.png',$('#subc').toPNG());
+ F.terraPlay(24);await sleep(30);if($('#tlSkip'))click($('#tlSkip'));let x=$('#stage').outerHTML.replace('<svg id="stage"','<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" id="stage"');fs.writeFileSync('snaps/terra.svg',x);process.exit(0)})()`);

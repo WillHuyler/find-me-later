@@ -1,0 +1,12 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`
+function touch(el){const r={clientX:100,clientY:100,bubbles:true,pointerType:'touch'};el.dispatchEvent(new W.PointerEvent('pointerdown',r));el.dispatchEvent(new W.PointerEvent('pointerup',r));el.dispatchEvent(new W.MouseEvent('click',{bubbles:true}))}
+(async()=>{await until(()=>W.FML&&W.FML.arcadeHome);if(!W.PointerEvent){W.PointerEvent=class extends W.MouseEvent{constructor(t,o){super(t,o);this.pointerType=(o||{}).pointerType}}}
+ const ids=Object.keys(W.FML.GREG);const res=[];
+ for(const id of ids){W.FML.arcadeHome();await until(()=>$('#aList'));touch($('#aList'));await until(()=>D.querySelector('[data-gl]'));const b=D.querySelector('[data-gl="'+id+'"]');const m0=W.FML.mode;touch(b);await sleep(60);
+   const md=D.querySelector('#modal');const opened=W.FML.mode!=='pick'||(md&&md.classList.contains('on'));res.push(id+':'+(opened?W.FML.mode:'NOTHING'));if(md)md.classList.remove('on');W.FML.loop&&W.FML.loop.cleanup&&0}
+ log(res.join(' '));W.FML.arcadeHome();await until(()=>$('#aList'));touch($('#aList'));await until(()=>D.querySelector('[data-gl]'));const pw=$('#pickw');log('list container keeps its layout: position',pw.style.position,'overflow',pw.style.overflowY,'z',pw.style.zIndex,'touch',pw.style.touchAction);log('players tags',[...D.querySelectorAll('#pickw em')].map(e=>e.textContent).filter(t=>t!=='1 player').length,'two-player games of',D.querySelectorAll('#pickw em').length);log('not opened',res.filter(r=>r.endsWith('NOTHING')).length);
+ W.FML.arcadeHome();await until(()=>$('#aList'));touch($('#aList'));await until(()=>D.querySelector('[data-gll="sol"]'));touch(D.querySelector('[data-gll="sol"]'));await sleep(30);log('levels button opens picker',D.querySelector('#modal').classList.contains('on'),D.querySelector('#mcard').textContent.slice(0,30));
+ // a scroll gesture must not open a game
+ W.FML.arcadeHome();await until(()=>$('#aList'));touch($('#aList'));await until(()=>D.querySelector('[data-gl]'));const b=D.querySelector('[data-gl="butter"]');b.dispatchEvent(new W.PointerEvent('pointerdown',{clientX:100,clientY:100,bubbles:true}));b.dispatchEvent(new W.PointerEvent('pointerup',{clientX:100,clientY:180,bubbles:true}));await sleep(20);log('scroll ignored, still on list',!!D.querySelector('[data-gl]'));
+ log('errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);process.exit(1)})`);

@@ -1,0 +1,57 @@
+/* ================= ONE TINY FIX 3D: real wooden planks, metal screws and toolboxes on a workbench ================= */
+let FXR=null;
+async function fixG3Start(L,tray){if(S.m3gfx==='2d'||(TEST&&!window.FML_CCLIBS))return null;let THREE;try{[THREE]=await ccLibs()}catch(e){return null}
+ let cv=$('fxg');if(!cv){cv=document.createElement('canvas');cv.id='fxg';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block';$('stageWrap').insertBefore(cv,STAGE)}cv.style.display='block';
+ if(!FXR&&window.FML_CCRENDER)FXR=window.FML_CCRENDER(THREE);if(!FXR){try{FXR=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});FXR.toneMapping=THREE.ACESFilmicToneMapping;FXR.outputColorSpace=THREE.SRGBColorSpace}catch(e){cv.style.display='none';return null}}
+ try{return fixG3Build(THREE,L,tray)}catch(e){if(TEST)throw e;cv.style.display='none';return null}}
+function fixG3Build(THREE,L,tray){const scene=new THREE.Scene();scene.background=new THREE.Color('#2a1a10');const cam=new THREE.OrthographicCamera(0,360,0,-480,-2000,2000);cam.position.z=1000;
+ try{const pm=new THREE.PMREMGenerator(FXR);const es=new THREE.Scene();es.background=new THREE.Color('#3a2616');const mk=(c,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};mk('#fff1d6',-3,6,6,8,4);mk('#ffd29a',6,-3,4,5,5);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}catch(e){}
+ scene.add(new THREE.HemisphereLight('#fff4e0','#3a2010',scene.environment?.55:1.2));const key=new THREE.DirectionalLight('#fff0d8',2.4);key.position.set(-250,300,600);scene.add(key);const lamp=new THREE.PointLight('#ffcf8a',1.8,0,0);lamp.position.set(300,-60,260);scene.add(lamp);
+ // workbench: planked wood with pegboard dots
+ const bench=new THREE.Group();scene.add(bench);for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(46,1400,20),new THREE.MeshPhysicalMaterial({color:new THREE.Color('#5a3a22').offsetHSL(0,0,(i%3-1)*.025),roughness:.75,clearcoat:.25}));b.position.set(23+i*45,-240,-60);bench.add(b)}
+ const holeM=new THREE.MeshBasicMaterial({color:'#1a0f08'});const holeG=new THREE.CircleGeometry(3,10);for(let i=0;i<60;i++){const h=new THREE.Mesh(holeG,holeM);h.position.set(18+(i%10)*36,-(84+Math.floor(i/10)*52),-49);bench.add(h)}
+ const rrShape=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(r,0);s.lineTo(w-r,0);s.quadraticCurveTo(w,0,w,r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(r,h);s.quadraticCurveTo(0,h,0,h-r);s.lineTo(0,r);s.quadraticCurveTo(0,0,r,0);return s};
+ // planks
+ const plankTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');if(!x)return null;x.fillStyle='#ffffff';x.fillRect(0,0,256,128);for(let i=0;i<34;i++){x.strokeStyle=`rgba(90,50,20,${.08+Math.random()*.14})`;x.lineWidth=1+Math.random()*2.5;x.beginPath();const y=Math.random()*128;x.moveTo(0,y);for(let k=0;k<=8;k++)x.lineTo(k*32,y+Math.sin(k*.9+i)*4);x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
+ const plates=L.plates.map((p,pi)=>{const g=new THREE.ExtrudeGeometry(rrShape(p.w,p.h,12),{depth:10,bevelEnabled:true,bevelThickness:3,bevelSize:3,bevelSegments:3,curveSegments:6});g.computeBoundingBox();const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/120,uv.getY(i)/60);
+  const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:PLATECOL[p.t],map:plankTex,roughness:.55,clearcoat:.5,clearcoatRoughness:.3,transparent:true}));const grp=new THREE.Group();grp.add(m);m.position.set(p.x,-(p.y+p.h),0);
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(p.w,p.h),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.28,depthWrite:false}));sh.position.set(p.x+p.w/2+5,-(p.y+p.h/2)-6,-3);grp.add(sh);
+  grp.position.z=pi*16;scene.add(grp);return {grp,m,sh,fall:0,gone:false}});
+ // screws: coloured head, phillips cross, threaded shank that shows when it lifts
+ const headG=new THREE.CylinderGeometry(11,11.5,5,28);headG.rotateX(Math.PI/2);const domeG=new THREE.SphereGeometry(11,28,10,0,Math.PI*2,0,Math.PI/2);domeG.rotateX(Math.PI/2);domeG.scale(1,1,.35);
+ const crossG=new THREE.BoxGeometry(14,2.6,3);const shankG=new THREE.CylinderGeometry(3,2,26,12);shankG.rotateX(Math.PI/2);shankG.translate(0,0,-13);
+ const steel=new THREE.MeshPhysicalMaterial({color:'#c9ced8',metalness:1,roughness:.28});const dark=new THREE.MeshStandardMaterial({color:'#2b1a3d',roughness:.5});
+ const scM={};Object.keys(SCOL).forEach(k=>scM[k]=new THREE.MeshPhysicalMaterial({color:SCOL[k],metalness:.55,roughness:.22,clearcoat:1}));
+ const screws=L.screws.map((sc,i)=>{const g=new THREE.Group();const h=new THREE.Mesh(headG,scM[sc.c]);const d=new THREE.Mesh(domeG,scM[sc.c]);d.position.z=2.5;const c1=new THREE.Mesh(crossG,dark);c1.position.z=5.5;c1.rotation.z=Math.PI/4;const c2=c1.clone();c2.rotation.z=-Math.PI/4;const sh=new THREE.Mesh(shankG,steel);g.add(h,d,c1,c2,sh);g.position.set(sc.x,-sc.y,sc.p*16+16);scene.add(g);return {g,base:g.position.clone(),out:0,gone:false,fly:null}});
+ const glowM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false});const glow=new THREE.Mesh(new THREE.RingGeometry(15,19,40),glowM);glow.visible=false;scene.add(glow);
+ // toolboxes (two open slots) and the spare tray
+ const boxG=new THREE.ExtrudeGeometry(rrShape(148,50,10),{depth:14,bevelEnabled:true,bevelThickness:3,bevelSize:2,bevelSegments:2});const emptyM=new THREE.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.12,roughness:.4});
+ const boxM={};Object.keys(SCOL).forEach(k=>boxM[k]=new THREE.MeshPhysicalMaterial({color:SCOL[k],metalness:.35,roughness:.3,clearcoat:.8}));
+ const slotG=new THREE.CylinderGeometry(12,12,4,24);slotG.rotateX(Math.PI/2);const slotEmpty=new THREE.MeshStandardMaterial({color:'#000000',transparent:true,opacity:.25});const slotFull=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:.6,roughness:.2,clearcoat:1});
+ const boxes=[0,1].map(k=>{const g=new THREE.Group();const b=new THREE.Mesh(boxG,emptyM);g.add(b);const handle=new THREE.Mesh(new THREE.TorusGeometry(16,3,8,24,Math.PI),steel);handle.position.set(74,50,8);g.add(handle);const slots=[0,1,2].map(j=>{const s=new THREE.Mesh(slotG,slotEmpty);s.position.set(30+j*44,25,17);g.add(s);return s});g.position.set(k?192:20,-60,40);scene.add(g);return {g,b,slots}});
+ const trayG=new THREE.ExtrudeGeometry(rrShape(tray*48+12,52,14),{depth:8,bevelEnabled:true,bevelThickness:3,bevelSize:3,bevelSegments:2});const trayM=new THREE.MeshPhysicalMaterial({color:'#1a1226',roughness:.35,clearcoat:.6});const trayRim=new THREE.MeshPhysicalMaterial({color:'#c9922a',metalness:1,roughness:.25});
+ const trayGrp=new THREE.Group();const tm=new THREE.Mesh(trayG,[trayM,trayRim]);tm.position.set(180-tray*24-6,-(418+26),0);trayGrp.add(tm);const traySlots=[...Array(tray)].map((_,j)=>{const s=new THREE.Mesh(slotG,slotEmpty);s.position.set(180-tray*24+24+j*48,-418,12);trayGrp.add(s);return s});trayGrp.position.z=40;scene.add(trayGrp);
+ let key2='';function layout(){const W=STAGE.clientWidth||$('stageWrap').clientWidth||360,H=STAGE.clientHeight||$('stageWrap').clientHeight||520;const k=W+'x'+H;if(k===key2)return;key2=k;FXR.setPixelRatio(Math.min(2,window.devicePixelRatio||1));FXR.setSize(W,H,false);
+  const sc=Math.min(W/360,H/480),ox=(W-360*sc)/2,oy=(H-480*sc)/2;cam.left=-ox/sc;cam.right=(W-ox)/sc;cam.top=oy/sc;cam.bottom=-(H-oy)/sc;cam.updateProjectionMatrix()}
+ let st=null,hi=-1,shake=-1,shakeT=0,last=performance.now(),raf=0,alive=true;
+ function update(s,h,sh){const prev=st;st=s;hi=h==null?-1:h;if(sh>=0){shake=sh;shakeT=.35}
+  // screws that just left: spin out and fly to their box or the tray
+  L.screws.forEach((sc,i)=>{const o=screws[i];if(s.gone[i]&&!o.gone){o.gone=true;const toBox=s.act.findIndex(b=>b&&b.c===sc.c);o.fly={t:0,to:toBox>=0?new THREE.Vector3((toBox?192:20)+74,-85,80):new THREE.Vector3(180,-418,80)}}else if(!s.gone[i]&&o.gone){o.gone=false;o.fly=null;o.g.visible=true;o.g.position.copy(o.base);o.g.rotation.set(0,0,0);o.g.scale.setScalar(1)}});
+  L.plates.forEach((p,pi)=>{const a=fxAlive(L,s,pi),o=plates[pi];if(!a&&!o.gone){o.gone=true;o.fall=0.0001}else if(a&&o.gone){o.gone=false;o.fall=0;o.grp.visible=true;o.grp.position.set(0,0,pi*16);o.grp.rotation.set(0,0,0);o.m.material.opacity=1}});
+  // toolboxes and tray
+  boxes.forEach((B,k)=>{const b=s.act[k];B.b.material=b?boxM[b.c]:emptyM;B.slots.forEach((sl,j)=>{sl.material=b&&j<b.n?slotFull:slotEmpty;sl.visible=!!b})});
+  traySlots.forEach((sl,j)=>{const c=s.tray[j];sl.material=c?scM[c]:slotEmpty})}
+ function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='fix'){stop();return}layout();const dt=Math.min(.05,(now-last)/1000);last=now;const tt=now/1000;
+  screws.forEach((o,i)=>{if(o.fly){o.fly.t+=dt;const k=Math.min(1,o.fly.t/.6);const lift=Math.min(1,k*3);o.g.rotation.z+=dt*30*(1-k*.5);const a=o.base,b=o.fly.to;const e=k<.33?0:(k-.33)/.67;o.g.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.z+lift*30+Math.sin(e*Math.PI)*60);o.g.scale.setScalar(1-e*.3);if(k>=1){o.fly=null;o.g.visible=false}}else if(!o.gone){const free=st&&!fxCovered(L,st,i);o.g.rotation.z=free?Math.sin(tt*2+i)*.06:0}});
+  if(hi>=0&&screws[hi]&&!screws[hi].gone){glow.visible=true;const p=screws[hi].g.position;glow.position.set(p.x,p.y,p.z+8);glowM.opacity=.5+.4*Math.sin(tt*8)}else glow.visible=false;
+  plates.forEach((o,pi)=>{if(o.fall>0){o.fall+=dt;const k=o.fall;o.grp.position.y=-k*k*900;o.grp.position.z=pi*16+k*80;o.grp.rotation.z=k*(pi%2?.9:-.9);o.m.material.opacity=Math.max(0,1-k*1.6);o.sh.material.opacity=Math.max(0,.28-k);if(k>1){o.fall=0;o.grp.visible=false}}
+   else if(pi===shake&&shakeT>0){o.grp.position.x=Math.sin(shakeT*60)*4*shakeT/.35}else if(!o.gone)o.grp.position.x=0});
+  if(shakeT>0){shakeT-=dt;if(shakeT<=0)shake=-1}
+  FXR.render(scene,cam)}
+ function stop(){alive=false;cancelAnimationFrame(raf);const c=$('fxg');if(c)c.style.display='none';scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose&&m.dispose())}});if(plankTex)plankTex.dispose()}
+ raf=requestAnimationFrame(frame);return {update,stop,get alive(){return alive}}}
+// in 3D the SVG keeps only invisible tap targets and the words, so taps and tests work exactly as before
+function fixG3Draw(L,s,hi,tray){let g='';s.act.forEach((b,k)=>{if(!b){const x=k?192:20;g+=`<text x="${x+74}" y="41" text-anchor="middle" font-size="14" fill="#fff" style="paint-order:stroke;stroke:#2b1a3d;stroke-width:3px">done</text>`}});
+ const left=L.queue.length-s.next;g+=`<text x="180" y="76" text-anchor="middle" font-size="11" fill="#ffe1b0" style="paint-order:stroke;stroke:#2b1a3d;stroke-width:3px">${left?left+' more toolbox'+(left>1?'es':'')+' after these':'last toolboxes'}</text>`;
+ L.plates.forEach((p,pi)=>{if(!fxAlive(L,s,pi))return;L.screws.forEach((sc,i)=>{if(sc.p!==pi||s.gone[i])return;g+=`<g data-hot="s${i}" transform="translate(${sc.x} ${sc.y})"><circle r="16" fill="#000" fill-opacity="0.001"/></g>`})});
+ g+=`<text x="180" y="462" text-anchor="middle" font-size="12" fill="#ffe1b0">spare tray</text>`;STAGE.innerHTML=g;point(null)}

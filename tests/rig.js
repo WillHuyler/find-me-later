@@ -1,0 +1,5 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];const NC=require('@napi-rs/canvas');
+eval(src+`(async()=>{await until(()=>$('#tPick'));await sleep(80);const E=W.FML.ENG;const cv=NC.createCanvas(1100,520);const c=cv.getContext('2d');c.fillStyle='#2b1430';c.fillRect(0,0,1100,520);
+ const poses=[['kat',{outfit:'turquoise'}],['will',{outfit:'tux'}],['kat',{outfit:'turquoise',walk:1,phase:1}],['will',{outfit:'tux',walk:1,phase:2.5}],['will',{outfit:'tux',dance:'swing',t:.3}],['kat',{outfit:'flamingo',dance:'spin',t:.1}],['will',{outfit:'white',carry:'tray'}],['kat',{outfit:'turquoise',dance:'pick',t:.2,expr:'focused'}],['will',{outfit:'tux',dance:'hold',expr:'focused'}],['will',{outfit:'tux',dance:'lead',t:.4,expr:'happy'}],['kat',{outfit:'turquoise',dance:'twirl',t:.05,expr:'happy'}],['kat',{outfit:'midnight',dance:'dip-follow',expr:'happy'}]];
+ poses.forEach(([w,p],i)=>{const x=60+(i%6)*175,y=230+Math.floor(i/6)*260;E.Rig.draw(c,w,x,y,1.4,Object.assign({t:1,face:1},p))});
+ fs.writeFileSync('snaps/rig.png',cv.toBuffer('image/png'));log('ok',errors.join('|')||'none');process.exit(0)})()`);

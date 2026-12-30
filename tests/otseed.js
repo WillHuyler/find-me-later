@@ -1,0 +1,5 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`(async()=>{await until(()=>$('#tPick'));await sleep(60);const F=W.FML;const seeds=[];const info=[];
+ for(let lv=1;lv<=32;lv++){let found=-1;for(let k=0;k<40&&found<0;k++){F.pokPlay(lv,k);let P=api().PK();const L=P.L;let g=0,hold=0;while(!P.over&&g++<15000){const top=x=>{const c=Math.floor(x);for(let d=0;d<L.H;d++)if(L.t[d][c]>0&&L.t[d][c]!==3)return d;return 99};const fy=Math.round(P.y);const kk={r:true,j:false};const t1=top(P.x+.6),t2=top(P.x+1.3);if(P.on&&(t1!==fy||t2!==fy))kk.j=true;if(P.on&&L.foes.some(f=>f.alive&&f.x>P.x&&f.x-P.x<1.6&&Math.abs(f.y-P.y)<1.2))kk.j=true;const nearB=P.on&&L.boss&&L.boss.alive&&Math.abs(L.boss.x-P.x)<1.9;if(nearB)kk.j=true;if(kk.j&&P.on){let w=0,c=Math.floor(P.x+.6);while(c<L.W&&top(c)!==fy&&top(c)>fy-2&&w<5){c++;w++}hold=nearB?8:w>=1&&top(c)>=fy?4+w*5:30}if(!P.on&&P.vy<0&&hold-->0)kk.j=true;api().step(.016,kk);P=api().PK()}
+   if(P.over&&P.lives>=(L.boss?1:2)&&P.x>=L.flag)found=k;}seeds.push(found);info.push(lv+':'+found)}
+ log('seeds',JSON.stringify(seeds));log(info.join(' '));process.exit(0)})()`);

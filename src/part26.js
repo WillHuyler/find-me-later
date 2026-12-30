@@ -1,0 +1,58 @@
+/* ================= I TOLD YOU I COULD LAND A SUBMARINE ================= */
+const SUBN=30;const SUBV=[{n:'The Brass Submarine',c:'#ffc23c'},{n:'The Bathtub',c:'#ffffff'},{n:'The Teacup',c:'#ff9cc8'},{n:'The Rocket Horse',c:'#1fc8b8'},{n:'The Pizza Oven',c:'#e0335c'},{n:'The Couch',c:'#7b4fd6'}];
+let SB=null;
+function subRng(n){let s=n*7919%2147483647||11;return ()=>(s=s*16807%2147483647)/2147483647}
+function subLevel(n,W,H){const r=subRng(n);const padW=Math.max(46,96-n*1.6);const padX=W*.45+r()*(W*.45-padW);const ground=[];const step=12;for(let x=0;x<=W+step;x+=step){let y=H-60-Math.sin(x/70+n)*18-r()*26-(n>10?Math.sin(x/33)*14:0);if(x>=padX-6&&x<=padX+padW+6)y=H-70;ground.push([x,y])}
+  const rocks=[];for(let i=0;i<Math.min(7,Math.floor(n/3));i++)rocks.push({x:W*.2+r()*W*.6,y:H*.3+r()*H*.35,r:12+r()*14});const jel=[];for(let i=0;i<Math.min(4,Math.floor((n-4)/5));i++)jel.push({x:W*.25+r()*W*.5,y:H*.25+r()*H*.4,ph:r()*6,amp:20+r()*30});
+  const cur=n>6?(r()<.5?-1:1)*Math.min(26,(n-6)*1.6):0;const fuel=n>12?Math.max(5,11-(n-12)*.25):999;const chest=n%3===0?{x:W*.15+r()*W*.3,y:H*.45+r()*H*.2,got:false}:null;
+  return {padX,padW,padY:H-70,ground,rocks,jel,cur,fuel,chest}}
+function subPlay(n){leave();mode='sub';const V=SUBV[Math.floor((n-1)/5)%SUBV.length];setTitle('I Told You I Could Land a Submarine',`Mission ${n} of ${SUBN} · ${V.n}`);playMusic('sub');m3Canvas(false);
+  let cv=$('subc');if(!cv){cv=document.createElement('canvas');cv.id='subc';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:none;display:block';$('stageWrap').appendChild(cv)}cv.style.display='block';STAGE.style.visibility='hidden';
+  SB={n,V,x:60,y:80,vx:0,vy:0,keys:{},over:false,won:false,stop:false,last:0,lvl:null,t:0,fuel:0,msg:null};
+  panel(`<div class="row" style="gap:6px"><button class="btn w" id="sbL" style="font-size:22px">◀</button><button class="btn y" id="sbU">Up</button><button class="btn w" id="sbR" style="font-size:22px">▶</button></div><div class="row" style="margin-top:6px"><button class="btn n" id="sbX">Restart</button><button class="btn n" id="sbB">Arcade</button></div>`);
+  const hold=(id,k)=>{const b=$(id);const on=e=>{e.preventDefault();SB.keys[k]=true},off=()=>{SB.keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off))};hold('sbL','l');hold('sbR','r');hold('sbU','u');
+  $('sbX').onclick=()=>subPlay(n);$('sbB').onclick=()=>pickGame();
+  const kd=e=>{if(!SB)return;if(e.key==='ArrowLeft')SB.keys.l=true;if(e.key==='ArrowRight')SB.keys.r=true;if(e.key==='ArrowUp'||e.key===' ')SB.keys.u=true},ku=e=>{if(!SB)return;if(e.key==='ArrowLeft')SB.keys.l=false;if(e.key==='ArrowRight')SB.keys.r=false;if(e.key==='ArrowUp'||e.key===' ')SB.keys.u=false};addEventListener('keydown',kd);addEventListener('keyup',ku);
+  loop={stop:false,cleanup:()=>{if(SB){SB.stop=true;if(SB.g3){try{SB.g3.dispose()}catch(e){}SB.g3=null}}const g3c=$('subg');if(g3c)g3c.style.display='none';removeEventListener('keydown',kd);removeEventListener('keyup',ku);const c=$('subc');if(c)c.style.display='none';STAGE.style.visibility='visible'},api:{SB:()=>SB,step:(dt,keys)=>{Object.assign(SB.keys,keys||{});subStep(dt)}}};
+  if(n===1&&!S.tut.sub){S.tut.sub=1;save();modal(`<div class="kick">Mission briefing</div><h2>Kat handles takeoff</h2><p>Will insists he can land anything. Hold <b>Up</b> to rise, the arrows to steer, and touch down gently on the gold landing pad. Too fast and it counts as a crash.</p><button class="btn g" id="sbGo">Dive</button>`);$('sbGo').onclick=()=>closeModal()}
+  requestAnimationFrame(subLoop);subG3Start()}
+function subGroundY(x){const g=SB.lvl.ground;const i=Math.max(0,Math.min(g.length-2,Math.floor(x/12)));const [x0,y0]=g[i],[x1,y1]=g[i+1];return y0+(y1-y0)*((x-x0)/(x1-x0))}
+function subStep(dt){const L=SB.lvl;if(!L||SB.over||SB.won)return;SB.t+=dt;const up=SB.keys.u&&SB.fuel<L.fuel;if(up&&L.fuel<999)SB.fuel+=dt;
+  const relaxed=S.playMode==='t90'||S.relaxed;SB.vy+=(relaxed?24:32)*dt;if(up)SB.vy-=(relaxed?70:82)*dt;if(SB.keys.l)SB.vx-=60*dt;if(SB.keys.r)SB.vx+=60*dt;SB.vx+=L.cur*dt*.6;SB.vx*=Math.pow(.6,dt);SB.vy*=Math.pow(.75,dt);
+  SB.x+=SB.vx*dt;SB.y+=SB.vy*dt;SB.x=Math.max(18,Math.min(SB.W-18,SB.x));if(SB.y<30){SB.y=30;SB.vy=Math.max(0,SB.vy)}
+  if(L.chest&&!L.chest.got&&Math.hypot(SB.x-L.chest.x,SB.y-L.chest.y)<26){L.chest.got=true;sfx.coin();SB.msg={t:0,text:'Treasure!'}}
+  for(const r of L.rocks)if(Math.hypot(SB.x-r.x,SB.y-r.y)<r.r+14){subCrash('rock');return}
+  for(const j of L.jel){const jy=j.y+Math.sin(SB.t*1.4+j.ph)*j.amp;if(Math.hypot(SB.x-j.x,SB.y-jy)<22){subCrash('jelly');return}}
+  const bottom=SB.y+14;const onPad=SB.x-16>=L.padX-4&&SB.x+16<=L.padX+L.padW+4;
+  if(onPad&&bottom>=L.padY){const soft=Math.abs(SB.vy)<(relaxed?60:42)&&Math.abs(SB.vx)<(relaxed?45:32);if(soft)subLand();else subCrash('hard')}
+  else{const gy=Math.min(subGroundY(SB.x-14),subGroundY(SB.x),subGroundY(SB.x+14));if(bottom>=gy)subCrash('ground')}}
+function subLoop(now){if(!SB||SB.stop)return;const cv=$('subc'),c=cv.getContext('2d');if(!c){requestAnimationFrame(subLoop);return}const W=cv.clientWidth||360,H=cv.clientHeight||520,dpr=Math.min(2.5,window.devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}SB.W=W;SB.H=H;
+  if(!SB.lvl)SB.lvl=subLevel(SB.n,W,H);const dt=TEST?0:Math.min(.04,(now-(SB.last||now))/1000);SB.last=now;if(dt)subStep(dt);const L=SB.lvl,tt=now/1000;c.setTransform(dpr,0,0,dpr,0,0);const G3D=!!SB.g3;if(G3D)c.clearRect(0,0,W,H);else{
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d7fb0');g.addColorStop(1,'#0b2a4a');c.fillStyle=g;c.fillRect(0,0,W,H);for(let i=0;i<6;i++){c.fillStyle='rgba(255,255,255,.05)';c.beginPath();c.moveTo(i*80+Math.sin(tt+i)*20,0);c.lineTo(i*80+60+Math.sin(tt+i)*20,0);c.lineTo(i*80+20,H*.7);c.closePath();c.fill()}
+  for(let i=0;i<14;i++){const bx=(i*61)%W,by=H-((tt*30+i*77)%H);c.beginPath();c.arc(bx,by,2+i%3,0,7);c.strokeStyle='rgba(255,255,255,.35)';c.stroke()}
+  c.beginPath();c.moveTo(0,H);L.ground.forEach(([x,y])=>c.lineTo(x,y));c.lineTo(W,H);c.closePath();c.fillStyle='#c9a46a';c.fill();c.fillStyle='#a8844a';c.fillRect(0,H-20,W,20);
+  for(let x=10;x<W;x+=46){if(x>L.padX-10&&x<L.padX+L.padW+10)continue;const gy=subGroundY(x);c.strokeStyle='#3fa05a';c.lineWidth=4;c.beginPath();c.moveTo(x,gy);c.quadraticCurveTo(x+Math.sin(tt*2+x)*8,gy-30,x+Math.sin(tt*2+x)*4,gy-55);c.stroke()}
+  rr(c,L.padX,L.padY,L.padW,10,4);c.fillStyle='#ffc23c';c.fill();for(let x=L.padX+6;x<L.padX+L.padW;x+=14){c.fillStyle=(Math.floor(tt*3)+x)%2<1?'#fff':'#ff4f9a';c.beginPath();c.arc(x,L.padY-2,2.5,0,7);c.fill()}
+  L.rocks.forEach(r=>{c.beginPath();c.arc(r.x,r.y,r.r,0,7);c.fillStyle='#5a5f70';c.fill();c.beginPath();c.arc(r.x-r.r*.3,r.y-r.r*.3,r.r*.3,0,7);c.fillStyle='#7a8090';c.fill()});
+  L.jel.forEach(j=>{const jy=j.y+Math.sin(tt*1.4+j.ph)*j.amp;c.beginPath();c.arc(j.x,jy,14,Math.PI,0);c.fillStyle='rgba(255,156,200,.8)';c.fill();c.strokeStyle='rgba(255,156,200,.8)';c.lineWidth=2;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(j.x+k*5,jy);c.quadraticCurveTo(j.x+k*5+Math.sin(tt*4+k)*4,jy+10,j.x+k*5,jy+20);c.stroke()}});
+  if(L.chest&&!L.chest.got){rr(c,L.chest.x-12,L.chest.y-9,24,18,3);c.fillStyle='#8a5a2a';c.fill();c.fillStyle='#ffc23c';c.fillRect(L.chest.x-12,L.chest.y-2,24,3)}
+  // sub
+  c.save();c.translate(SB.x,SB.y);c.rotate(Math.max(-.4,Math.min(.4,SB.vx/120)));rr(c,-24,-12,48,24,12);c.fillStyle=SB.V.c;c.fill();c.strokeStyle='#2b1a3d';c.lineWidth=2.5;c.stroke();rr(c,-8,-20,16,10,4);c.fill();c.stroke();
+  c.beginPath();c.arc(-6,0,6,0,7);c.arc(10,0,6,0,7);c.fillStyle='#9fd8ff';c.fill();c.stroke();if(SB.keys.u&&!(SB.fuel>=L.fuel)){c.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<3;k++){c.beginPath();c.arc(-20+k*20,16+Math.random()*8,3,0,7);c.fill()}}c.restore();
+  }
+  // hud
+  rr(c,8,8,W-16,40,12);c.fillStyle='rgba(0,0,0,.35)';c.fill();c.fillStyle='#fff';c.font='700 14px Fredoka,sans-serif';c.textAlign='left';c.fillText(`Mission ${SB.n}`,18,33);c.textAlign='center';const sp=Math.hypot(SB.vx,SB.vy);c.fillStyle=Math.abs(SB.vy)<42&&Math.abs(SB.vx)<32?'#7dff9a':'#ffb0b0';c.fillText(`Speed ${Math.round(sp)}`,W/2,33);c.textAlign='right';c.fillStyle='#fff';c.fillText(L.fuel<999?`Air ${Math.max(0,Math.ceil(L.fuel-SB.fuel))}s`:(L.cur?`Current ${L.cur>0?'→':'←'}`:''),W-18,33);
+  if(SB.msg){SB.msg.t+=dt||.05;if(SB.msg.t>1.4)SB.msg=null;else{c.font='700 24px Fredoka,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#0b2a4a';c.strokeText(SB.msg.text,W/2,H/3);c.fillStyle='#ffe08a';c.fillText(SB.msg.text,W/2,H/3)}}
+  if(SB.g3){try{SB.g3.render(now)}catch(e){if(TEST)throw e;SB.g3=null;const g=$('subg');if(g)g.style.display='none'}}
+  requestAnimationFrame(subLoop)}
+async function subCrash(why){SB.over=true;sfx.bonk();S.arcade.subCrash=(S.arcade.subCrash|0)+1;if(S.arcade.subCrash===10)egg('subcrash');save();arcEnd('sub',SB.n,0,false);await m3wait(500);if(mode!=='sub')return;
+  const n=SB.n;modal(`<div class="kick">Mission ${n}</div><h2>Not quite a landing</h2><p>${why==='hard'?'Kat: "I thought you said you could land it."<br>Will: "Technically, we are no longer moving."':why==='rock'?'Will: "That rock was not on the map." Kat: "It was the whole map."':why==='jelly'?'Will: "The jellyfish started it."':'Will: "I meant to park there." Kat: "In the sand."'}</p><button class="btn g" id="sA">Try again</button><button class="btn n" style="background:#f0e8f9;color:#2b1a3d" id="sP">Back to the arcade</button>`);$('sA').onclick=()=>{closeModal();subPlay(n)};$('sP').onclick=()=>{closeModal();pickGame()}}
+async function subLand(){SB.won=true;sfx.win();confetti(50);const n=SB.n,L=SB.lvl;const perfect=Math.abs(SB.vy)<15&&Math.abs(SB.vx)<10;const stars=1+(perfect?1:0)+(L.chest?(L.chest.got?1:0):1);S.arcade.sub=S.arcade.sub||{};S.arcade.sub[n]=Math.max(S.arcade.sub[n]||0,stars);save();if(perfect)egg('subtold');arcEnd('sub',n,stars*100,true);await m3wait(500);if(mode!=='sub')return;
+  modal(`<div class="kick">Mission ${n} · ${esc(SB.V.n)}</div><h2>${perfect?'A perfect landing!':'Landed!'}</h2><div style="font-size:44px;color:#ffc23c">${'★'.repeat(stars)}<span style="color:#e2d7ee">${'★'.repeat(3-stars)}</span></div><p>Will: "${perfect?'Told you. Write it down.':'Told you I could land it.'}"${L.chest&&!L.chest.got?'<br>There was treasure on this mission, too.':''}</p>${n<SUBN?`<button class="btn g" id="sN">Next mission (${n+1})</button>`:''}<button class="btn n" style="background:#f0e8f9;color:#2b1a3d" id="sP">Back to the arcade</button>`);if($('sN'))$('sN').onclick=()=>{closeModal();subPlay(n+1)};$('sP').onclick=()=>{closeModal();pickGame()}}
+/* register phase 2 games */
+(function(){const add=(id,n,dest,c,levels,s,start,done)=>{regGame({id,n,dest,c,levels,s,start:lv=>{trackStart(id,lv);start(lv)},pick:()=>{PICKID=id;numPicker('Pick a level',n,levels,done,lv=>start(lv))}})};
+ add('op','Operation 1662','puzzle','#2b3a8a',OPN,()=>`Codes and locks · ${OPN} puzzles · ${Object.keys(S.arcade.op||{}).length} cracked`,opPlay,n=>!!(S.arcade.op&&S.arcade.op[n]));
+ add('peachy','The Peachy Accords','puzzle','#ff7c8f',PAN,()=>`Anagrams and word search · ${PAN} levels and beyond`,paPlay,n=>(S.arcade.peachy|0)>=n);
+ add('terra','The Terrapin Lecture','puzzle','#2f8a6a',TERN,()=>`Sliding path puzzles · ${TERN} levels`,terraPlay,n=>(S.arcade.terra|0)>=n);
+ add('sub','I Told You I Could Land a Submarine','arcade','#1d7fb0',SUBN,()=>`Precision landings · ${SUBN} missions`,subPlay,n=>S.arcade.sub&&S.arcade.sub[n]?'★'.repeat(S.arcade.sub[n]):false);
+ ['op','peachy','terra','sub'].forEach(id=>GREG[id].daily=true);VSOK.push('sub','terra');})();

@@ -1,0 +1,11 @@
+const T=require('/home/user/gltest/tscene.js');
+T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap'||this.id==='icg3')return {left:0,top:0,width:VW,height:VH};return gb.call(this)};");
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);W.FML.S.tut.ic=1;
+ for(const lv of [7,26]){W.FML.GREG.icecream.start(lv);await until(()=>W.FML.loop&&W.FML.loop.api&&W.FML.loop.api.IC&&W.FML.loop.api.IC().g3,{max:4000,label:'g3'});const ia=W.FML.loop.api;const IC=ia.IC();await sleep(300);T.save('ic_'+lv+'_a.png');
+  const ord=IC.sand?[{f:'cherry',amt:30},{f:'pist',amt:25},{f:'mango',amt:30}]:IC.order;
+  for(const o of ord){IC.cur=o.f;IC.pour=true;let poured=0;while(poured<o.amt-1){ia.step(.05);const top=IC.layers[IC.layers.length-1];poured=top&&top.f===o.f?top.amt:0;if(IC.temp>60)IC.temp=45}await sleep(80)}
+  IC.pour=true;await sleep(120);T.save('ic_'+lv+'_b.png');IC.pour=false;await sleep(120);T.save('ic_'+lv+'_c.png');
+  log('level',lv,'layers',IC.layers.length,'meshes',ia.IC().g3.layers.filter(m=>m.visible).length,IC.sand?'sand':'');ia.serve();await until(()=>D.getElementById('iA'),{max:3000,label:'served'});log('served modal',D.querySelector('#mcard h2').textContent);click(D.getElementById('iP'));await sleep(100)}
+ log('after leave',!!D.getElementById('icg3'));log('errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);log(errors.join('|'));process.exit(1)})`);

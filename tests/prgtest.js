@@ -1,0 +1,6 @@
+const T=require('/home/user/gltest/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;");
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;F.S.tut.pour=1;F.GREG.pour.start(3);await until(()=>D.getElementById('prg')&&D.getElementById('prg').style.display==='block'&&F.loop&&F.loop.api&&F.loop.api.send,{max:6000,label:'3d'});await sleep(400);
+ const A=F.loop.api;const seq=[0,0,1,0,2,1,1,3,4,2,2,3,0,1];let f=0;for(const l of seq){await A.send(l);await sleep(120);if(f++===8)T.save('prg1.png')}await sleep(400);T.save('prg2.png');log('state',JSON.stringify(A.state()));
+ log('hot lanes',D.querySelectorAll('#stage [data-hot]').length,'errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);process.exit(1)})`);

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find Me Later</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="A bright matching puzzle adventure for two: swipe to match hearts, gems, eggs, cherries and stars across 48 levels and eight themed worlds, with rockets, bombs and disco balls, butter tiles and crates. Each world unlocks a cartoon story chapter, plus a home hub, a museum of collected moments and bonus arcade games. A casual match-three saga and couples adventure.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Find Me Later">
+<meta name="theme-color" content="#2a1150">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Find Me Later: The Adventures of Us
+   VOICE: warm, playful, cinematic; two people who love doing life together
+   LOOK: bright cartoon scenes, Art Deco spy glamour, big rounded readable type (Fredoka only)
+   LAYOUT: top bar, scene in the middle, one big panel at the bottom for talk, choices and controls */
+:root{color-scheme:light;--ink:#2b1a3d;--soft:#5d4b72;--pink:#ff4f9a;--teal:#1fc8b8;--gold:#ffc23c;--grape:#3a1a63;--green:#36c75a;--card:#fff;--fs:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:600 var(--fs)/1.35 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 0,#6b2f9e,#2a1150 60%,#170833);height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none}
+body.big{--fs:21px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg text{font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
+#app{position:relative;margin:0 auto;max-width:560px;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#2a1150,#4b2178);box-shadow:0 0 60px #0008}
+@media (min-width:700px){#app{border-left:3px solid #ffffff22;border-right:3px solid #ffffff22}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+.hide{display:none!important}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;color:#fff;z-index:5}
+.ib{width:46px;height:46px;border-radius:16px;background:#ffffff1f;display:grid;place-items:center;flex:none}
+.ib svg{width:26px;height:26px}
+.ib:active{transform:scale(.94)}
+.ttl{flex:1;text-align:center;line-height:1.1}
+.ttl b{display:block;font-size:19px;letter-spacing:.3px}
+.ttl small{font-size:14px;color:#e7d8ff;font-weight:500}
+
+/* stage */
+#stageWrap{position:relative;flex:1;min-height:0;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage [data-hot]{cursor:pointer}
+#stage .tag rect{fill:#fff}
+#stage .tag text{font-size:15px;font-weight:700;fill:var(--ink)}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -4px}}
+.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.45}}
+.wig{animation:wig .5s;transform-box:fill-box;transform-origin:center}
+@keyframes wig{25%{rotate:-6deg}75%{rotate:6deg}}
+.shake{animation:shk .35s}
+@keyframes shk{25%{translate:-6px 0}75%{translate:6px 0}}
+.chibi .cb{transform-origin:0 0;animation:idle 2.6s ease-in-out infinite}
+@keyframes idle{50%{transform:scale(1.02,.98)}}
+.chibi.hop .cb{animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-10px)}}
+.m-happy,.m-scared{display:none}.chibi.happy .m-smile{display:none}.chibi.happy .m-happy{display:inline}.chibi.scared .m-smile{display:none}.chibi.scared .m-scared{display:inline}
+
+/* bottom panel */
+#panel{position:relative;min-height:150px;padding:10px 12px 12px;z-index:6}
+.talk{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 8px 20px #0005;cursor:pointer;animation:tin .25s ease-out;min-height:96px}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+.talk .av{width:58px;height:58px;border-radius:50%;flex:none;background:#eee center/cover;border:3px solid var(--pink);overflow:hidden}
+.talk .av svg{width:100%;height:100%}
+.talk .who{font-size:15px;font-weight:700;color:var(--pink);line-height:1.1;margin-bottom:2px}
+.talk .tx{font-size:calc(var(--fs) + 1px);line-height:1.3;color:var(--ink)}
+.talk .more{margin-left:auto;align-self:flex-end;width:26px;height:26px;flex:none;animation:bob 1s infinite}
+.talk.narr{background:#2b1a3d;color:#fff;border:2px solid #ffffff33}
+.talk.narr .tx{color:#fff;font-style:italic;text-align:center;width:100%}
+.talk.narr .av,.talk.narr .who{display:none}
+.choices{display:flex;flex-direction:column;gap:9px;animation:tin .25s ease-out}
+.choices .q{color:#fff;text-align:center;font-size:var(--fs);margin-bottom:2px}
+.btn{position:relative;border-radius:20px;min-height:58px;padding:8px 16px;font-size:calc(var(--fs) + 1px);font-weight:700;color:#fff;text-shadow:0 2px 0 #0003;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s;text-align:center;line-height:1.15}
+.btn:active{transform:translateY(3px)}
+.btn small{display:block;font-size:14px;font-weight:600;opacity:.92}
+.g{background:linear-gradient(#5de07a,#2fb14e);box-shadow:inset 0 -6px 0 #1f8a38,inset 0 2px 0 #ffffff88,0 6px 14px #0004}
+.p{background:linear-gradient(#ff7cb6,#ff3f8f);box-shadow:inset 0 -6px 0 #c4246a,inset 0 2px 0 #ffffff88,0 6px 14px #0004}
+.t{background:linear-gradient(#4fe0d2,#14a99b);box-shadow:inset 0 -6px 0 #0d7f75,inset 0 2px 0 #ffffff88,0 6px 14px #0004}
+.y{background:linear-gradient(#ffd66b,#f5a915);color:var(--ink);text-shadow:none;box-shadow:inset 0 -6px 0 #c47f00,inset 0 2px 0 #ffffffaa,0 6px 14px #0004}
+.w{background:#fff;color:var(--ink);text-shadow:none;box-shadow:inset 0 -5px 0 #d9cde8,0 6px 14px #0003}
+.n{background:#ffffff22;color:#fff;box-shadow:inset 0 -4px 0 #0003}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.hintline{color:#fff;text-align:center;font-size:16px;opacity:.9;margin:2px 0 8px}
+
+/* d-pad etc */
+.pad{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px}
+.dpad button{border-radius:14px;background:#fff;color:var(--ink);box-shadow:inset 0 -4px 0 #d9cde8;display:grid;place-items:center;font-size:22px}
+.dpad button svg{width:24px;height:24px}
+.who3{display:flex;flex-direction:column;gap:6px}
+.who3 button{border-radius:14px;min-height:40px;font-size:16px;background:#ffffff22;color:#fff;padding:0 10px}
+.who3 button.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+
+/* overlays */
+#modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#1a0a33c0}
+#modal.on{display:flex}
+.card{width:100%;max-width:440px;max-height:100%;overflow:auto;background:#fff;border-radius:28px;padding:20px 18px 18px;text-align:center;box-shadow:0 20px 50px #0008;animation:cin .4s cubic-bezier(.3,1.5,.5,1);-webkit-user-select:text;user-select:text}
+@keyframes cin{from{transform:scale(.7);opacity:0}}
+.card h2{margin:0 0 6px;font-size:28px;line-height:1.1}
+.card h3{margin:14px 0 6px;font-size:20px}
+.card p{margin:6px 0 12px;color:var(--soft)}
+.card .btn{width:100%;margin-top:8px}
+.kick{font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--pink)}
+.mcard{display:flex;gap:12px;align-items:center;text-align:left;background:#f6f0fd;border-radius:18px;padding:10px;margin:8px 0}
+.mcard .ic{width:62px;height:62px;border-radius:16px;flex:none;background:#2b1a3d;display:grid;place-items:center}
+.mcard .ic svg{width:52px;height:52px}
+.mcard b{display:block;font-size:18px;line-height:1.15}
+.mcard span{display:block;font-size:15px;color:var(--soft);font-weight:500;line-height:1.25}
+.mcard.locked{opacity:.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.room{border-radius:18px;padding:12px 10px;background:#f6f0fd;text-align:center;font-size:16px;line-height:1.2;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.room svg{width:40px;height:40px}
+.room.open{background:linear-gradient(#fff4d6,#ffe39a);box-shadow:inset 0 -4px 0 #f0c45a}
+.room small{color:var(--soft);font-weight:500;font-size:13px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:2px solid #f0e8f9;text-align:left}
+.tog small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+.sw{width:62px;height:36px;border-radius:18px;background:#d9cde8;position:relative;flex:none;min-height:0}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 4px #0003}
+.sw.on{background:var(--green)}.sw.on::after{left:30px}
+.poster{width:220px;max-width:70%;margin:8px auto;display:block;border-radius:8px;box-shadow:0 10px 24px #0005}
+.photo{width:170px;height:170px;border-radius:50%;object-fit:cover;border:6px solid var(--gold);box-shadow:0 8px 20px #0005;display:block;margin:6px auto}
+
+/* toast + fx */
+#toast{position:absolute;left:50%;top:64px;z-index:50;transform:translate(-50%,-30px);opacity:0;transition:.35s cubic-bezier(.3,1.4,.5,1);pointer-events:none;background:#fff;border-radius:20px;padding:8px 16px 8px 8px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 24px #0006;max-width:92%}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast .ic{width:44px;height:44px;border-radius:12px;background:#2b1a3d;display:grid;place-items:center;flex:none}
+#toast .ic svg{width:36px;height:36px}
+#toast b{display:block;font-size:13px;color:var(--pink);letter-spacing:1px;text-transform:uppercase}
+#toast span{font-size:17px;line-height:1.15}
+#hand{position:fixed;z-index:60;width:60px;height:60px;pointer-events:none;display:none;margin:-4px 0 0 -12px;animation:tap 1s ease-in-out infinite;filter:drop-shadow(0 4px 6px #0006)}
+#hand.on{display:block}
+@keyframes tap{0%,100%{transform:translate(10px,14px)}50%{transform:translate(0,0) scale(.92)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.conf{position:absolute;width:10px;height:14px;border-radius:3px}
+#curtain{position:absolute;inset:0;z-index:30;background:#170833;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
+#curtain.on{opacity:1;pointer-events:auto}
+#curtain .ct b{display:block;font-size:15px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+#curtain .ct span{display:block;font-size:34px;line-height:1.1;margin-top:6px}
+#curtain .ct small{display:block;font-size:17px;color:#e7d8ff;margin-top:8px;font-weight:500}
+/* ---------- polish layer ---------- */
+.twk{animation:twk 2.2s ease-in-out infinite}@keyframes twk{0%,100%{opacity:.25;scale:.7}50%{opacity:1;scale:1}}
+.twk,.spin,.sway{transform-box:fill-box;transform-origin:center}
+.spin{animation:spin 40s linear infinite}@keyframes spin{to{rotate:360deg}}
+.sway{animation:sway 5s ease-in-out infinite}@keyframes sway{50%{rotate:3deg}}
+.flick{animation:flick 5s infinite}@keyframes flick{0%,92%,96%,100%{opacity:1}94%{opacity:.4}}
+#backdrop{position:absolute;inset:-20px;background:var(--bd,linear-gradient(#2a1150,#4b2178));filter:blur(18px) saturate(1.2);opacity:.9;transition:background .6s}
+#stage{transition:filter .5s}
+#stage.enter{animation:sceneIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes sceneIn{from{opacity:0;transform:scale(1.06);filter:brightness(1.5) saturate(.6)}to{opacity:1;transform:none;filter:none}}
+#atmo{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#atmo .vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(20,6,40,.55) 100%)}
+#atmo .glowtop{position:absolute;left:10%;right:10%;top:-30%;height:60%;background:radial-gradient(ellipse at 50% 100%,var(--glow,rgba(255,214,140,.22)),transparent 70%);mix-blend-mode:screen;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.mote{position:absolute;border-radius:50%;background:var(--mc,#fff6c8);box-shadow:0 0 8px var(--mc,#fff6c8);opacity:0;animation:mote linear infinite}
+@keyframes mote{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.85}85%{opacity:.6}100%{transform:translate(var(--dx,20px),var(--dy,-160px)) scale(1);opacity:0}}
+.mote.bub{background:transparent;border:2px solid rgba(220,250,255,.8);box-shadow:none}
+#goal{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3;background:rgba(26,10,51,.78);color:#fff;border:2px solid rgba(255,194,60,.7);border-radius:16px;padding:5px 14px;font-size:15px;max-width:92%;text-align:center;backdrop-filter:blur(4px);animation:tin .4s ease-out;pointer-events:none}
+.chibi .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.chibi.talking .cb{animation:talkb .32s ease-in-out infinite alternate}
+@keyframes talkb{to{transform:translateY(-4px) scale(1.03,.98)}}
+.chibi.dim{filter:brightness(.82) saturate(.85);transition:filter .3s}
+#stage [data-hot]{transition:filter .2s}
+#stage [data-hot]:hover{filter:brightness(1.18) drop-shadow(0 0 6px rgba(255,236,170,.9))}
+#stage.nudge [data-hot]:not(.tag){animation:shimmer 1.4s ease-in-out 2}
+@keyframes shimmer{50%{filter:brightness(1.35) drop-shadow(0 0 8px #fff6c8)}}
+.talk{position:relative;background:linear-gradient(#fff,#fbf6ff);border:3px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 -4px 0 #eadff7}
+.talk .who{display:inline-block;background:linear-gradient(90deg,#ff4f9a,#ff7cb6);color:#fff;padding:2px 10px;border-radius:10px;margin-bottom:5px;font-size:14px}
+.talk .av{box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.skip{position:absolute;right:10px;top:-14px;background:#2b1a3d;color:#fff;border-radius:12px;font-size:13px;min-height:28px;padding:0 10px;border:2px solid rgba(255,255,255,.35)}
+.btn{overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+.btn.n::after,.btn.w::after,.dpad button::after{display:none}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none}
+.ftxt{position:absolute;font-weight:700;font-size:22px;color:#fff;text-shadow:0 2px 0 #2b1a3d,0 0 10px rgba(255,79,154,.8);pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)}
+#curtain{background:radial-gradient(circle at 50% 40%,#3a1a63,#12062a 70%)}
+#curtain .ct{position:relative;padding:26px 10px}
+#curtain .ct::before,#curtain .ct::after{content:"";position:absolute;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,#ffc23c,transparent)}
+#curtain .ct::before{top:0}#curtain .ct::after{bottom:0}
+#curtain.on .ct span{animation:ttl 1.2s cubic-bezier(.2,.8,.2,1)}
+#curtain.on .ct b{animation:tin .8s ease-out}
+@keyframes ttl{from{letter-spacing:12px;opacity:0;filter:blur(6px)}to{letter-spacing:normal;opacity:1;filter:none}}
+#toast{border:3px solid #ffc23c}
+#toast.on .ic{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+.card{border:3px solid #fff;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 6px rgba(255,194,60,.25)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button class="ib" id="bHome" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3Z" fill="#fff"/></svg></button>
+    <div class="ttl"><b id="tTitle">Find Me Later</b><small id="tSub">The Adventures of Us</small></div>
+    <button class="ib hide" id="bHint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Zm-3 17h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5Z" fill="#ffc23c"/></svg></button>
+    <button class="ib" id="bAlbum" aria-label="Shared Moments"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="#ff7cb6"/></svg></button>
+    <button class="ib" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.9 4.6-.1-2.2 2-1.6-2-3.5-2.4.9a8 8 0 0 0-1.9-1.1L16 3h-4l-.5 2.6a8 8 0 0 0-1.9 1.1l-2.4-.9-2 3.5 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.5 2.4-.9c.6.5 1.2.8 1.9 1.1L12 21h4l.5-2.6c.7-.3 1.3-.6 1.9-1.1l2.4.9 2-3.5Z" fill="#fff" transform="translate(-2 0)"/></svg></button>
+  </header>
+  <div id="stageWrap"><div id="backdrop"></div><svg id="stage" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Game scene"></svg><div id="atmo" aria-hidden="true"><div class="vig"></div><div class="glowtop"></div><div id="motes"></div></div><div id="goal" class="hide"></div></div>
+  <div id="panel"></div>
+  <div id="toast"><div class="ic" id="toastIc"></div><div><b id="toastK">Shared Moment</b><span id="toastT"></span></div></div>
+  <div id="modal"><div class="card" id="mcard"></div></div>
+  <div id="curtain"><div class="ct" id="ct"></div></div>
+</div>
+<svg id="hand" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 6c3 0 5 2 5 5v17l4-1c2-4 8-3 9 1 3-2 7-1 8 2 3-1 7 1 7 5v12c0 9-6 15-15 15H33c-5 0-8-2-11-6L10 41c-2-3 1-7 5-5l2 1V11c0-3 2-5 5-5z" fill="#fff" stroke="#2b1a3d" stroke-width="3" stroke-linejoin="round"/></svg>
+<div id="fx"></div>

@@ -1,0 +1,11 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`(async()=>{await until(()=>$('#tPick'));await sleep(60);const F=W.FML;
+ click($('#bSet'));await until(()=>$('#sCopy'));log('settings switches',D.querySelectorAll('#mcard .sw').length,'sliders',D.querySelectorAll('#mcard [data-v]').length);
+ click(D.querySelector('#mcard .sw[data-k="motion"]'));log('reduce motion class',D.body.classList.contains('rm'));click(D.querySelector('#mcard .sw[data-k="motion"]'));
+ const r=D.querySelector('#mcard [data-v="music"]');r.value=40;r.dispatchEvent(new W.Event('input'));log('music vol',F.S.vol.music);
+ const code=F.saveCode();log('code length',code.length,'roundtrip ok',JSON.parse(decodeURIComponent(escape(W.atob(code)))).v===2);log('backups',F.listBackups().length,'schema',F.S.schema);
+ click($('#mOk'));F.shPlay?0:0;const G=F.GREG;G.shoot.start(1);await sleep(60);log('mode',F.mode,'ingame class soon');await sleep(350);log('pause button shown',D.body.classList.contains('ingame'));
+ click($('#pauseBtn'));log('paused',F.isPaused(),'overlay',$('#pauseOv').classList.contains('on'));await sleep(60);click($('#pzGo'));log('resumed',!F.isPaused());
+ click($('#pauseBtn'));click($('#pzRe'));await sleep(40);log('restart mode',F.mode,'paused',F.isPaused());
+ F.mcPlay(1);await sleep(30);click($('#pauseBtn'));const t0=api().MC().t;await sleep(120);log('concert time frozen while paused',api().MC().t===t0);click($('#pzOut'));await sleep(40);log('back to arcade mode',F.mode);
+ log('errors',errors.join('|')||'none');process.exit(0)})()`);

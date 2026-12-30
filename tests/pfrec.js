@@ -1,0 +1,8 @@
+const T=require('/home/user/gltest/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;");
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;F.GREG.stack.start(6);await until(()=>F.loop.api.PF&&F.loop.api.PF().g3,{max:5000,label:'3d'});const A=F.loop.api,P=A.PF();
+ let f=0;const snap=async n=>{for(let i=0;i<n;i++){await sleep(60);T.save('pffr/f'+String(f++).padStart(4,'0')+'.png')}};for(let i=0;i<10;i++){const d=[-4,4,-2,2,0,-3,3,-1,1,0][i];for(let k=0;k<Math.abs(d);k++){A.move(Math.sign(d));await snap(1)}if(i%3==1)A.turn();await snap(2);for(let k=0;k<14;k++){A.step();await snap(1);if(P.over||P.won)break}if(P.over||P.won)break}for(let x=0;x<9;x++)P.g[17][x]='#ff4f9a';P.cur.cells=[[0,0]];P.cur.x=9;A.drop();await snap(25);log('frames',f);process.exit(0);
+ // fill a row to trigger feathers
+ for(let x=0;x<9;x++)P.g[17][x]='#ff4f9a';P.cur.cells=[[0,0]];P.cur.x=9;A.drop();await sleep(250);T.save('pfg2.png');log('rows',P.rows,'3d',!!P.g3);
+ click($('#pfX'));await sleep(50);log('after leave',D.getElementById('pfg').style.display);log('errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);process.exit(1)})`);

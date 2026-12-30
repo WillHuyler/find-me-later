@@ -1,0 +1,6 @@
+const T=require('/home/user/gltest/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;");
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;F.S.tut.pb=1;F.GREG.pinball.start(3);await until(()=>F.loop&&F.loop.api&&F.loop.api.PB&&F.loop.api.PB().g3,{max:6000,label:'3d'});const A=F.loop.api,P=A.PB();await sleep(300);T.save('pbg1.png');
+ let f=0;A.launch();for(let i=0;i<300;i++){A.step(1/60);if(P.balls[0]&&P.balls[0].y>480){P.fl.L.on=P.balls[0].x<180;P.fl.R.on=P.balls[0].x>=180}else{P.fl.L.on=false;P.fl.R.on=false}if(i%2===0){await sleep(30);T.save('pbfr/f'+String(f++).padStart(4,'0')+'.png')}if(!P.balls.length){if(P.waiting)A.launch()}}log('balls',P.balls.length,'score',P.score);
+ log('errors',errors.join('|')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);process.exit(1)})`);

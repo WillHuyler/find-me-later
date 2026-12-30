@@ -1,0 +1,9 @@
+const T=require('/home/user/gltest/tscene.js');
+T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
+ .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap'||this.id==='rfg3')return {left:0,top:0,width:VW,height:VH};return gb.call(this)};");
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG&&W.FML.rfPlay);const F=W.FML;const api=()=>F.loop.api;fs.rmSync('rfframes',{recursive:true,force:true});fs.mkdirSync('rfframes');let f=0;const snap=async(n)=>{for(let i=0;i<n;i++){await sleep(34);T.save('rfframes/f'+String(f++).padStart(4,'0')+'.png')}};
+ for(const lv of [2,4,1]){F.rfPlay(lv);await until(()=>api()&&api().RF&&api().RF().g3&&api().RF().W,{max:4000});const R=api().RF();const st=R.st;let g=0;
+  while(!st.done&&g++<400){api().step(.03);if(st.id==='joust'&&Math.abs(st.pos-.5)<.02)api().tap(1,1);if(st.id==='axe'&&Math.abs(((st.ang%(Math.PI*2))+Math.PI*2)%(Math.PI*2))<.12)api().tap(1,1);if(st.id==='archery'&&Math.abs(st.tx-R.W/2)<4)api().tap(1,1);await snap(1);if(f>420)break}
+  await snap(6);if(D.getElementById('fP')){click(D.getElementById('fP'));await sleep(50)}}
+ log('frames',f);process.exit(0)})().catch(e=>{log('FAIL',e.stack);process.exit(1)})`);

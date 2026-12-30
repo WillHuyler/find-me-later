@@ -1,0 +1,4 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`(async()=>{await until(()=>$('#tPick'));await sleep(60);const F=W.FML;F.cafPlay(8);await sleep(30);let C=api().CF();log('bed?',C.bed,C.n,C.cust.length,C.cust[0]&&C.cust[0].bed);
+ for(let t=0;t<900&&!C.over;t++){api().tick(.1);C=api().CF();if(t%4)continue;C.stations.forEach((st,i)=>{const need=C.cust[0]&&C.cust[0].order.filter((o,k)=>!C.cust[0].got.includes(k));if(!need)return;if(st.ready)api().station(i);else if(st.prog<0&&need.includes(st.item)&&!C.tray.includes(st.item))api().station(i)});if(C.cust[0]&&C.cust[0].order.some(o=>C.tray.includes(o)))api().serve(0)}
+ log('over',C.over,'cust',C.cust.length,'coins',C.coins);await sleep(100);log(D.querySelector('#mcard').textContent.slice(0,120));process.exit(0)})()`);

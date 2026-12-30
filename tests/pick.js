@@ -1,0 +1,11 @@
+const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
+eval(src+`(async()=>{await until(()=>$('#tPick'));click($('#tPick'));await until(()=>D.querySelector('[data-pg]'));log('picks',[...D.querySelectorAll('[data-pg]')].map(b=>b.dataset.pg).join(','));
+ const pg=id=>click(D.querySelector('[data-pg="'+id+'"]'));
+ pg('match');await until(()=>D.querySelector('[data-pk="57"]'));click(D.querySelector('[data-pk="57"]'));await until(()=>$('#mGo'));click($('#mGo'));await sleep(60);log('match level',api().G3().def.n);shot('pick57');
+ W.FML.pickGame();await sleep(20);pg('fix');click(await until(()=>D.querySelector('[data-pk="6"]')));await sleep(80);log('fix mode',W.FML.mode,D.querySelector('#tSub').textContent);
+ W.FML.pickGame();await sleep(20);pg('roll');click(await until(()=>D.querySelector('[data-pk="5"]')));await sleep(80);log('roll',W.FML.mode,D.querySelector('#tSub').textContent);
+ W.FML.pickGame();await sleep(20);pg('pour');click(await until(()=>D.querySelector('[data-pk="6"]')));await sleep(80);log('pour',W.FML.mode,D.querySelector('#tSub').textContent);
+ W.FML.pickGame();await sleep(20);pg('story');click(await until(()=>D.querySelector('[data-st="5"]')));await sleep(80);log('story',W.FML.mode,D.querySelector('#tTitle').textContent);
+ W.FML.pickGame();await sleep(20);pg('map');await until(()=>$('#mapw'));log('map nodes disabled',D.querySelectorAll('#mapw [disabled]').length);
+ W.FML.pickGame();await sleep(20);pg('home');await until(()=>$('#hPick'));log('hub ok');
+ log('ERRORS',errors.join('\\n')||'none');process.exit(0)})().catch(e=>{log('FAIL',e.stack);log(errors.join('|'));process.exit(1)})`);
