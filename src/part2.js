@@ -38,10 +38,11 @@ const THEMES={
  spy:{bpm:110,prog:[[57,60,64],[57,60,63],[53,57,60],[52,56,59]],mel:[69,72,71,69,68,69,64,0],w:'sine',bass:true},
  sub:{bpm:132,prog:[[50,57,62],[53,57,60],[48,55,60],[55,59,62]],mel:[74,0,74,76,77,76,74,72],w:'square',bass:true},
  couch:{bpm:66,prog:[[65,69,72,76],[64,67,71,74],[62,65,69,72],[60,64,67,72]],mel:[0,0,77,0,76,0,74,0],w:'sine'},
- museum:{bpm:76,prog:[[60,64,67],[65,69,72],[64,67,71],[62,65,69]],mel:[72,0,76,0,79,0,77,76],w:'triangle'}
+ museum:{bpm:76,prog:[[60,64,67],[65,69,72],[64,67,71],[62,65,69]],mel:[72,0,76,0,79,0,77,76],w:'triangle'},
+ will:{bpm:120,prog:[[55,59,62,67],[52,55,59,64],[48,52,55,60],[50,54,57,62]],mel:[74,76,79,0,76,74,71,74],w:'square',bass:true}
 };
 const mf=n=>440*Math.pow(2,(n-69)/12);
-function playMusic(th){if(th&&typeof ambience==='function')ambience(th);musicTheme=th;if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(!S.music||!th||TEST)return;const a=ac();if(!a)return;const T=THEMES[th];const beat=60/T.bpm;let step=0;
+function playMusic(th){if(th&&typeof ambience==='function')ambience(th);musicTheme=th;if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(!S.music||!th||TEST)return;const a=ac();if(!a)return;const T=THEMES[th]||THEMES.home;const beat=60/T.bpm;let step=0;
   const bus=a.createGain();bus.gain.value=.5*((S.vol&&S.vol.music!=null)?S.vol.music:1);bus.connect(master);MUSICBUS=bus;
   const tick=()=>{if(musicTheme!==th)return;const bar=Math.floor(step/8)%T.prog.length,ch=T.prog[bar],i=step%8;
     if(i===0)ch.forEach((n,j)=>tone(mf(n),beat*7.5,'sine',.022,j*.02,null,bus));

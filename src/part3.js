@@ -20,7 +20,13 @@ document.addEventListener('pointerdown',e=>{idleNudge();if(TEST)return;const fx=
   if(e.target.closest('button,[data-hot]')){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},true);
 function floatText(t,sx,sy,col){if(TEST)return;const m=STAGE.getScreenCTM();if(!m)return;const p=STAGE.createSVGPoint();p.x=sx;p.y=sy;const q=p.matrixTransform(m);const d=document.createElement('div');d.className='ftxt';d.textContent=t;if(col)d.style.color=col;d.style.left=q.x+'px';d.style.top=q.y+'px';$('fx').appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-90%) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-220%) scale(1)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}
-function panel(html){PANEL.innerHTML=html;return PANEL}
+function panel(html){PANEL.innerHTML=html;fitPanel();return PANEL}
+/* at most four buttons in a row along the bottom; the rest go into a More menu (the buttons are moved, not copied, so their handlers still work) */
+function fitPanel(){const rows=[...PANEL.querySelectorAll('.row')];rows.forEach(r=>{const bs=[...r.children].filter(b=>b.tagName==='BUTTON'&&!b.classList.contains('m3b')&&b.style.display!=='none');if(bs.length<=4||r.querySelector('.m3b'))return;
+  const extra=bs.slice(3);const more=document.createElement('button');more.className='btn w pmore';more.type='button';more.innerHTML='More <span aria-hidden="true">▾</span>';more.setAttribute('aria-expanded','false');
+  const sheet=document.createElement('div');sheet.className='psheet';sheet.setAttribute('role','menu');extra.forEach(b=>{b.setAttribute('role','menuitem');sheet.appendChild(b)});r.appendChild(more);PANEL.appendChild(sheet);
+  const close=()=>{sheet.classList.remove('on');more.setAttribute('aria-expanded','false')};more.onclick=e=>{e.stopPropagation();const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);more.setAttribute('aria-expanded',String(on))};
+  sheet.addEventListener('click',()=>setTimeout(close,0));document.addEventListener('pointerdown',e=>{if(!sheet.contains(e.target)&&e.target!==more)close()},{capture:true})})}
 function setHint(fn){hintFn=fn;$('bHint').classList.toggle('hide',!fn)}
 function point(el){const h=$('hand');if(!el){h.classList.remove('on');return}const r=el.getBoundingClientRect();if(!r.width&&!r.height){h.classList.remove('on');return}h.style.left=(r.left+r.width*.55)+'px';h.style.top=(r.top+r.height*.55)+'px';h.classList.add('on')}
 function hotEl(id){return STAGE.querySelector(`[data-hot="${id}"]`)}

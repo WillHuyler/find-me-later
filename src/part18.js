@@ -59,7 +59,7 @@ const PICKS=[
  {id:'story',sec:'s',n:'Story chapters',s:()=>'Watch or replay any of the 8 chapters',c:'w',go:()=>{modal(`<div class="kick">Story chapters</div><h2>Pick a chapter</h2><div style="display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto">${REGIONS.map((R,i)=>`<button class="btn ${storyDone(R)?'g':'w'}" data-st="${i}" style="min-height:52px">${i+1}. ${esc(R.n)}${storyDone(R)?'<small>watched</small>':''}</button>`).join('')}</div><button class="btn n" id="pkX" style="background:#f0e8f9;color:#2b1a3d;margin-top:10px">Back</button>`);
    $('mcard').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{closeModal();playStory(REGIONS[+b.dataset.st])});$('pkX').onclick=()=>closeModal()}},
  {id:'home',sec:'h',n:'The Porch Light',s:()=>'Home: the couch, the museum, the records',c:'w',go:()=>hub()}];
-function pickGame(){leave();mode='pick';setTitle('Pick a game','Everything is open');playMusic('home');m3Canvas(false);
+function pickGridOld(){leave();mode='pick';setTitle('Pick a game','Everything is open');playMusic('home');m3Canvas(false);
   const cols=['#ff4f9a','#7b4fd6','#7cc24a','#e0337a','#1fc8b8','#3a5bd6','#ffb020','#c4702a','#5b2a8c','#e0335c'];
   const w=document.createElement('div');w.id='pickw';w.innerHTML=`<style>#pickw{position:absolute;inset:0;z-index:3;overflow-y:auto;padding:10px;background:radial-gradient(circle at 50% 20%,#5b2a8c,#1e0b3a 80%)}
    #pickw .pg{display:grid;grid-template-columns:1fr 1fr;gap:9px}#pickw button{border:3px solid #fff;border-radius:18px;color:#fff;text-align:left;padding:12px 12px 10px;min-height:92px;font:700 17px/1.15 Fredoka,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:space-between}

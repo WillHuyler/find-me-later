@@ -1,0 +1,5 @@
+{
+  "name": "find-me-later-tests",
+  "private": true,
+  "devDependencies": { "acorn": "^8.11.0" }
+}
