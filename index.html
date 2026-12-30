@@ -40,9 +40,9 @@ svg text{font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
 .ib{width:46px;height:46px;border-radius:16px;background:#ffffff1f;display:grid;place-items:center;flex:none}
 .ib svg{width:26px;height:26px}
 .ib:active{transform:scale(.94)}
-.ttl{flex:1;text-align:center;line-height:1.1}
-.ttl b{display:block;font-size:19px;letter-spacing:.3px}
-.ttl small{font-size:14px;color:#e7d8ff;font-weight:500}
+.ttl{flex:1;min-width:0;text-align:center;line-height:1.1}
+.ttl b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:19px;letter-spacing:.3px}body.ingame .ttl b{font-size:17px}
+.ttl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#e7d8ff;font-weight:500}
 
 /* stage */
 #stageWrap{position:relative;flex:1;min-height:0;overflow:hidden}
