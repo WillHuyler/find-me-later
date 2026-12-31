@@ -121,7 +121,7 @@ const SET3D_THEMES={
    reward:()=>{const c=new THREE.Mesh(coinG,coinM);c.position.set(0,2,0);c.userData={t:0,from:new THREE.Vector3(-.5+Math.random(),1.9,-.2),to:new THREE.Vector3(2.3+(Math.random()-.5)*.08,1.1+Math.min(.22,jarN*.012),.8)};jarN++;scene.add(c);coins.push(c);try{sfx.coin()}catch(e){}},
    update:(t,dt,RM)=>{const C=typeof CF!=='undefined'?CF:null;if(!C)return;const have=new Set(C.stations.map(s=>s.item));
     Object.keys(st).forEach(k=>{st[k].visible=have.has(k);rings[k].visible=false});
-    {const vis=Object.keys(st).filter(k=>have.has(k));vis.forEach((k,j)=>{const x=(j-(vis.length-1)/2)*.86;st[k].position.x+=(x-st[k].position.x)*Math.min(1,dt*8);rings[k].position.x=st[k].position.x})}
+    {const vis=Object.keys(st).filter(k=>have.has(k));vis.forEach((k,j)=>{const x=(j-(vis.length-1)/2)*.86+(vis.length<=3&&vis.length%2?.62:0)/* keep the middle customer in view */;st[k].position.x+=(x-st[k].position.x)*Math.min(1,dt*8);rings[k].position.x=st[k].position.x})}
     C.stations.forEach(s=>{const g=st[s.item];if(!g)return;const cooking=s.prog>=0&&!s.ready&&!s.burnt;rings[s.item].visible=s.ready;if(s.ready)rings[s.item].scale.setScalar(1+Math.sin(t*6)*.06);
      if(g.userData.food)g.userData.food.forEach(m=>m.visible=s.prog>=0);if(g.userData.burner)g.userData.burner.visible=cooking;
      if((cooking||s.burnt)&&Math.random()<(TEST?1:.25)){const p=new THREE.Mesh(puffG,s.burnt?smokeM:steamM);p.position.copy(g.position).add(new THREE.Vector3((Math.random()-.5)*.2,.35,0));p.userData.t=0;scene.add(p);puffs.push(p)}});

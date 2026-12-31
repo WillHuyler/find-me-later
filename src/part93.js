@@ -1,0 +1,12 @@
+/* ================= ORANGE BEACH GAMES SHARED SCREENS: one results screen for every game =================
+   obgResults({game,won,title,line,stars,stats:[[label,value]],next,again,leave})
+   next/again/leave are {label,fn}; leave defaults to Back to the arcade. Buttons are always in the same order. */
+function obgStars(n){const star=on=>`<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3 6.1 20.5l1.3-6.5L2.5 9.4l6.6-.8z" fill="${on?'#ffc23c':'rgba(43,26,61,.14)'}" stroke="${on?'#e09a10':'none'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;return `<div class="obgstars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<span style="animation-delay:${.15+i*.18}s" class="${i<n?'on':''}">${star(i<n)}</span>`).join('')}</div>`}
+function obgResults(o){if(!$('obgrcss')){const st=document.createElement('style');st.id='obgrcss';st.textContent=`.obgres{text-align:center}.obgres .obgstars{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.obgres .obgstars span{display:inline-block;transform:scale(.4);opacity:0;animation:obgpop .45s cubic-bezier(.3,1.6,.5,1) forwards}body.rm .obgres .obgstars span{animation:none;transform:none;opacity:1}
+   @keyframes obgpop{to{transform:scale(1);opacity:1}}.obgres .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}.obgres .chips div{background:#f6eefc;border-radius:12px;padding:6px 10px;min-width:72px}.obgres .chips b{display:block;font-size:20px;color:#2b1a3d}.obgres .chips small{font-size:12px;color:#6a5a7a}
+   .obgres .line{font-size:15px;color:#4a3a5a;margin:4px 0 10px}`;document.head.appendChild(st)}
+ const leave=o.leave||{label:'Back to the arcade',fn:()=>pickGame()};
+ modal(`<div class="obgres"><div class="kick">${esc(o.game)}</div><h2>${esc(o.title)}</h2>${o.stars!=null?obgStars(o.stars):''}${o.stats&&o.stats.length?`<div class="chips">${o.stats.map(([l,v])=>`<div><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join('')}</div>`:''}${o.line?`<p class="line">${esc(o.line)}</p>`:''}
+  ${o.next?`<button class="btn g" id="obgN">${esc(o.next.label)}</button>`:''}${o.again?`<button class="btn w" id="obgA">${esc(o.again.label)}</button>`:''}<button class="btn n" style="background:#f0e8f9;color:#2b1a3d" id="obgL">${esc(leave.label)}</button></div>`);
+ if(o.next)$('obgN').onclick=()=>{closeModal();o.next.fn()};if(o.again)$('obgA').onclick=()=>{closeModal();o.again.fn()};$('obgL').onclick=()=>{closeModal();leave.fn()};
+ if(o.won&&o.stars)haptic(30)}
