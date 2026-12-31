@@ -1,0 +1,8 @@
+const L=require('./lib.js');const fs=require('fs');
+(async()=>{const q=await L.start({url:(process.env.FML_URL||'http://127.0.0.1:8765/index.html'),w:1100,h:1300});const {p,tap,ev,waitLoad}=q;
+await L.sleep(2500);try{await tap('text=Skip')}catch(e){}await L.sleep(500);await ev(()=>window.FML.GREG.molly.start());await waitLoad();await q.tapXY(200,400,900);await tap('.mwtile[data-g="dress"]');await waitLoad();
+const info=await ev(()=>({cc:typeof ccLibs,fml:Object.keys(window.FML).slice(0,40).join(',')}));console.log(JSON.stringify(info));
+const ok=await ev(async()=>{const K=window.FML.mwk;const {THREE,mwBuild,mwThumb,mwDefaultLook,MW_CHARS}=K;const types=['none','dress','party','pjs','pirate','swim'];const chars=MW_CHARS;const cv=document.createElement('canvas');cv.width=96*types.length;cv.height=96*chars.length;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ for(let r=0;r<chars.length;r++)for(let c=0;c<types.length;c++){const l=mwDefaultLook(chars[r].k);l.outfit.type=types[c];if(chars[r].k==='mermaid'&&types[c]==='none'){} const src=mwThumb(THREE,'gal'+r+'_'+c+Math.random(),()=>mwBuild(THREE,l));if(src){const im=new Image();im.src=src;await im.decode();x.drawImage(im,c*96,r*96)}}
+ const d=document.createElement('img');d.src=cv.toDataURL();d.id='galimg';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#fff';document.body.appendChild(d);await d.decode();return [cv.width,cv.height]});
+console.log(ok);await p.locator('#galimg').screenshot({path:require('path').join(process.env.OUT||require('path').join(__dirname,'out'),'gallery_outfits.png')});await q.b.close()})()
