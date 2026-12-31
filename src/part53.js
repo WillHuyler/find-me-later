@@ -151,7 +151,7 @@ async function twistPlay(lv,endless){lv=Math.max(1,Math.min(TW_LV.length,lv||1))
   const next=!endless&&lv<TW_LV.length;modal(`<div class="kick">Puzzle cleared</div><h2>${relax?'All tidied away':['','Nicely done','Smooth moves','Flawless'][stars]}</h2>${relax?'':`<p style="font-size:28px;margin:4px 0">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p>`}<p>${P.blocks.length} blocks${relax?'':` in ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · ${bumps} blocked taps`}</p>
    ${next?`<button class="btn g" id="twN">Next puzzle</button>`:`<button class="btn g" id="twE">Another endless puzzle</button>`}<button class="btn w" id="twA">Play again</button><button class="btn n" id="twB">Back to the arcade</button>`);
   if($('twN'))$('twN').onclick=()=>{closeModal();twistPlay(lv+1)};if($('twE'))$('twE').onclick=()=>{closeModal();twistPlay(lv,true)};$('twA').onclick=()=>{closeModal();twistPlay(lv,endless)};$('twB').onclick=()=>{closeModal();arcadeHome()}}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on'))return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on'))return;
   if(!done&&!relax){const s=Math.floor((now-t0)/1000);$('twT').firstChild.nodeValue=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   $('twL').firstChild.nodeValue=String(P.blocks.length-removed.size);$('twM').firstChild.nodeValue=String(moves);
   for(const pc of pieces){

@@ -118,7 +118,7 @@ async function arrowPlay(lv,endless){lv=Math.max(1,Math.min(AC_LV.length,lv||1))
   const next=!endless&&lv<AC_LV.length;modal(`<div class="kick">Cube cleared</div><h2>${['','Nicely done','Great untangling','Flawless'][stars]}</h2><p style="font-size:28px;margin:4px 0">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p>${P.paths.length} arrows in ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · ${bumps} blocked taps${eggGot?' · golden otter egg found':''}</p>
    ${next?`<button class="btn g" id="acN">Next puzzle</button>`:`<button class="btn g" id="acE">Another endless cube</button>`}<button class="btn w" id="acA">Play again</button><button class="btn n" id="acB">Back to the arcade</button>`);
   if($('acN'))$('acN').onclick=()=>{closeModal();arrowPlay(lv+1)};if($('acE'))$('acE').onclick=()=>{closeModal();arrowPlay(lv,true)};$('acA').onclick=()=>{closeModal();arrowPlay(lv,endless)};$('acB').onclick=()=>{closeModal();arcadeHome()}}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on'))return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on'))return;
   if(!done){const s=Math.floor((now-t0)/1000);$('acT').firstChild.nodeValue=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   $('acL').firstChild.nodeValue=String(P.paths.length-removed.size);$('acM').firstChild.nodeValue=String(moves);
   for(const pc of pieces){const loc=pc.d.clone().applyQuaternion(new THREE.Quaternion());

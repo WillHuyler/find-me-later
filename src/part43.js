@@ -367,7 +367,7 @@ async function cityPlay(lv){lv=Math.max(1,Math.min(CC_LV.length,lv||1));const L=
  const pops=[];let lastCtx1='',lastCtx2='',climbSeen=0;let last=performance.now(),acc=0,raf=0,ended=false,goalT=0,fps=[],q=2;const lp={stop:false};
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}CC=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'}};const myLoop=loop;
  if(!S.tut.city){S.tut.city=1;save();setTimeout(()=>{if(loop===myLoop)ccHowTo(team,true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);let dt=Math.min(.05,(now-last)/1000);last=now;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   if(document.getElementById('modal')?.classList.contains('on')||document.hidden){return}
   fps.push(dt);if(fps.length>90){const avg=fps.reduce((a,b)=>a+b,0)/fps.length;fps=[];if(avg>1/40&&q>1){q--;CCR.setPixelRatio(Math.max(1,Math.min(2,window.devicePixelRatio||1)*(q===1?.75:1)));sz()}}
   const a1=team?keyAxis('KeyA','KeyD','KeyW','KeyS'):keyAxis('ArrowLeft','ArrowRight','ArrowUp','ArrowDown').map((v,i)=>v||keyAxis('KeyA','KeyD','KeyW','KeyS')[i]);

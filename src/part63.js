@@ -191,7 +191,7 @@ async function farmPlay(day){const F=lfUp();day=Math.max(1,Math.min(LF_DAYS.leng
  const pops=[];let last=performance.now(),acc=0,raf=0,ended=false;const lp={stop:false};
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}LF=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,step:(dt,i1,i2)=>{game.update(dt,[i1||{x:0,y:0},i2||{x:0,y:0}]);game.render()}}};const myLoop=loop;
  if(!S.tut.farm){S.tut.farm=1;save();setTimeout(()=>{if(loop===myLoop)lfHowTo(team,true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   const a1=team?ax('KeyA','KeyD','KeyW','KeyS'):ax('ArrowLeft','ArrowRight','ArrowUp','ArrowDown').map((v,i)=>v||ax('KeyA','KeyD','KeyW','KeyS')[i]),a2=ax('ArrowLeft','ArrowRight','ArrowUp','ArrowDown');
   const i1={x:p1.x||a1[0],y:p1.y||a1[1],tractor:p1.tractor},i2={x:p2.x||a2[0],y:p2.y||a2[1]};p1.tractor=false;
   acc+=dt;let n=0;while(acc>=1/60&&n<4){game.update(1/60,[i1,i2]);i1.tractor=false;acc-=1/60;n++}

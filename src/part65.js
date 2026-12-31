@@ -95,7 +95,7 @@ async function eggPlay(lv){lv=Math.max(1,Math.min(EG_LV.length,lv||1));const L=E
  const pops=[];let last=performance.now(),acc=0,raf=0,ended=false,goalT=0;
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}EGG=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,step:(dt,i)=>{game.update(dt,i||{x:0,target:inp.target});game.render();egHud(game,w,pops,dt,endless)}}};const myLoop=loop;
  if(!S.tut.eggs){S.tut.eggs=1;save();setTimeout(()=>{if(loop===myLoop)egHowTo(true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   const kx=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);const i1={x:kx,target:kx?null:inp.target};if(kx)inp.target=null;
   acc+=dt;let n=0;while(acc>=1/60&&n<4){game.update(1/60,i1);acc-=1/60;n++}game.render();egHud(game,w,pops,dt,endless);if(!goalT&&game.G.t>6){goalT=1;const g=$('egG');if(g)g.style.opacity='0'}
   for(const ev of game.G.events.splice(0)){egSnd(ev);if(ev.type==='end'&&!ended){ended=true;setTimeout(()=>egEnd(lv,game),900)}}};

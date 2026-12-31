@@ -125,7 +125,7 @@ async function otterdokuPlay(lv,daily){lv=Math.max(1,Math.min(OD_LV.length,lv||1
  repaint();let last=performance.now(),raf=0;
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}OTTERDOKU=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,G:()=>G,P:()=>P,place:(i,v)=>{G.sel=i;place(v)},hint:doHint,undo:()=>$('odU').click(),redo:()=>$('odR').click(),step:dt=>{game.update(dt||.016);game.render()}}};const myLoop=loop;
  if(!S.tut.otterdoku){S.tut.otterdoku=1;save();setTimeout(()=>{if(loop===myLoop)odHowTo(true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;if(!G.done)G.t+=dt;const tt=$('odT');if(tt)tt.firstChild.nodeValue=`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`;game.update(dt);game.render()};
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;if(!G.done)G.t+=dt;const tt=$('odT');if(tt)tt.firstChild.nodeValue=`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`;game.update(dt);game.render()};
  raf=requestAnimationFrame(step)}
 function odHowTo(first){modal(`<div class="kick">Otterdoku</div><h2>Every otter, once</h2>
  <div style="display:grid;grid-template-columns:44px 1fr;gap:8px 10px;align-items:center;text-align:left;font-size:15px;margin:6px 0 10px">

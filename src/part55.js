@@ -21,7 +21,7 @@ function set3dBuild(THREE,theme,host){const wrap=$('stageWrap');let cv=$('set3d'
   // keep the room framed on tall phones and wide screens
   const tall=H/W;cam.fov=tall>1.6?62:tall>1.2?54:46;cam.updateProjectionMatrix()};
  let raf=0,last=performance.now(),dead=false,t0=performance.now();
- const step=now=>{if(dead)return;if(!$(host)){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;layout();
+ const step=now=>{if(dead)return;if(!$(host)){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const t=(now-t0)/1000;layout();
   if(document.getElementById('modal')?.classList.contains('on')&&!TEST){R.render(scene,cam);return}
   const RM=!!(S.access&&S.access.motion);
   cam.position.set(T.cam[0]+(RM?0:Math.sin(t*.25)*.12),T.cam[1]+(RM?0:Math.sin(t*.31)*.05),T.cam[2]);cam.lookAt(T.look[0],T.look[1],T.look[2]);

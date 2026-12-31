@@ -112,7 +112,7 @@ async function submarine(){
   const kh=e=>{if(e.key==='ArrowLeft'){e.preventDefault();sim.left()}if(e.key==='ArrowRight'){e.preventDefault();sim.right()}};window.addEventListener('keydown',kh);
   const tok=sceneToken;
   await new Promise(res=>{const L={stop:false,sim,cleanup:()=>{STAGE.removeEventListener('pointerdown',ts);STAGE.removeEventListener('pointerup',te);window.removeEventListener('keydown',kh)}};loop=L;let last=null,lastQ='';
-    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(TEST)dt=.05;const fin=sim.tick(dt);draw();
+    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(TEST)dt=.05;const fin=sim.tick(dt);draw();
       const f=$('fr');if(f)f.textContent=frags;const q=$('quip');if(q&&quip!==lastQ){q.textContent=quip;lastQ=quip}
       if(fin){res();return}requestAnimationFrame(fr)};requestAnimationFrame(fr)});
   STAGE.removeEventListener('pointerdown',ts);STAGE.removeEventListener('pointerup',te);window.removeEventListener('keydown',kh);loop=null;
@@ -131,7 +131,7 @@ async function landing(){
   const tok=sceneToken;
   const q=await new Promise(res=>{const L={stop:false,press:null};loop=L;let last=null;
     const press=()=>{if(landed)return;landed=true;const d=Math.abs(x-180),k=S.relaxed?1.8:1;res(d<18*k?'perfect':d<50*k?'good':'rough')};L.press=press;$('land').onclick=press;
-    const fr=now=>{if(L.stop||!alive(tok)||landed)return;if(last===null)last=now;const dt=TEST?.05:Math.min(.05,(now-last)/1000);last=now;tm+=dt;x=180+125*Math.sin(tm*sp);draw();requestAnimationFrame(fr)};requestAnimationFrame(fr)});
+    const fr=now=>{if(L.stop||!alive(tok)||landed)return;if(last===null)last=now;const dt=TEST?.05:Math.max(0,Math.min(.05,(now-last)/1000));last=now;tm+=dt;x=180+125*Math.sin(tm*sp);draw();requestAnimationFrame(fr)};requestAnimationFrame(fr)});
   loop=null;point(null);x=q==='perfect'?180:q==='good'?(x>180?200:160):x;draw();S.landing=q;save();sfx.win();egg('landing');
   if(q==='perfect')await talk([['narr','Clunk. Dead center.'],['will','Textbook. Absolutely textbook. I am going to tell everyone about this.'],['kat','You are going to tell everyone you watched.']]);
   else if(q==='good')await talk([['narr','Clunk. Close enough to count.'],['kat','Graceful. Mostly.'],['will','More graceful than my parallel parking, and I have a poster about that.']]);
@@ -159,7 +159,7 @@ async function breakfast(final){
       done=0;flipped=false;busy=false;ui();draw();run()};
     L.peek=()=>({done,lo,hi});L.set=v=>{done=v};
     let last=null;const run=()=>{last=null;requestAnimationFrame(fr)};
-    const fr=now=>{if(L.stop||!alive(tok)||flipped)return;if(last===null)last=now;const dt=TEST?.05:Math.min(.05,(now-last)/1000);last=now;done+=rate*dt;
+    const fr=now=>{if(L.stop||!alive(tok)||flipped)return;if(last===null)last=now;const dt=TEST?.05:Math.max(0,Math.min(.05,(now-last)/1000));last=now;done+=rate*dt;
       if(done>=100){done=100;flipped=true;(async()=>{busy=true;sfx.oops();S.fails.eggs++;save();await say('otter','The egg went over-hard while you were admiring it. Fresh egg incoming.');done=0;flipped=false;busy=false;ui();draw();run()})();return}
       const mk=$('mk');if(mk)mk.style.left=done+'%';if(Math.floor(done)%6===0)draw();requestAnimationFrame(fr)};
     ui();if(firstTime('flip'))point($('flip'));run()});

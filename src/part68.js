@@ -128,7 +128,7 @@ async function f2fPlay(lv){lv=Math.max(1,Math.min(FF_LV.length,lv||1));const L=F
  const pops=[];let last=performance.now(),acc=0,raf=0,ended=false,oKey='';
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}F2F=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,step:(dt,i1,i2)=>{game.update(dt,[i1||{},i2||{}]);game.render();oKey=ffHud(game,w,pops,dt,endless,oKey,team)}}};const myLoop=loop;
  if(!S.tut.f2f){S.tut.f2f=1;save();setTimeout(()=>{if(loop===myLoop)ffHowTo(team,true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   const a1=team?ax('KeyA','KeyD','KeyW','KeyS'):ax('ArrowLeft','ArrowRight','ArrowUp','ArrowDown').map((v,i)=>v||ax('KeyA','KeyD','KeyW','KeyS')[i]),a2=ax('ArrowLeft','ArrowRight','ArrowUp','ArrowDown');
   const i1={x:p1.x||a1[0],y:p1.y||a1[1],act:p1.act},i2={x:p2.x||a2[0],y:p2.y||a2[1],act:p2.act};p1.act=p2.act=false;
   acc+=dt;let n=0;while(acc>=1/60&&n<4){game.update(1/60,[i1,i2]);i1.act=i2.act=false;acc-=1/60;n++}game.render();oKey=ffHud(game,w,pops,dt,endless,oKey,team);

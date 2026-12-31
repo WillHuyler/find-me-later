@@ -52,7 +52,7 @@ function solG3Build(THREE){const w=$('solw');let cv=document.createElement('canv
   if(felt){scene.remove(felt);felt.geometry.dispose();felt.material.dispose();feltTex.dispose()}feltTex=new THREE.CanvasTexture(solFeltCanvas(W,H));feltTex.colorSpace=THREE.SRGBColorSpace;felt=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:feltTex,roughness:1}));felt.position.set(W/2,-H/2,0);felt.receiveShadow=true;scene.add(felt);
   lamp.position.set(W*.35,-H*.15,700);lamp.target.position.set(W/2,-H/2,0);const sc=lamp.shadow.camera;const m=Math.max(W,H);Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:2000});sc.updateProjectionMatrix()};
  let raf=0,last=performance.now(),dead=false;
- const step=now=>{if(dead)return;if(mode!=='sol'||!$('solw')){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;layout();
+ const step=now=>{if(dead)return;if(mode!=='sol'||!$('solw')){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;layout();
   const pos=SOL.pos||{},cw=SOL.cw||48,ch=SOL.ch||68;const k=1-Math.exp(-dt*(TEST?400:16));const seen={};
   for(const id in pos){const p=pos[id];seen[id]=1;let e=cards[id];if(!e)e=cards[id]=mk(p.c);e.c=p.c;
    const tx=p.x+cw/2,ty=-(p.y+ch/2),tz=2+(p.z%100)*.7;if(e.x===null){e.x=tx;e.y=ty;e.z=tz}

@@ -59,7 +59,7 @@ function rfG3Build(THREE){const wrap=$('stageWrap');let cv=$('rfg3');if(!cv){cv=
  let last=performance.now();
  const api={render:now=>{layout();const t=now/1000;const st=RF.st;cam.position.set(0,3.2,11);cam.lookAt(0,2.4,0);cam.updateMatrixWorld();
    for(const k in ev){const on=st&&st.id===k;ev[k].g.visible=on;(ev[k].parts||[]).forEach(p=>p.visible=on);if(on)ev[k].update(st,t)}
-   const dt=Math.min(.05,(now-last)/1000);last=now;fans.forEach((ch,i)=>{if(ch.userData.until&&now>ch.userData.until){ch.userData.k.state='idle';ch.userData.until=0}kitAnim(ch,dt)});
+   const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;fans.forEach((ch,i)=>{if(ch.userData.until&&now>ch.userData.until){ch.userData.k.state='idle';ch.userData.until=0}kitAnim(ch,dt)});
    bunts.forEach((f,i)=>{f.rotation.x=Math.sin(t*2+i*.7)*.25});crowd.forEach((g,i)=>{g.position.y=Math.max(0,Math.sin(t*4+i*1.7))*.12});scene.traverse(o=>{if(o.userData&&o.userData.flag)o.userData.flag.rotation.y=Math.sin(t*3+o.position.x)*.4});
    R.render(scene,cam)},cheer:(kind)=>{const nw=performance.now();fans.forEach((ch,i)=>{ch.userData.k.state=kind;ch.userData.until=nw+1200+i*60})},dispose:()=>{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});const c=$('rfg3');if(c)c.remove()},scene};
  return api}
