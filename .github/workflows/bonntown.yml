@@ -1,0 +1,33 @@
+name: Bonntown
+on:
+  pull_request:
+    paths: ['bonntown/**', '.github/workflows/bonntown.yml']
+  push:
+    branches: [main]
+    paths: ['bonntown/**', '.github/workflows/bonntown.yml']
+permissions:
+  contents: read
+jobs:
+  build-and-check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bonntown
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bonntown/package-lock.json
+      - run: npm ci
+      - name: Build from a clean checkout
+        run: sh build.sh
+      - name: The committed build matches the source
+        run: git diff --exit-code -- dist
+      - name: Asset licenses, model files and child-safety checks
+        run: node scripts/validate-assets.js
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test in a phone-sized browser
+        run: node tests/smoke.js
