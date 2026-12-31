@@ -99,7 +99,7 @@ const POURT=[{g:5,c:6},{g:6,c:6},{g:6,c:4},{g:7,c:6},{g:7,c:4},{g:8,c:6}];const 
 function pourPlace(lanes,li,d){const ln=lanes[li].slice();if(ln.length>=CAP&&ln[ln.length-1]!==d)return null;let merges=0,v=d;
   while(ln.length&&ln[ln.length-1]===v&&v<8){ln.pop();v++;merges++}ln.push(v);const out=lanes.map((l,i)=>i===li?ln:l);return {lanes:out,merges,made:v}}
 async function lastCall(lv){
-  leave();mode='pour';const goal=POURT[lv].g;CAP=POURT[lv].c;setTitle('Last Call at the Flamingo',`Level ${lv+1} of ${POURT.length} · make a ${DRINKS[goal].n}`+(CAP<6?' · short glasses':''));playMusic('home');
+  leave();mode='pour';const goal=POURT[lv].g;CAP=POURT[lv].c;setTitle('Last Call at the Flamingo',`Level ${lv+1} of ${POURT.length} · make a ${DRINKS[goal].n}`+(CAP<6?' · short glasses':''));playMusic(null);kitWarm(['whoosh','clink','pour','chime']);kitMusic('lounge');kitAmbience('lounge');
   let lanes=[...Array(LANES5)].map(()=>[]),cur=1,nxt=1,best=0,busy=false;
   const spawn=()=>{const hi=Math.max(1,Math.min(4,best-1));const r=Math.random();return r<.5?1:r<.85?Math.min(2,hi+1):Math.min(3,hi+1)};
   cur=1;nxt=spawn();
@@ -110,28 +110,37 @@ async function lastCall(lv){
     g+=`<rect x="0" y="384" width="360" height="96" fill="#3a2650"/><rect x="0" y="380" width="360" height="8" fill="url(#gGold)"/>${glass(cur,180,432,1.3)}<text x="180" y="474" text-anchor="middle" font-size="12" fill="#fff">${esc(DRINKS[cur].n)}</text><text x="300" y="414" text-anchor="middle" font-size="11" fill="#e7d8ff">next</text>${glass(nxt,300,440,.8)}
       <g transform="translate(56 444) scale(.9)"><path d="M-8-26v-14M8-26v-14" stroke="#e9dcc2" stroke-width="3"/><circle cx="-8" cy="-42" r="5" fill="#111"/><circle cx="8" cy="-42" r="5" fill="#111"/><ellipse cx="0" cy="-12" rx="28" ry="17" fill="#f2e6cc"/></g>`;
     stage(g)};
-  const ui=(m)=>panel(`<div class="hintline">${m||`Tap a bar lane to slide the drink. Two of the same make a fancier one. Goal: ${esc(DRINKS[goal].n)}.`}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0,1,2,3,4].map(i=>`<button class="btn t" data-l="${i}" style="min-height:54px;padding:0" aria-label="Slide into lane ${i+1}">▲</button>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn n" id="pR">Restart</button><button class="btn n" id="pB">Game Room</button></div>`);
+  const ui=(m)=>panel(`<div class="hintline">${m||`Tap a bar lane to slide the drink. Two of the same make a fancier one. Goal: ${esc(DRINKS[goal].n)}.`}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0,1,2,3,4].map(i=>`<button class="btn t" data-l="${i}" style="min-height:54px;padding:0" aria-label="Slide into lane ${i+1}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn n" id="pR">Restart</button><button class="btn n" id="pB">Game Room</button></div>`);
   const bindUI=()=>{PANEL.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>send(+b.dataset.l));$('pR').onclick=()=>lastCall(lv);$('pB').onclick=()=>gameRoom()};
   const tok=sceneToken;
   if(lv===0&&firstTime('pour'))await talk([['crab','Monsieur Pinch here. Last call, and I am short-handed. Slide the drinks down the bar.'],['crab','Two of the same, touching, become something fancier. Two Lemon Waters become a Turquoise Tonic, and so on.'],['kat','And at the very top?'],['crab','The Kat-amisu Martini. Nobody has ever made one. Well. Nobody who was not you.']]);
   hints(['A drink slides to the far end of the lane and stops at the last glass. If they match, they merge.','Build one lane high and keep small drinks in the other lanes until they can merge.','A full lane still takes a drink that matches its last glass.']);
-  draw();ui();bindUI();
+  let guide=(lv===0&&!S.tut.pourGuide)?1:0,gLane=2,merged=0;if(guide)nxt=1;
+  const guideStep=()=>{const btn=i=>PANEL.querySelector(`[data-l="${i}"]`);if(!guide){point(null);g3&&g3.hint(null);return}
+    if(guide===1){ui('Tap a lane to slide your Lemon Water down the bar.');bindUI();point(btn(gLane));g3&&g3.hint(gLane)}
+    else if(guide===2){ui('Send this one into the same lane. Two matching drinks touch and merge.');bindUI();point(btn(gLane));g3&&g3.hint(gLane)}
+    else{guide=0;S.tut.pourGuide=1;save();point(null);g3&&g3.hint(null);ui('Lovely. Keep merging until you make the goal drink.');bindUI()}};
+  draw();ui();bindUI();guideStep();
   let res;const fin=new Promise(r=>res=r);
-  const send=async li=>{if(busy)return;const r=pourPlace(lanes,li,cur);if(!r){sfx.oops();ui('That lane is full. Try another one.');bindUI();return}
-    busy=true;lanes=r.lanes;if(r.made>best)best=r.made;if(r.merges){sfx.coin();floatText(DRINKS[r.made].n+'!',LX(li),70+(lanes[li].length-1)*52,'#ffc23c');if(r.made>=7)egg('katamartini')}else sfx.pop();
+  const send=async li=>{if(busy)return;if(guide&&li!==gLane){if(guide===1)gLane=li;else{kitSfx('oops',{fallback:'oops'});return}}const r=pourPlace(lanes,li,cur);if(!r){kitSfx('oops',{fallback:'oops'});g3&&g3.react('worried');ui('That lane is full. Try another one.');bindUI();return}kitSfx('whoosh',{v:.7,pan:(li-2)*.35});haptic(8);
+    busy=true;lanes=r.lanes;merged+=r.merges;if(r.made>best)best=r.made;if(r.merges){setTimeout(()=>{kitSfx('pour',{v:.8});kitSfx('chime',{v:.5+.06*r.made,rate:.9+r.made*.05,at:.15})},180);haptic(18);g3&&g3.react(r.made>=6?'surprised':'happy');floatText(DRINKS[r.made].n+'!',LX(li),70+(lanes[li].length-1)*52,'#ffc23c');if(r.made>=7)egg('katamartini')}else setTimeout(()=>kitSfx('clink',{v:.7}),200);
     cur=nxt;nxt=spawn();draw();
     if(best>=goal){res('win');return}
     const ok=[0,1,2,3,4].some(i=>pourPlace(lanes,i,cur));if(!ok){res('lose');return}
-    busy=false;ui(r.merges?`${DRINKS[r.made].n}!`:'');bindUI()};
+    const full=lanes.filter(l=>l.length>=CAP-1).length;kitMusicLayer('tense',full>=3);
+    busy=false;if(guide){guide++;guideStep()}else{ui(r.merges?`${DRINKS[r.made].n}!`:'');bindUI()}};
   hotHandler=id=>{if(id.startsWith('l'))send(+id.slice(1))};
-  loop={stop:false,api:{send,state:()=>({lanes,cur,nxt,best,goal}),set:(c)=>{cur=c}}};
-  const out=await fin;if(!alive(tok))return;loop=null;setHint(null);hotHandler=null;
+  loop={stop:false,cleanup:()=>{kitMusic(null);kitAmbience(null);point(null)},api:{send,state:()=>({lanes,cur,nxt,best,goal}),set:(c)=>{cur=c}}};
+  const out=await fin;if(!alive(tok))return;loop=null;setHint(null);hotHandler=null;kitMusicLayer('tense',false);point(null);
   if(best>S.arcade.pourBest)S.arcade.pourBest=best;
-  arcEnd('pour',lv+1,best*100,out==='win');if(out==='win'){if(S.arcade.pour<lv+1)S.arcade.pour=lv+1;save();sfx.win();confetti(60);await say('crab',`A ${DRINKS[goal].n}! Magnifique.`);
+  arcEnd('pour',lv+1,best*100,out==='win');kitMusic(null);
+  const won=out==='win';if(won){if(S.arcade.pour<lv+1)S.arcade.pour=lv+1;save();kitStinger('win');if(!S.music)sfx.win();confetti(60);g3&&g3.react('happy');
     if(lv===POURT.length-1){moment('pourall');await talk([['kat','We just beat the whole Game Room.'],['will','We should open our own bar.'],['kat','We should go to bed.'],['will','Still?'],['kat','Still. Always.']])}}
-  else{save();sfx.oops();await say('crab',`Last call! Your best was a ${DRINKS[best].n}. Again?`)}
-  const opts=out==='win'?(lv<POURT.length-1?[{t:`Next level (${lv+2} of ${POURT.length})`,v:'next',c:'g'}]:[]):[{t:'Try again',v:'again',c:'g'}];opts.push({t:'Back to the Game Room',v:'room',c:'n'});
-  const nx=await choose('',opts);nx==='next'?lastCall(lv+1):nx==='again'?lastCall(lv):gameRoom();
+  else{save();kitStinger('lose');g3&&g3.react('worried')}
+  if(!alive(tok))return;
+  const used=lanes.filter(l=>l.length).length;const stars=won?(used<=2?3:used<=3?2:1):0;
+  obgResults({game:`Level ${lv+1} · Last Call at the Flamingo`,won,stars,title:won?`A ${DRINKS[goal].n}!`:'Last call!',line:won?'Monsieur Pinch: "Magnifique."':`Monsieur Pinch: "Your best was a ${DRINKS[best].n}. Again?"`,stats:[['drinks merged',merged],['lanes in use',used]],
+    next:won&&lv<POURT.length-1?{label:`Next level (${lv+2} of ${POURT.length})`,fn:()=>lastCall(lv+1)}:null,again:{label:won?'Play it again':'Try again',fn:()=>lastCall(lv)},leave:{label:'Back to the Game Room',fn:()=>gameRoom()}});
 }
 /* ---------- the Game Room ---------- */
 const CABS=[{id:'fix',n:'One Tiny Fix',s:'Unscrew the planks, fill the toolboxes',c:'#7cc24a',lv:()=>`${S.arcade.fix} of ${FIXLV.length} levels`,open:()=>true,go:()=>tinyFix(Math.min(S.arcade.fix,FIXLV.length-1)),lock:'Beat Chapter 1 to open'},

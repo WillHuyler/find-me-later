@@ -1183,7 +1183,7 @@ const POURT=[{g:5,c:6},{g:6,c:6},{g:6,c:4},{g:7,c:6},{g:7,c:4},{g:8,c:6}];const 
 function pourPlace(lanes,li,d){const ln=lanes[li].slice();if(ln.length>=CAP&&ln[ln.length-1]!==d)return null;let merges=0,v=d;
   while(ln.length&&ln[ln.length-1]===v&&v<8){ln.pop();v++;merges++}ln.push(v);const out=lanes.map((l,i)=>i===li?ln:l);return {lanes:out,merges,made:v}}
 async function lastCall(lv){
-  leave();mode='pour';const goal=POURT[lv].g;CAP=POURT[lv].c;setTitle('Last Call at the Flamingo',`Level ${lv+1} of ${POURT.length} · make a ${DRINKS[goal].n}`+(CAP<6?' · short glasses':''));playMusic('home');
+  leave();mode='pour';const goal=POURT[lv].g;CAP=POURT[lv].c;setTitle('Last Call at the Flamingo',`Level ${lv+1} of ${POURT.length} · make a ${DRINKS[goal].n}`+(CAP<6?' · short glasses':''));playMusic(null);kitWarm(['whoosh','clink','pour','chime']);kitMusic('lounge');kitAmbience('lounge');
   let lanes=[...Array(LANES5)].map(()=>[]),cur=1,nxt=1,best=0,busy=false;
   const spawn=()=>{const hi=Math.max(1,Math.min(4,best-1));const r=Math.random();return r<.5?1:r<.85?Math.min(2,hi+1):Math.min(3,hi+1)};
   cur=1;nxt=spawn();
@@ -1194,28 +1194,37 @@ async function lastCall(lv){
     g+=`<rect x="0" y="384" width="360" height="96" fill="#3a2650"/><rect x="0" y="380" width="360" height="8" fill="url(#gGold)"/>${glass(cur,180,432,1.3)}<text x="180" y="474" text-anchor="middle" font-size="12" fill="#fff">${esc(DRINKS[cur].n)}</text><text x="300" y="414" text-anchor="middle" font-size="11" fill="#e7d8ff">next</text>${glass(nxt,300,440,.8)}
       <g transform="translate(56 444) scale(.9)"><path d="M-8-26v-14M8-26v-14" stroke="#e9dcc2" stroke-width="3"/><circle cx="-8" cy="-42" r="5" fill="#111"/><circle cx="8" cy="-42" r="5" fill="#111"/><ellipse cx="0" cy="-12" rx="28" ry="17" fill="#f2e6cc"/></g>`;
     stage(g)};
-  const ui=(m)=>panel(`<div class="hintline">${m||`Tap a bar lane to slide the drink. Two of the same make a fancier one. Goal: ${esc(DRINKS[goal].n)}.`}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0,1,2,3,4].map(i=>`<button class="btn t" data-l="${i}" style="min-height:54px;padding:0" aria-label="Slide into lane ${i+1}">▲</button>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn n" id="pR">Restart</button><button class="btn n" id="pB">Game Room</button></div>`);
+  const ui=(m)=>panel(`<div class="hintline">${m||`Tap a bar lane to slide the drink. Two of the same make a fancier one. Goal: ${esc(DRINKS[goal].n)}.`}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0,1,2,3,4].map(i=>`<button class="btn t" data-l="${i}" style="min-height:54px;padding:0" aria-label="Slide into lane ${i+1}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn n" id="pR">Restart</button><button class="btn n" id="pB">Game Room</button></div>`);
   const bindUI=()=>{PANEL.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>send(+b.dataset.l));$('pR').onclick=()=>lastCall(lv);$('pB').onclick=()=>gameRoom()};
   const tok=sceneToken;
   if(lv===0&&firstTime('pour'))await talk([['crab','Monsieur Pinch here. Last call, and I am short-handed. Slide the drinks down the bar.'],['crab','Two of the same, touching, become something fancier. Two Lemon Waters become a Turquoise Tonic, and so on.'],['kat','And at the very top?'],['crab','The Kat-amisu Martini. Nobody has ever made one. Well. Nobody who was not you.']]);
   hints(['A drink slides to the far end of the lane and stops at the last glass. If they match, they merge.','Build one lane high and keep small drinks in the other lanes until they can merge.','A full lane still takes a drink that matches its last glass.']);
-  draw();ui();bindUI();
+  let guide=(lv===0&&!S.tut.pourGuide)?1:0,gLane=2,merged=0;if(guide)nxt=1;
+  const guideStep=()=>{const btn=i=>PANEL.querySelector(`[data-l="${i}"]`);if(!guide){point(null);g3&&g3.hint(null);return}
+    if(guide===1){ui('Tap a lane to slide your Lemon Water down the bar.');bindUI();point(btn(gLane));g3&&g3.hint(gLane)}
+    else if(guide===2){ui('Send this one into the same lane. Two matching drinks touch and merge.');bindUI();point(btn(gLane));g3&&g3.hint(gLane)}
+    else{guide=0;S.tut.pourGuide=1;save();point(null);g3&&g3.hint(null);ui('Lovely. Keep merging until you make the goal drink.');bindUI()}};
+  draw();ui();bindUI();guideStep();
   let res;const fin=new Promise(r=>res=r);
-  const send=async li=>{if(busy)return;const r=pourPlace(lanes,li,cur);if(!r){sfx.oops();ui('That lane is full. Try another one.');bindUI();return}
-    busy=true;lanes=r.lanes;if(r.made>best)best=r.made;if(r.merges){sfx.coin();floatText(DRINKS[r.made].n+'!',LX(li),70+(lanes[li].length-1)*52,'#ffc23c');if(r.made>=7)egg('katamartini')}else sfx.pop();
+  const send=async li=>{if(busy)return;if(guide&&li!==gLane){if(guide===1)gLane=li;else{kitSfx('oops',{fallback:'oops'});return}}const r=pourPlace(lanes,li,cur);if(!r){kitSfx('oops',{fallback:'oops'});g3&&g3.react('worried');ui('That lane is full. Try another one.');bindUI();return}kitSfx('whoosh',{v:.7,pan:(li-2)*.35});haptic(8);
+    busy=true;lanes=r.lanes;merged+=r.merges;if(r.made>best)best=r.made;if(r.merges){setTimeout(()=>{kitSfx('pour',{v:.8});kitSfx('chime',{v:.5+.06*r.made,rate:.9+r.made*.05,at:.15})},180);haptic(18);g3&&g3.react(r.made>=6?'surprised':'happy');floatText(DRINKS[r.made].n+'!',LX(li),70+(lanes[li].length-1)*52,'#ffc23c');if(r.made>=7)egg('katamartini')}else setTimeout(()=>kitSfx('clink',{v:.7}),200);
     cur=nxt;nxt=spawn();draw();
     if(best>=goal){res('win');return}
     const ok=[0,1,2,3,4].some(i=>pourPlace(lanes,i,cur));if(!ok){res('lose');return}
-    busy=false;ui(r.merges?`${DRINKS[r.made].n}!`:'');bindUI()};
+    const full=lanes.filter(l=>l.length>=CAP-1).length;kitMusicLayer('tense',full>=3);
+    busy=false;if(guide){guide++;guideStep()}else{ui(r.merges?`${DRINKS[r.made].n}!`:'');bindUI()}};
   hotHandler=id=>{if(id.startsWith('l'))send(+id.slice(1))};
-  loop={stop:false,api:{send,state:()=>({lanes,cur,nxt,best,goal}),set:(c)=>{cur=c}}};
-  const out=await fin;if(!alive(tok))return;loop=null;setHint(null);hotHandler=null;
+  loop={stop:false,cleanup:()=>{kitMusic(null);kitAmbience(null);point(null)},api:{send,state:()=>({lanes,cur,nxt,best,goal}),set:(c)=>{cur=c}}};
+  const out=await fin;if(!alive(tok))return;loop=null;setHint(null);hotHandler=null;kitMusicLayer('tense',false);point(null);
   if(best>S.arcade.pourBest)S.arcade.pourBest=best;
-  arcEnd('pour',lv+1,best*100,out==='win');if(out==='win'){if(S.arcade.pour<lv+1)S.arcade.pour=lv+1;save();sfx.win();confetti(60);await say('crab',`A ${DRINKS[goal].n}! Magnifique.`);
+  arcEnd('pour',lv+1,best*100,out==='win');kitMusic(null);
+  const won=out==='win';if(won){if(S.arcade.pour<lv+1)S.arcade.pour=lv+1;save();kitStinger('win');if(!S.music)sfx.win();confetti(60);g3&&g3.react('happy');
     if(lv===POURT.length-1){moment('pourall');await talk([['kat','We just beat the whole Game Room.'],['will','We should open our own bar.'],['kat','We should go to bed.'],['will','Still?'],['kat','Still. Always.']])}}
-  else{save();sfx.oops();await say('crab',`Last call! Your best was a ${DRINKS[best].n}. Again?`)}
-  const opts=out==='win'?(lv<POURT.length-1?[{t:`Next level (${lv+2} of ${POURT.length})`,v:'next',c:'g'}]:[]):[{t:'Try again',v:'again',c:'g'}];opts.push({t:'Back to the Game Room',v:'room',c:'n'});
-  const nx=await choose('',opts);nx==='next'?lastCall(lv+1):nx==='again'?lastCall(lv):gameRoom();
+  else{save();kitStinger('lose');g3&&g3.react('worried')}
+  if(!alive(tok))return;
+  const used=lanes.filter(l=>l.length).length;const stars=won?(used<=2?3:used<=3?2:1):0;
+  obgResults({game:`Level ${lv+1} · Last Call at the Flamingo`,won,stars,title:won?`A ${DRINKS[goal].n}!`:'Last call!',line:won?'Monsieur Pinch: "Magnifique."':`Monsieur Pinch: "Your best was a ${DRINKS[best].n}. Again?"`,stats:[['drinks merged',merged],['lanes in use',used]],
+    next:won&&lv<POURT.length-1?{label:`Next level (${lv+2} of ${POURT.length})`,fn:()=>lastCall(lv+1)}:null,again:{label:won?'Play it again':'Try again',fn:()=>lastCall(lv)},leave:{label:'Back to the Game Room',fn:()=>gameRoom()}});
 }
 /* ---------- the Game Room ---------- */
 const CABS=[{id:'fix',n:'One Tiny Fix',s:'Unscrew the planks, fill the toolboxes',c:'#7cc24a',lv:()=>`${S.arcade.fix} of ${FIXLV.length} levels`,open:()=>true,go:()=>tinyFix(Math.min(S.arcade.fix,FIXLV.length-1)),lock:'Beat Chapter 1 to open'},
@@ -5018,11 +5027,22 @@ async function pourG3Start(){if(S.m3gfx==='2d'||(TEST&&!window.FML_CCLIBS))retur
  try{return pourG3Build(THREE)}catch(e){if(TEST)throw e;cv.style.display='none';return null}}
 function pourG3Build(THREE){const scene=new THREE.Scene();scene.background=new THREE.Color('#0c2e34');const cam=new THREE.OrthographicCamera(0,360,0,-480,-2000,2000);cam.position.z=1000;
  try{const pm=new THREE.PMREMGenerator(PRR);const es=new THREE.Scene();es.background=new THREE.Color('#123a40');[['#ffe6c0',-4,6,6],['#ff7cb6',6,2,4],['#7fe8dc',0,-6,5]].forEach(([c,x,y,z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(5,4),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)});scene.environment=pm.fromScene(es,.04).texture;pm.dispose()}catch(e){}
- scene.add(new THREE.HemisphereLight('#fff2e0','#0a2226',scene.environment?.5:1.2));const key=new THREE.DirectionalLight('#fff0dc',2.2);key.position.set(-200,250,600);scene.add(key);const pink=new THREE.PointLight('#ff7cb6',2.5,0,0);pink.position.set(340,-40,200);scene.add(pink);
+ scene.add(new THREE.HemisphereLight('#fff2e0','#0a2226',scene.environment?.5:1.2));const key=new THREE.DirectionalLight('#fff0dc',2.2);key.position.set(-200,250,600);scene.add(key);const pink=new THREE.PointLight('#ff7cb6',1.6,0,0);pink.position.set(340,-40,200);scene.add(pink);
  // back wall tiles, bar lanes of polished walnut with brass rails, and the counter where the next drink waits
- const tileM=new THREE.MeshStandardMaterial({color:'#11464e',roughness:.55});const tileG=new THREE.BoxGeometry(34,34,6);for(let y=0;y<16;y++)for(let x=0;x<12;x++){const t=new THREE.Mesh(tileG,tileM);t.position.set(16+x*36,-(16+y*36),-80);scene.add(t)}
- const walnut=new THREE.MeshPhysicalMaterial({color:'#5a3020',roughness:.25,clearcoat:1,clearcoatRoughness:.08});const brass=new THREE.MeshPhysicalMaterial({color:'#e0b040',metalness:1,roughness:.22});
+ // a tiled lounge wall in two glazes, so it shimmers a little as the lights move
+ const tileG=new THREE.BoxGeometry(34,34,6);const tileMs=['#11464e','#0f3f47','#14525a'].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.35,clearcoat:.6,clearcoatRoughness:.2}));const tiles=[];for(let y=0;y<16;y++)for(let x=0;x<12;x++)tiles.push([x,y]);
+ tileMs.forEach((m,k)=>{const list=tiles.filter(([x,y])=>((x*7+y*13)%3)===k);const im=new THREE.InstancedMesh(tileG,m,list.length);const m4=new THREE.Matrix4();list.forEach(([x,y],i)=>{m4.makeTranslation(16+x*36,-(16+y*36),-80);im.setMatrixAt(i,m4)});scene.add(im)});
+ // a pink neon sign across the top
+ const neonT=(()=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');if(x){x.font='700 40px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff4fa0';x.shadowBlur=18;x.fillStyle='#ffd6ec';x.fillText('THE BLACK FLAMINGO',256,34);x.shadowBlur=6;x.fillText('THE BLACK FLAMINGO',256,34)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+ const neon=new THREE.Mesh(new THREE.PlaneGeometry(300,37.5),new THREE.MeshBasicMaterial({map:neonT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));neon.position.set(180,-20,-40);scene.add(neon);
+
+ // walnut with a drawn grain and a darker centre runner, so each lane reads as a real bar top
+ const grainT=(()=>{const c=document.createElement('canvas');c.width=128;c.height=512;const x=c.getContext('2d');if(x){x.fillStyle='#6b3a24';x.fillRect(0,0,128,512);for(let i=0;i<70;i++){const xx=Math.random()*128,w=.6+Math.random()*2.2;x.strokeStyle=`rgba(${40+Math.random()*30|0},${18+Math.random()*12|0},8,${.18+Math.random()*.3})`;x.lineWidth=w;x.beginPath();x.moveTo(xx,0);for(let y=0;y<=512;y+=16)x.lineTo(xx+Math.sin(y*.02+i)*3+Math.sin(y*.005+i*2)*6,y);x.stroke()}const g=x.createLinearGradient(0,0,128,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.12,'rgba(0,0,0,0)');g.addColorStop(.38,'rgba(0,0,0,0)');g.addColorStop(.42,'rgba(20,8,4,.35)');g.addColorStop(.58,'rgba(20,8,4,.35)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(.88,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,128,512)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapT=THREE.RepeatWrapping;return t})();
+ const walnut=new THREE.MeshPhysicalMaterial({color:'#ffffff',map:grainT,roughness:.28,clearcoat:1,clearcoatRoughness:.06});const brass=new THREE.MeshPhysicalMaterial({color:'#e0b040',metalness:1,roughness:.22});
  const LX=i=>52+i*64;const lanes=[];let cap=6,laneH=0;
+ // bottles on the counter: a little back bar of its own
+ const bottleM=['#2f7f4f','#7a2a3a','#c08a2a','#3a4f8f'].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.08,clearcoat:1,transmission:0,transparent:true,opacity:.9}));const bottleG=new THREE.LatheGeometry([[0,0],[9,0],[9,26],[4,34],[3.5,46],[4.2,46]].map(([x,y])=>new THREE.Vector2(x,y)),20);
+ [[112,0],[128,1],[240,2],[254,3]].forEach(([x,k])=>{const b=new THREE.Mesh(bottleG,bottleM[k]);b.position.set(x,-410,-4);b.scale.setScalar(.8);b.rotation.x=.25;scene.add(b)});
  const counter=new THREE.Mesh(new THREE.BoxGeometry(380,96,30),new THREE.MeshPhysicalMaterial({color:'#3a2650',roughness:.35,clearcoat:.8}));counter.position.set(180,-432,-20);scene.add(counter);const lip=new THREE.Mesh(new THREE.BoxGeometry(380,8,34),brass);lip.position.set(180,-384,-18);scene.add(lip);
  // glasses: tumbler, martini and highball, each with its drink inside
  const glassM=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,metalness:0,transparent:true,opacity:.28,clearcoat:1,side:THREE.DoubleSide,depthWrite:false});
@@ -5036,7 +5056,7 @@ function pourG3Build(THREE){const scene=new THREE.Scene();scene.background=new T
   if(t>=5){const c=new THREE.Mesh(cherryG,new THREE.MeshPhysicalMaterial({color:t===6?'#ff4f9a':'#e0335c',roughness:.15,clearcoat:1}));c.position.set(8,k===2?13:k===1?9:15,0);g.add(c)}
   if(t===8){const sp=new THREE.PointLight('#ffc23c',1.2,80,2);g.add(sp)}g.rotation.x=.45;g.scale.setScalar(1.45);g.userData.t=t;return g}
  let state=null,laneMeshes=[],curM=null,nxtM=null,anims=[],key2='',raf=0,alive=true;
- function buildLanes(c){lanes.forEach(o=>scene.remove(o));lanes.length=0;cap=c;laneH=c*52+20;for(let i=0;i<5;i++){const g=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(56,laneH,14),walnut);top.position.set(LX(i),-(40+laneH/2),-30);g.add(top);[-1,1].forEach(sd=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,laneH,10),brass);r.position.set(LX(i)+sd*28,-(40+laneH/2),-20);g.add(r)});scene.add(g);lanes.push(g)}}
+ function buildLanes(c){lanes.forEach(o=>scene.remove(o));lanes.length=0;cap=c;laneH=c*52+20;for(let i=0;i<5;i++){const g=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(56,laneH,14),walnut);top.material.map.repeat.set(1,laneH/300);top.position.set(LX(i),-(40+laneH/2),-30);g.add(top);[-1,1].forEach(sd=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,laneH,10),brass);r.position.set(LX(i)+sd*28,-(40+laneH/2),-20);g.add(r)});scene.add(g);lanes.push(g)}}
  const slot=(i,j)=>new THREE.Vector3(LX(i),-(76+j*52),10);
  function update(s,c){if(c!==cap||!lanes.length)buildLanes(c);const prev=state;state={lanes:s.lanes.map(l=>l.slice()),cur:s.cur,nxt:s.nxt};
   // rebuild lane glasses; animate the lane that just changed
@@ -5044,16 +5064,21 @@ function pourG3Build(THREE){const scene=new THREE.Scene();scene.background=new T
   if(prev){state.lanes.forEach((ln,i)=>{const pl=prev.lanes[i];if(ln.length!==pl.length||ln.some((t,j)=>t!==pl[j])){const m=laneMeshes[i][ln.length-1];if(m){const to=m.position.clone();const merged=ln.length<=pl.length;anims.push({m,from:new THREE.Vector3(180,-432,10),to,t:0,merged})}}})}
   if(curM)scene.remove(curM);curM=makeGlass(state.cur);curM.position.set(180,-426,20);curM.scale.setScalar(1.8);scene.add(curM);
   if(nxtM)scene.remove(nxtM);nxtM=makeGlass(state.nxt);nxtM.position.set(300,-436,20);nxtM.scale.setScalar(1.1);scene.add(nxtM)}
+ let pinch=null;try{pinch=kitChar(THREE,'crab');pinch.scale.setScalar(66);pinch.position.set(54,-450,40);pinch.rotation.x=.35;scene.add(pinch)}catch(e){pinch=null}
+ const hiM=new THREE.MeshBasicMaterial({color:'#ffc23c',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});const hiMesh=new THREE.Mesh(new THREE.PlaneGeometry(64,10),hiM);hiMesh.visible=false;scene.add(hiMesh);let hiLane=-1;
+ function hint(i){hiLane=i==null?-1:i;hiMesh.visible=hiLane>=0;if(hiLane>=0){hiMesh.geometry.dispose();hiMesh.geometry=new THREE.PlaneGeometry(60,laneH);hiMesh.position.set(LX(hiLane),-(40+laneH/2),-8)}}
+ function react(kind){if(!pinch)return;pinch.userData.k.state=kind;pinch.userData.until=performance.now()+1400}
  const ringG=new THREE.RingGeometry(16,22,36);const rings=[];
  function layout(){const W=STAGE.clientWidth||$('stageWrap').clientWidth||360,H=STAGE.clientHeight||$('stageWrap').clientHeight||520;const k=W+'x'+H;if(k===key2)return;key2=k;PRR.setPixelRatio(Math.min(2,window.devicePixelRatio||1));PRR.setSize(W,H,false);const sc=Math.min(W/360,H/480),ox=(W-360*sc)/2,oy=(H-480*sc)/2;cam.left=-ox/sc;cam.right=(W-ox)/sc;cam.top=oy/sc;cam.bottom=-(H-oy)/sc;cam.updateProjectionMatrix()}
  let last=performance.now();
  function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='pour'){stop();return}layout();const dt=Math.min(.05,(now-last)/1000);last=now;const tt=now/1000;
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const k=Math.min(1,a.t/.32);const e=1-Math.pow(1-k,3);a.m.position.lerpVectors(a.from,a.to,e);a.m.rotation.z=Math.sin(k*Math.PI)*.15;if(k>=1){a.m.rotation.z=0;if(a.merged){const r=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:'#ffc23c',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));r.position.copy(a.to);r.position.z=40;scene.add(r);rings.push({r,t:0})}anims.splice(i,1)}}
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;r.r.scale.setScalar(1+r.t*4);r.r.material.opacity=Math.max(0,1-r.t*2.5);if(r.t>.4){scene.remove(r.r);r.r.material.dispose();rings.splice(i,1)}}
-  if(curM)curM.rotation.y=Math.sin(tt*1.5)*.3;pink.intensity=2.2+Math.sin(tt*2)*.5;
+  if(curM)curM.rotation.y=Math.sin(tt*1.5)*.3;pink.intensity=1.4+Math.sin(tt*2)*.35;
+  if(pinch){if(pinch.userData.until&&now>pinch.userData.until){pinch.userData.k.state='idle';pinch.userData.until=0}kitAnim(pinch,dt)}if(hiMesh.visible)hiM.opacity=.07+.06*Math.sin(tt*5);neon.material.opacity=.92+.08*Math.sin(tt*7)*Math.sin(tt*2.3);
   PRR.render(scene,cam)}
  function stop(){alive=false;cancelAnimationFrame(raf);const c=$('prg');if(c)c.style.display='none';scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()})}
- raf=requestAnimationFrame(frame);return {update,stop,get alive(){return alive}}}
+ raf=requestAnimationFrame(frame);return {update,stop,hint,react,get alive(){return alive}}}
 function pourG3Svg(lanes,cur,nxt){const LX=i=>52+i*64;let g='';for(let i=0;i<5;i++){g+=`<g data-hot="l${i}"><rect x="${LX(i)-28}" y="40" width="56" height="${CAP*52+20}" fill="#000" fill-opacity="0.001"/>${lanes[i].map((t,j)=>`<text x="${LX(i)}" y="${76+j*52+28}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700" style="paint-order:stroke;stroke:#2b1a3d;stroke-width:3px">${t}</text>`).join('')}</g>`}
  g+=`<text x="180" y="474" text-anchor="middle" font-size="12" fill="#fff" style="paint-order:stroke;stroke:#2b1a3d;stroke-width:3px">${esc(DRINKS[cur].n)}</text><text x="300" y="404" text-anchor="middle" font-size="11" fill="#e7d8ff">next</text>`;STAGE.innerHTML=g;point(null)}
 /* ================= THE GOLDEN TICKET 3D: a real pinball table with chrome rails, glowing bumpers and a steel ball ================= */
