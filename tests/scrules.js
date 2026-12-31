@@ -1,4 +1,4 @@
-const src=require('fs').readFileSync('/home/user/fml/part74.js','utf8');const i=src.indexOf('// ---------- 3D table');eval(src.slice(0,i));
+const src=require('fs').readFileSync(require('path').join(__dirname,'..','src','part74.js'),'utf8');const i=src.indexOf('// ---------- 3D table');eval(src.slice(0,i));
 function play(v,seed,opt){const R=scRules(v,opt||{});R.setup(scRng(seed));const P=R.P;const seen=new Set();let steps=0,stockN=0;
  const key=()=>Object.values(P).map(p=>p.cards.map(c=>c.id+(c.up?'u':'d')+(c.gone?'g':'')).join(',')).join('|');
  while(steps<3000){steps++;if(R.won())return {won:true,steps};

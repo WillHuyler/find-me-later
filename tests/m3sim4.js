@@ -1,4 +1,4 @@
-const M3=require('/home/user/fml/m3core.js');const {m3Level,M3COUNT}=require('/home/user/fml/m3levels.js');
+const M3=require(require('path').join(__dirname,'..','src','m3core.js'));const {m3Level,M3COUNT}=require(require('path').join(__dirname,'..','src','m3levels.js'));
 function allMoves(st){const out=[];for(let y=0;y<st.h;y++)for(let x=0;x<st.w;x++)for(const [dx,dy] of [[1,0],[0,1]]){const a=[x,y],b=[x+dx,y+dy];if(M3.movable(st,...a)&&M3.movable(st,...b))out.push([a,b])}return out}
 function clone(st){return JSON.parse(JSON.stringify(st))}
 function gl(c){return c.goals.map(g=>M3.goalLeft(c,g)*(g.k==='drop'?6:1)).reduce((p,q)=>p+q,0)}

@@ -1,5 +1,5 @@
 // pure-logic checks of the new Match mechanics
-const M3=require('/home/user/fml/m3core.js');const {m3Level}=require('/home/user/fml/m3levels.js');let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
+const M3=require(require('path').join(__dirname,'..','src','m3core.js'));const {m3Level}=require(require('path').join(__dirname,'..','src','m3levels.js'));let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 function mk(rows,goals,moves=20){const def={w:rows[0].length,h:rows.length,colors:5,moves,goals:goals||[{k:'c',t:0,n:99}],mask:rows.map(r=>r.replace(/[0-9]/g,'o')),seed:7};const st=M3.create(def,7);
   rows.forEach((r,y)=>r.split('').forEach((ch,x)=>{if(/[0-9]/.test(ch))st.g[y][x]={t:+ch,s:0,id:1000+y*10+x}}));return st}
 // flamingo from a 2x2 square

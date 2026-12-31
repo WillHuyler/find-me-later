@@ -1,4 +1,4 @@
-const T=require('/home/user/gltest/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;T.renderer.shadowMap.enabled=true;
+const T=require('./gl/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;T.renderer.shadowMap.enabled=true;
 const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0].replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap')return {left:0,top:0,width:VW,height:VH};return gb.call(this)};");
 eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;F.S.tut.solc=1;const out={};
  for(const v of ['klondike','spider','freecell','pyramid','tripeaks','golf','yukon','forty','canfield','dad']){F.solcPlay(v,{seed:777});await until(()=>F.loop&&F.loop.api&&F.loop.api.R,{max:5000});await sleep(80);const A=F.loop.api,R=A.R,P=A.P;
@@ -16,7 +16,7 @@ eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);const F=W.FML;F.S.tut.so
   for(let k=0;k<3;k++)await sleep(20);T.save('sc_'+v+'.png');out[v]={cards:shot,slots};
   log(v.padEnd(9),'cards shown',cards.length,'of',total,'move',moved,'stock',stockOK,'undo',undoOK);
   F.arcadeHome();await sleep(30)}
- fs.writeFileSync('/home/user/tests/sc_layout.json',JSON.stringify(out));
+ fs.writeFileSync(require('path').join(__dirname,'sc_layout.json'),JSON.stringify(out));
  // a win: fill the foundations of klondike to check the end screen
  F.solcPlay('klondike',{seed:1});await until(()=>F.loop&&F.loop.api&&F.loop.api.R,{max:5000});await sleep(40);{const A=F.loop.api,P=A.P;const all=Object.values(P).flatMap(p=>p.cards);for(const p of Object.values(P))p.cards=[];for(let s=0;s<4;s++){P['f'+s].cards=all.filter(c=>c.s===s&&c.r<13).sort((a,b)=>a.r-b.r).map(c=>(c.up=true,c))}const ks=all.filter(c=>c.r===13);ks.forEach((c,i)=>{c.up=true;P['t'+i].cards=[c]});A.render();for(let i=0;i<4;i++)A.click('t'+i,0);await sleep(1800);const m=D.querySelector('#modal.on h2');log('win screen',m?m.textContent:'none','wins',JSON.stringify(F.S.arc.solc.wins))}
  F.closeModal&&F.closeModal();F.arcadeHome();await sleep(30);

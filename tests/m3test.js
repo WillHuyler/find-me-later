@@ -1,6 +1,6 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const NC=require('@napi-rs/canvas');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Could not load|fonts.googleapis|Not implemented|stylesheet/i.test(e.message))errors.push('jsdomError '+e.message+' '+(e.detail&&e.detail.stack||''))});vc.on('error',e=>errors.push('err '+e));
-const html=fs.readFileSync('/home/user/fml/index.html','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 const VW=+(process.argv[2]||390),VH=+(process.argv[3]||560);const TAG=VW+'x'+VH;
 fs.mkdirSync('snaps',{recursive:true});
 const dom=new JSDOM(html,{url:'https://example.org/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.FML_TEST=process.argv[4]==='slow'?false:true;w.M3_NODE=true;

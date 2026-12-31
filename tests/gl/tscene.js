@@ -1,0 +1,5 @@
+const THREE=require('three');const createGL=require('gl');const {createCanvas}=require('@napi-rs/canvas');const fs=require('fs');
+const num=(v,d)=>{const n=+v;return Number.isFinite(n)&&n>0?n:d};const W=num(process.env.W||process.argv[2],390),H=num(process.env.H||process.argv[3],640);const gl=createGL(W,H,{preserveDrawingBuffer:true,antialias:true});
+const canvas={width:W,height:H,style:{},addEventListener(){},removeEventListener(){},getContext(){return gl}};
+const renderer=new THREE.WebGLRenderer({canvas,context:gl,antialias:true});renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+module.exports={THREE,renderer,W,H,gl,save(name){const px=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);const cv=createCanvas(W,H);const ctx=cv.getContext('2d');const id=ctx.createImageData(W,H);for(let y=0;y<H;y++){id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4)}ctx.putImageData(id,0,0);fs.writeFileSync(name,cv.toBuffer('image/png'))}};

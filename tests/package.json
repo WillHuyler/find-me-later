@@ -1,5 +1,12 @@
 {
   "name": "find-me-later-tests",
   "private": true,
-  "devDependencies": { "acorn": "^8.11.0" }
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "acorn": "^8.11.0",
+    "cannon-es": "^0.20.0",
+    "gl": "^8.1.6",
+    "jsdom": "^24.0.0",
+    "three": "0.187.0"
+  }
 }

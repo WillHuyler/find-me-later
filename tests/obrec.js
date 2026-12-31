@@ -1,4 +1,4 @@
-const T=require('/home/user/gltest/tscene.js');
+const T=require('./gl/tscene.js');
 T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
 const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
  .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap'||this.id==='set3d')return {left:0,top:0,width:VW,height:VH};if(this.classList&&this.classList.contains('sq')){const i=[...this.parentNode.children].indexOf(this);const s=(Math.min(340,VW-20)-16)/5;const x0=(VW-(s*5+16))/2;return {left:x0+(i%5)*(s+4),top:150+Math.floor(i/5)*(s+4),width:s,height:s}}return gb.call(this)};");

@@ -1,5 +1,5 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync('/home/user/fml/index.html','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Could not load (link|img|image)|fonts.googleapis|Not implemented: HTMLMediaElement|stylesheet/i.test(e.message))errors.push('jsdomError '+e.message)});vc.on('error',e=>errors.push('console.error '+e));
 function make(store){const dom=new JSDOM(html,{url:'https://example.org/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.FML_TEST=true;if(store)for(const k in store)w.localStorage.setItem(k,store[k]);w.Element.prototype.animate=function(){return {onfinish:null}};w.addEventListener('error',e=>errors.push('window error '+e.message))}});return dom}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -15,9 +15,9 @@ async function hotTap(id){const h=await until(()=>hot(id),{label:'hot '+id});cli
 async function key(k){click(await until(()=>D.querySelector(`[data-k="${k}"]`),{label:'key '+k}))}
 async function code(c){for(const ch of c)await key(ch);await key('GO');await sleep(10)}
 const S=()=>W.FML.S;
-const IMG={};for(const n of ['kat','will','us'])IMG[n]='data:image/jpeg;base64,'+fs.readFileSync('/home/user/fml/img/'+n+'.jpg').toString('base64');
-fs.mkdirSync('/home/user/tests/snaps',{recursive:true});
-function snap(name){let x=D.querySelector('#stage').outerHTML.replace('<svg id="stage"','<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="480" id="stage"');x=x.replace(/href="img\/(\w+)\.jpg"/g,(m,n)=>'href="'+IMG[n]+'"');fs.writeFileSync('/home/user/tests/snaps/'+name+'.svg',x)}
+const IMG={};for(const n of ['kat','will','us'])IMG[n]='data:image/jpeg;base64,'+fs.readFileSync((require('path').join(__dirname,'..','img')+'/')+n+'.jpg').toString('base64');
+fs.mkdirSync(require('path').join(__dirname,'snaps'),{recursive:true});
+function snap(name){let x=D.querySelector('#stage').outerHTML.replace('<svg id="stage"','<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="480" id="stage"');x=x.replace(/href="img\/(\w+)\.jpg"/g,(m,n)=>'href="'+IMG[n]+'"');fs.writeFileSync((require('path').join(__dirname,'snaps')+'/')+name+'.svg',x)}
 (async()=>{
  // TITLE
  await until(()=>$('#tGo'),{label:'title'});log('title ok:',$('#tGo').textContent);snap('01title');click($('#tGo'));
