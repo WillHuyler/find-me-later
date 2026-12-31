@@ -2,7 +2,7 @@
 let hotHandler=null,loop=null;
 function pause(ms){const t=sceneToken;return new Promise(r=>setTimeout(()=>{if(t===sceneToken)r()},ms*TS))}
 function alive(t){return t===sceneToken}
-function stopLoop(){if(loop){loop.stop=true;try{loop.cleanup&&loop.cleanup()}catch(e){}loop=null}}
+function stopLoop(){if(loop){loop.stop=true;try{loop.cleanup&&loop.cleanup()}catch(e){}loop=null}if(typeof ccReleaseRenderers==='function')setTimeout(ccReleaseRenderers,0)}
 let hotTouchT=0;STAGE.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const h=e.target.closest&&e.target.closest('[data-hot]');if(h&&hotHandler){hotTouchT=Date.now();hotHandler(h.dataset.hot,h,e)}});STAGE.addEventListener('click',e=>{if(Date.now()-hotTouchT<700)return;const h=e.target.closest('[data-hot]');if(h&&hotHandler){hotHandler(h.dataset.hot,h,e)}});
 const SCENE_OVERLAYS=['set3d','tpg3','m1g3','s3w','acw','ccw','pickw','mapw','solw','brainw','opw','paw','cafew','bcw','pauseOv'];
 // one scene at a time: whatever the last scene left on screen is put away before the next one starts
