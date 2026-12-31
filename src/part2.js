@@ -24,7 +24,7 @@ document.body.classList.toggle('big',!!S.big);
 /* ================= sound ================= */
 let AC=null,musicTimer=null,musicTheme=null,master=null;
 function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
-let MUSICBUS=null,SFXB=null;function sfxBus(){if(!AC||!master)return null;if(!SFXB){SFXB=AC.createGain();SFXB.connect(master)}SFXB.gain.value=(S.vol&&S.vol.sfx!=null)?S.vol.sfx:1;return SFXB}
+let MUSICBUS=null,SFXB=null;function sfxBus(){if(!AC||!master)return null;if(!SFXB){SFXB=AC.createGain();SFXB.connect(kitBus('sfx')||master)}SFXB.gain.value=(S.vol&&S.vol.sfx!=null)?S.vol.sfx:1;return SFXB}
 function tone(f,d=.12,type='sine',v=.08,at=0,f2,bus){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus||sfxBus()||master);o.start(t);o.stop(t+d+.05)}
 const sfx={};
 [['tap',()=>tone(660,.08,'sine',.07,0,880)],['pop',()=>tone(520,.12,'sine',.1,0,900)],['coin',()=>[1320,1760].forEach((f,i)=>tone(f,.15,'triangle',.05,i*.06))],
@@ -43,7 +43,7 @@ const THEMES={
 };
 const mf=n=>440*Math.pow(2,(n-69)/12);
 function playMusic(th){if(th&&typeof ambience==='function')ambience(th);musicTheme=th;if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(!S.music||!th||TEST)return;const a=ac();if(!a)return;const T=THEMES[th]||THEMES.home;const beat=60/T.bpm;let step=0;
-  const bus=a.createGain();bus.gain.value=.5*((S.vol&&S.vol.music!=null)?S.vol.music:1);bus.connect(master);MUSICBUS=bus;
+  const bus=a.createGain();bus.gain.value=.5*((S.vol&&S.vol.music!=null)?S.vol.music:1);bus.connect(kitBus('music')||master);MUSICBUS=bus;
   const tick=()=>{if(musicTheme!==th)return;const bar=Math.floor(step/8)%T.prog.length,ch=T.prog[bar],i=step%8;
     if(i===0)ch.forEach((n,j)=>tone(mf(n),beat*7.5,'sine',.022,j*.02,null,bus));
     if(T.bass&&i%2===0)tone(mf(ch[0]-12),beat*.9,'triangle',.05,0,null,bus);
