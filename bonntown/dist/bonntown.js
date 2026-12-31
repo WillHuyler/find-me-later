@@ -10014,6 +10014,184 @@ return GLTFLoader;
 })();
 return { GLTFLoader: GL, SkeletonUtils: SU };
 };
+/* ===== vendored: meshoptimizer's MeshoptDecoder (MIT), from three 0.162.0 examples/jsm/libs, unchanged but for the export line ===== */
+// This file is part of meshoptimizer library and is distributed under the terms of MIT License.
+// Copyright (C) 2016-2022, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+var MeshoptDecoder = (function() {
+	"use strict";
+
+	// Built with clang version 14.0.4
+	// Built from meshoptimizer 0.18
+	var wasm_base = "b9H79Tebbbe8Fv9Gbb9Gvuuuuueu9Giuuub9Geueu9Giuuueuikqbeeedddillviebeoweuec:q;iekr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbeY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVbdE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbiL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtblK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbol79IV9Rbrq:P8Yqdbk;3sezu8Jjjjjbcj;eb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Radz1jjjbhwcj;abad9UhoaicefhldnadTmbaoc;WFbGgocjdaocjd6EhDcbhqinaqae9pmeaDaeaq9RaqaDfae6Egkcsfgocl4cifcd4hxdndndndnaoc9WGgmTmbcbhPcehsawcjdfhzalhHinaraH9Rax6midnaraHaxfgl9RcK6mbczhoinawcj;cbfaogifgoc9WfhOdndndndndnaHaic9WfgAco4fRbbaAci4coG4ciGPlbedibkaO9cb83ibaOcwf9cb83ibxikaOalRblalRbbgAco4gCaCciSgCE86bbaocGfalclfaCfgORbbaAcl4ciGgCaCciSgCE86bbaocVfaOaCfgORbbaAcd4ciGgCaCciSgCE86bbaoc7faOaCfgORbbaAciGgAaAciSgAE86bbaoctfaOaAfgARbbalRbegOco4gCaCciSgCE86bbaoc91faAaCfgARbbaOcl4ciGgCaCciSgCE86bbaoc4faAaCfgARbbaOcd4ciGgCaCciSgCE86bbaoc93faAaCfgARbbaOciGgOaOciSgOE86bbaoc94faAaOfgARbbalRbdgOco4gCaCciSgCE86bbaoc95faAaCfgARbbaOcl4ciGgCaCciSgCE86bbaoc96faAaCfgARbbaOcd4ciGgCaCciSgCE86bbaoc97faAaCfgARbbaOciGgOaOciSgOE86bbaoc98faAaOfgORbbalRbiglco4gAaAciSgAE86bbaoc99faOaAfgORbbalcl4ciGgAaAciSgAE86bbaoc9:faOaAfgORbbalcd4ciGgAaAciSgAE86bbaocufaOaAfgoRbbalciGglalciSglE86bbaoalfhlxdkaOalRbwalRbbgAcl4gCaCcsSgCE86bbaocGfalcwfaCfgORbbaAcsGgAaAcsSgAE86bbaocVfaOaAfgORbbalRbegAcl4gCaCcsSgCE86bbaoc7faOaCfgORbbaAcsGgAaAcsSgAE86bbaoctfaOaAfgORbbalRbdgAcl4gCaCcsSgCE86bbaoc91faOaCfgORbbaAcsGgAaAcsSgAE86bbaoc4faOaAfgORbbalRbigAcl4gCaCcsSgCE86bbaoc93faOaCfgORbbaAcsGgAaAcsSgAE86bbaoc94faOaAfgORbbalRblgAcl4gCaCcsSgCE86bbaoc95faOaCfgORbbaAcsGgAaAcsSgAE86bbaoc96faOaAfgORbbalRbvgAcl4gCaCcsSgCE86bbaoc97faOaCfgORbbaAcsGgAaAcsSgAE86bbaoc98faOaAfgORbbalRbogAcl4gCaCcsSgCE86bbaoc99faOaCfgORbbaAcsGgAaAcsSgAE86bbaoc9:faOaAfgORbbalRbrglcl4gAaAcsSgAE86bbaocufaOaAfgoRbbalcsGglalcsSglE86bbaoalfhlxekaOal8Pbb83bbaOcwfalcwf8Pbb83bbalczfhlkdnaiam9pmbaiczfhoaral9RcL0mekkaiam6mialTmidnakTmbawaPfRbbhOcbhoazhiinaiawcj;cbfaofRbbgAce4cbaAceG9R7aOfgO86bbaiadfhiaocefgoak9hmbkkazcefhzaPcefgPad6hsalhHaPad9hmexvkkcbhlasceGmdxikalaxad2fhCdnakTmbcbhHcehsawcjdfhminaral9Rax6mialTmdalaxfhlawaHfRbbhOcbhoamhiinaiawcj;cbfaofRbbgAce4cbaAceG9R7aOfgO86bbaiadfhiaocefgoak9hmbkamcefhmaHcefgHad6hsaHad9hmbkaChlxikcbhocehsinaral9Rax6mdalTmealaxfhlaocefgoad6hsadao9hmbkaChlxdkcbhlasceGTmekc9:hoxikabaqad2fawcjdfakad2z1jjjb8Aawawcjdfakcufad2fadz1jjjb8Aakaqfhqalmbkc9:hoxekcbc99aral9Radcaadca0ESEhokavcj;ebf8Kjjjjbaok;yzeHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgDce0mbavc;abfcFecjez:jjjjb8AavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhqaicefgwarfhodnaeTmbcmcsaDceSEhkcbhxcbhmcbhDcbhicbhlindnaoaq9nmbc9:hoxikdndnawRbbgrc;Ve0mbavc;abfalarcl4cu7fcsGcitfgPydlhsaPydbhzdnarcsGgPak9pmbavaiarcu7fcsGcdtfydbaxaPEhraPThPdndnadcd9hmbabaDcetfgHaz87ebaHcdfas87ebaHclfar87ebxekabaDcdtfgHazBdbaHclfasBdbaHcwfarBdbkaxaPfhxavc;abfalcitfgHarBdbaHasBdlavaicdtfarBdbavc;abfalcefcsGglcitfgHazBdbaHarBdlaiaPfhialcefhlxdkdndnaPcsSmbamaPfaPc987fcefhmxekaocefhrao8SbbgPcFeGhHdndnaPcu9mmbarhoxekaocvfhoaHcFbGhHcrhPdninar8SbbgOcFbGaPtaHVhHaOcu9kmearcefhraPcrfgPc8J9hmbxdkkarcefhokaHce4cbaHceG9R7amfhmkdndnadcd9hmbabaDcetfgraz87ebarcdfas87ebarclfam87ebxekabaDcdtfgrazBdbarclfasBdbarcwfamBdbkavc;abfalcitfgramBdbarasBdlavaicdtfamBdbavc;abfalcefcsGglcitfgrazBdbaramBdlaicefhialcefhlxekdnarcpe0mbaxcefgOavaiaqarcsGfRbbgPcl49RcsGcdtfydbaPcz6gHEhravaiaP9RcsGcdtfydbaOaHfgsaPcsGgOEhPaOThOdndnadcd9hmbabaDcetfgzax87ebazcdfar87ebazclfaP87ebxekabaDcdtfgzaxBdbazclfarBdbazcwfaPBdbkavaicdtfaxBdbavc;abfalcitfgzarBdbazaxBdlavaicefgicsGcdtfarBdbavc;abfalcefcsGcitfgzaPBdbazarBdlavaiaHfcsGgicdtfaPBdbavc;abfalcdfcsGglcitfgraxBdbaraPBdlalcefhlaiaOfhiasaOfhxxekaxcbaoRbbgzEgAarc;:eSgrfhsazcsGhCazcl4hXdndnazcs0mbascefhOxekashOavaiaX9RcsGcdtfydbhskdndnaCmbaOcefhxxekaOhxavaiaz9RcsGcdtfydbhOkdndnarTmbaocefhrxekaocdfhrao8SbegHcFeGhPdnaHcu9kmbaocofhAaPcFbGhPcrhodninar8SbbgHcFbGaotaPVhPaHcu9kmearcefhraocrfgoc8J9hmbkaAhrxekarcefhrkaPce4cbaPceG9R7amfgmhAkdndnaXcsSmbarhPxekarcefhPar8SbbgocFeGhHdnaocu9kmbarcvfhsaHcFbGhHcrhodninaP8SbbgrcFbGaotaHVhHarcu9kmeaPcefhPaocrfgoc8J9hmbkashPxekaPcefhPkaHce4cbaHceG9R7amfgmhskdndnaCcsSmbaPhoxekaPcefhoaP8SbbgrcFeGhHdnarcu9kmbaPcvfhOaHcFbGhHcrhrdninao8SbbgPcFbGartaHVhHaPcu9kmeaocefhoarcrfgrc8J9hmbkaOhoxekaocefhokaHce4cbaHceG9R7amfgmhOkdndnadcd9hmbabaDcetfgraA87ebarcdfas87ebarclfaO87ebxekabaDcdtfgraABdbarclfasBdbarcwfaOBdbkavc;abfalcitfgrasBdbaraABdlavaicdtfaABdbavc;abfalcefcsGcitfgraOBdbarasBdlavaicefgicsGcdtfasBdbavc;abfalcdfcsGcitfgraABdbaraOBdlavaiazcz6aXcsSVfgicsGcdtfaOBdbaiaCTaCcsSVfhialcifhlkawcefhwalcsGhlaicsGhiaDcifgDae6mbkkcbc99aoaqSEhokavc;aef8Kjjjjbaok:llevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaicd4cbaice4ceG9R7avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaicd4cbaice4ceG9R7avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:Lvoeue99dud99eud99dndnadcl9hmbaeTmeindndnabcdfgd8Sbb:Yab8Sbbgi:Ygl:l:tabcefgv8Sbbgo:Ygr:l:tgwJbb;:9cawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai86bbdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad86bbdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad86bbabclfhbaecufgembxdkkaeTmbindndnabclfgd8Ueb:Yab8Uebgi:Ygl:l:tabcdfgv8Uebgo:Ygr:l:tgwJb;:FSawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai87ebdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad87ebdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad87ebabcwfhbaecufgembkkk;siliui99iue99dnaeTmbcbhiabhlindndnJ;Zl81Zalcof8UebgvciV:Y:vgoal8Ueb:YNgrJb;:FSNJbbbZJbbb:;arJbbbb9GEMgw:lJbbb9p9DTmbaw:OhDxekcjjjj94hDkalclf8Uebhqalcdf8UebhkabavcefciGaiVcetfaD87ebdndnaoak:YNgwJb;:FSNJbbbZJbbb:;awJbbbb9GEMgx:lJbbb9p9DTmbax:Ohkxekcjjjj94hkkabavcdfciGaiVcetfak87ebdndnaoaq:YNgoJb;:FSNJbbbZJbbb:;aoJbbbb9GEMgx:lJbbb9p9DTmbax:Ohqxekcjjjj94hqkabavcufciGaiVcetfaq87ebdndnJbbjZararN:tawawN:taoaoN:tgrJbbbbarJbbbb9GE:rJb;:FSNJbbbZMgr:lJbbb9p9DTmbar:Ohqxekcjjjj94hqkabavciGaiVcetfaq87ebalcwfhlaiclfhiaecufgembkkk9mbdnadcd4ae2geTmbinababydbgdcwtcw91:Yadce91cjjj;8ifcjjj98G::NUdbabclfhbaecufgembkkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaiczfhiaeczfheadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabkkkebcjwklz9Kbb";
+	var wasm_simd = "b9H79TebbbeKl9Gbb9Gvuuuuueu9Giuuub9Geueuikqbbebeedddilve9Weeeviebeoweuec:q;Aekr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbdY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVblE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtboK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbrL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbwl79IV9RbDq;t9tqlbzik9:evu8Jjjjjbcz9Rhbcbheincbhdcbhiinabcwfadfaicjuaead4ceGglE86bbaialfhiadcefgdcw9hmbkaec:q:yjjbfai86bbaecitc:q1jjbfab8Piw83ibaecefgecjd9hmbkk;h8JlHud97euo978Jjjjjbcj;kb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Rad;8qbbcj;abad9UhoaicefhldnadTmbaoc;WFbGgocjdaocjd6EhwcbhDinaDae9pmeawaeaD9RaDawfae6Egqcsfgoc9WGgkci2hxakcethmaocl4cifcd4hPabaDad2fhscbhzdnincehHalhOcbhAdninaraO9RaP6miavcj;cbfaAak2fhCaOaPfhlcbhidnakc;ab6mbaral9Rc;Gb6mbcbhoinaCaofhidndndndndnaOaoco4fRbbgXciGPlbedibkaipxbbbbbbbbbbbbbbbbpklbxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklbalczfhlkdndndndndnaXcd4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklzxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklzalczfhlkdndndndndnaXcl4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklaxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaialpbbbpklaalczfhlkdndndndndnaXco4Plbedibkaipxbbbbbbbbbbbbbbbbpkl8WxikaialpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WalclfaYpQbfaXc:q:yjjbfRbbfhlxdkaialpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WalcwfaYpQbfaXc:q:yjjbfRbbfhlxekaialpbbbpkl8Walczfhlkaoc;abfhiaocjefak0meaihoaral9Rc;Fb0mbkkdndnaiak9pmbaici4hoinaral9RcK6mdaCaifhXdndndndndnaOaico4fRbbaocoG4ciGPlbedibkaXpxbbbbbbbbbbbbbbbbpklbxikaXalpbblalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalclfaYpQbfaKc:q:yjjbfRbbfhlxdkaXalpbbwalpbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbalcwfaYpQbfaKc:q:yjjbfRbbfhlxekaXalpbbbpklbalczfhlkaocdfhoaiczfgiak6mbkkalTmbaAci6hHalhOaAcefgohAaoclSmdxekkcbhlaHceGmdkdnakTmbavcjdfazfhiavazfpbdbhYcbhXinaiavcj;cbfaXfgopblbgLcep9TaLpxeeeeeeeeeeeeeeeegQp9op9Hp9rgLaoakfpblbg8Acep9Ta8AaQp9op9Hp9rg8ApmbzeHdOiAlCvXoQrLgEaoamfpblbg3cep9Ta3aQp9op9Hp9rg3aoaxfpblbg5cep9Ta5aQp9op9Hp9rg5pmbzeHdOiAlCvXoQrLg8EpmbezHdiOAlvCXorQLgQaQpmbedibedibedibediaYp9UgYp9AdbbaiadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaEa8EpmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaLa8ApmwKDYq8AkEx3m5P8Es8FgLa3a5pmwKDYq8AkEx3m5P8Es8Fg8ApmbezHdiOAlvCXorQLgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfgoaYaLa8ApmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaoadfgoaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaoadfgoaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaoadfgoaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaoadfhiaXczfgXak6mbkkazclfgzad6mbkasavcjdfaqad2;8qbbavavcjdfaqcufad2fad;8qbbaqaDfhDc9:hoalmexikkc9:hoxekcbc99aral9Radcaadca0ESEhokavcj;kbf8Kjjjjbaokwbz:bjjjbk;uzeHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgDce0mbavc;abfcFecje;8kbavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhqaicefgwarfhodnaeTmbcmcsaDceSEhkcbhxcbhmcbhDcbhicbhlindnaoaq9nmbc9:hoxikdndnawRbbgrc;Ve0mbavc;abfalarcl4cu7fcsGcitfgPydlhsaPydbhzdnarcsGgPak9pmbavaiarcu7fcsGcdtfydbaxaPEhraPThPdndnadcd9hmbabaDcetfgHaz87ebaHcdfas87ebaHclfar87ebxekabaDcdtfgHazBdbaHclfasBdbaHcwfarBdbkaxaPfhxavc;abfalcitfgHarBdbaHasBdlavaicdtfarBdbavc;abfalcefcsGglcitfgHazBdbaHarBdlaiaPfhialcefhlxdkdndnaPcsSmbamaPfaPc987fcefhmxekaocefhrao8SbbgPcFeGhHdndnaPcu9mmbarhoxekaocvfhoaHcFbGhHcrhPdninar8SbbgOcFbGaPtaHVhHaOcu9kmearcefhraPcrfgPc8J9hmbxdkkarcefhokaHce4cbaHceG9R7amfhmkdndnadcd9hmbabaDcetfgraz87ebarcdfas87ebarclfam87ebxekabaDcdtfgrazBdbarclfasBdbarcwfamBdbkavc;abfalcitfgramBdbarasBdlavaicdtfamBdbavc;abfalcefcsGglcitfgrazBdbaramBdlaicefhialcefhlxekdnarcpe0mbaxcefgOavaiaqarcsGfRbbgPcl49RcsGcdtfydbaPcz6gHEhravaiaP9RcsGcdtfydbaOaHfgsaPcsGgOEhPaOThOdndnadcd9hmbabaDcetfgzax87ebazcdfar87ebazclfaP87ebxekabaDcdtfgzaxBdbazclfarBdbazcwfaPBdbkavaicdtfaxBdbavc;abfalcitfgzarBdbazaxBdlavaicefgicsGcdtfarBdbavc;abfalcefcsGcitfgzaPBdbazarBdlavaiaHfcsGgicdtfaPBdbavc;abfalcdfcsGglcitfgraxBdbaraPBdlalcefhlaiaOfhiasaOfhxxekaxcbaoRbbgzEgAarc;:eSgrfhsazcsGhCazcl4hXdndnazcs0mbascefhOxekashOavaiaX9RcsGcdtfydbhskdndnaCmbaOcefhxxekaOhxavaiaz9RcsGcdtfydbhOkdndnarTmbaocefhrxekaocdfhrao8SbegHcFeGhPdnaHcu9kmbaocofhAaPcFbGhPcrhodninar8SbbgHcFbGaotaPVhPaHcu9kmearcefhraocrfgoc8J9hmbkaAhrxekarcefhrkaPce4cbaPceG9R7amfgmhAkdndnaXcsSmbarhPxekarcefhPar8SbbgocFeGhHdnaocu9kmbarcvfhsaHcFbGhHcrhodninaP8SbbgrcFbGaotaHVhHarcu9kmeaPcefhPaocrfgoc8J9hmbkashPxekaPcefhPkaHce4cbaHceG9R7amfgmhskdndnaCcsSmbaPhoxekaPcefhoaP8SbbgrcFeGhHdnarcu9kmbaPcvfhOaHcFbGhHcrhrdninao8SbbgPcFbGartaHVhHaPcu9kmeaocefhoarcrfgrc8J9hmbkaOhoxekaocefhokaHce4cbaHceG9R7amfgmhOkdndnadcd9hmbabaDcetfgraA87ebarcdfas87ebarclfaO87ebxekabaDcdtfgraABdbarclfasBdbarcwfaOBdbkavc;abfalcitfgrasBdbaraABdlavaicdtfaABdbavc;abfalcefcsGcitfgraOBdbarasBdlavaicefgicsGcdtfasBdbavc;abfalcdfcsGcitfgraABdbaraOBdlavaiazcz6aXcsSVfgicsGcdtfaOBdbaiaCTaCcsSVfhialcifhlkawcefhwalcsGhlaicsGhiaDcifgDae6mbkkcbc99aoaqSEhokavc;aef8Kjjjjbaok:llevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaicd4cbaice4ceG9R7avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaicd4cbaice4ceG9R7avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:EPliuo97eue978Jjjjjbca9Rhidndnadcl9hmbdnaec98GglTmbcbhvabhdinadadpbbbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDpxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpkbbadczfhdavclfgval6mbkkalae9pmeaiaeciGgvcdtgdVcbczad9R;8kbaiabalcdtfglad;8qbbdnavTmbaiaipblbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDpxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpklbkalaiad;8qbbskdnaec98GgxTmbcbhvabhdinadczfglalpbbbgopxbbbbbbFFbbbbbbFFgkp9oadpbbbgDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eaDaopmbediwDqkzHOAKY8AEgoczp:Sep;6egrp;Geaoczp:Reczp:Sep;6egwp;Gep;Kep;Legopxb;:FSb;:FSb;:FSb;:FSawaopxbbbbbbbbbbbbbbbbp:2egqawpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegwawp;Meaoaop;Mearaqaramp9op9rp;Kegoaop;Mep;Kep;Kep;Jep;Negrp;Mepxbbn0bbn0bbn0bbn0gqp;Keczp:Reawarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9op9qgwaoarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogopmwDKYqk8AExm35Ps8E8Fp9qpkbbadaDakp9oawaopmbezHdiOAlvCXorQLp9qpkbbadcafhdavclfgvax6mbkkaxae9pmbaiaeciGgvcitgdfcbcaad9R;8kbaiabaxcitfglad;8qbbdnavTmbaiaipblzgopxbbbbbbFFbbbbbbFFgkp9oaipblbgDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eaDaopmbediwDqkzHOAKY8AEgoczp:Sep;6egrp;Geaoczp:Reczp:Sep;6egwp;Gep;Kep;Legopxb;:FSb;:FSb;:FSb;:FSawaopxbbbbbbbbbbbbbbbbp:2egqawpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegwawp;Meaoaop;Mearaqaramp9op9rp;Kegoaop;Mep;Kep;Kep;Jep;Negrp;Mepxbbn0bbn0bbn0bbn0gqp;Keczp:Reawarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9op9qgwaoarp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogopmwDKYqk8AExm35Ps8E8Fp9qpklzaiaDakp9oawaopmbezHdiOAlvCXorQLp9qpklbkalaiad;8qbbkk;4wllue97euv978Jjjjjbc8W9Rhidnaec98GglTmbcbhvabhoinaiaopbbbgraoczfgwpbbbgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklbaopxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaqakp;Mearp;Keczp:ReaDakp;Mearp;Keamp9op9qgkpmbezHdiOAlvCXorQLgrp5baipblbpEb:T:j83ibaocwfarp5eaipblbpEe:T:j83ibawaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblbpEd:T:j83ibaocKfakp5eaipblbpEi:T:j83ibaocafhoavclfgval6mbkkdnalae9pmbaiaeciGgvcitgofcbcaao9R;8kbaiabalcitfgwao;8qbbdnavTmbaiaipblbgraipblzgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklaaipxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaqakp;Mearp;Keczp:ReaDakp;Mearp;Keamp9op9qgkpmbezHdiOAlvCXorQLgrp5baipblapEb:T:j83ibaiarp5eaipblapEe:T:j83iwaiaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblapEd:T:j83izaiakp5eaipblapEi:T:j83iKkawaiao;8qbbkk:Pddiue978Jjjjjbc;ab9Rhidnadcd4ae2glc98GgvTmbcbhdabheinaeaepbbbgocwp:Recwp:Sep;6eaocep:SepxbbjZbbjZbbjZbbjZp:UepxbbjFbbjFbbjFbbjFp9op;Mepkbbaeczfheadclfgdav6mbkkdnaval9pmbaialciGgdcdtgeVcbc;abae9R;8kbaiabavcdtfgvae;8qbbdnadTmbaiaipblbgocwp:Recwp:Sep;6eaocep:SepxbbjZbbjZbbjZbbjZp:UepxbbjFbbjFbbjFbbjFp9op;Mepklbkavaiae;8qbbkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaikkkebcjwklz9Tbb";
+
+	var detector = new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,3,2,0,0,5,3,1,0,1,12,1,0,10,22,2,12,0,65,0,65,0,65,0,252,10,0,0,11,7,0,65,0,253,15,26,11]);
+	var wasmpack = new Uint8Array([32,0,65,2,1,106,34,33,3,128,11,4,13,64,6,253,10,7,15,116,127,5,8,12,40,16,19,54,20,9,27,255,113,17,42,67,24,23,146,148,18,14,22,45,70,69,56,114,101,21,25,63,75,136,108,28,118,29,73,115]);
+
+	if (typeof WebAssembly !== 'object') {
+		return {
+			supported: false,
+		};
+	}
+
+	var wasm = WebAssembly.validate(detector) ? wasm_simd : wasm_base;
+
+	var instance;
+
+	var ready =
+		WebAssembly.instantiate(unpack(wasm), {})
+		.then(function(result) {
+			instance = result.instance;
+			instance.exports.__wasm_call_ctors();
+		});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 97 : ch > 64 ? ch - 39 : ch + 4;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = (result[i] < 60) ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function decode(fun, target, count, size, source, filter) {
+		var sbrk = instance.exports.sbrk;
+		var count4 = (count + 3) & ~3;
+		var tp = sbrk(count4 * size);
+		var sp = sbrk(source.length);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(source, sp);
+		var res = fun(tp, count, size, sp, source.length);
+		if (res == 0 && filter) {
+			filter(tp, count4, size);
+		}
+		target.set(heap.subarray(tp, tp + count * size));
+		sbrk(tp - sbrk(0));
+		if (res != 0) {
+			throw new Error("Malformed buffer data: " + res);
+		}
+	}
+
+	var filters = {
+		NONE: "",
+		OCTAHEDRAL: "meshopt_decodeFilterOct",
+		QUATERNION: "meshopt_decodeFilterQuat",
+		EXPONENTIAL: "meshopt_decodeFilterExp",
+	};
+
+	var decoders = {
+		ATTRIBUTES: "meshopt_decodeVertexBuffer",
+		TRIANGLES: "meshopt_decodeIndexBuffer",
+		INDICES: "meshopt_decodeIndexSequence",
+	};
+
+	var workers = [];
+	var requestId = 0;
+
+	function createWorker(url) {
+		var worker = {
+			object: new Worker(url),
+			pending: 0,
+			requests: {}
+		};
+
+		worker.object.onmessage = function(event) {
+			var data = event.data;
+
+			worker.pending -= data.count;
+			worker.requests[data.id][data.action](data.value);
+
+			delete worker.requests[data.id];
+		};
+
+		return worker;
+	}
+
+	function initWorkers(count) {
+		var source =
+			"var instance; var ready = WebAssembly.instantiate(new Uint8Array([" + new Uint8Array(unpack(wasm)) + "]), {})" +
+			".then(function(result) { instance = result.instance; instance.exports.__wasm_call_ctors(); });" +
+			"self.onmessage = workerProcess;" +
+			decode.toString() + workerProcess.toString();
+
+		var blob = new Blob([source], {type: 'text/javascript'});
+		var url = URL.createObjectURL(blob);
+
+		for (var i = 0; i < count; ++i) {
+			workers[i] = createWorker(url);
+		}
+
+		URL.revokeObjectURL(url);
+	}
+
+	function decodeWorker(count, size, source, mode, filter) {
+		var worker = workers[0];
+
+		for (var i = 1; i < workers.length; ++i) {
+			if (workers[i].pending < worker.pending) {
+				worker = workers[i];
+			}
+		}
+
+		return new Promise(function (resolve, reject) {
+			var data = new Uint8Array(source);
+			var id = requestId++;
+
+			worker.pending += count;
+			worker.requests[id] = { resolve: resolve, reject: reject };
+			worker.object.postMessage({ id: id, count: count, size: size, source: data, mode: mode, filter: filter }, [ data.buffer ]);
+		});
+	}
+
+	function workerProcess(event) {
+		ready.then(function() {
+			var data = event.data;
+			try {
+				var target = new Uint8Array(data.count * data.size);
+				decode(instance.exports[data.mode], target, data.count, data.size, data.source, instance.exports[data.filter]);
+				self.postMessage({ id: data.id, count: data.count, action: "resolve", value: target }, [ target.buffer ]);
+			} catch (error) {
+				self.postMessage({ id: data.id, count: data.count, action: "reject", value: error });
+			}
+		});
+	}
+
+	return {
+		ready: ready,
+		supported: true,
+		useWorkers: function(count) {
+			initWorkers(count);
+		},
+		decodeVertexBuffer: function(target, count, size, source, filter) {
+			decode(instance.exports.meshopt_decodeVertexBuffer, target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeIndexBuffer: function(target, count, size, source) {
+			decode(instance.exports.meshopt_decodeIndexBuffer, target, count, size, source);
+		},
+		decodeIndexSequence: function(target, count, size, source) {
+			decode(instance.exports.meshopt_decodeIndexSequence, target, count, size, source);
+		},
+		decodeGltfBuffer: function(target, count, size, source, mode, filter) {
+			decode(instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeGltfBufferAsync: function(count, size, source, mode, filter) {
+			if (workers.length > 0) {
+				return decodeWorker(count, size, source, decoders[mode], filters[filter]);
+			}
+
+			return ready.then(function() {
+				var target = new Uint8Array(count * size);
+				decode(instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+				return target;
+			});
+		}
+	};
+})();
+BT.MeshoptDecoder = MeshoptDecoder;
 /* ===== BONNTOWN engine: stage, renderer lifecycle, adaptive quality, loop, input =====
    Lessons from Molly's Magical Wonderland are built in here:
    - the stage is a fixed full-viewport layer, so it can never collapse to zero height;
@@ -10520,6 +10698,19 @@ BT.makeMaterials = function () {
   M.tiles = std({ map: T.tiles, roughness: 0.8 });
   M.water = std({ color: 0x0f6a86, roughness: 0.035, metalness: 0.02, normalMap: T.waterN, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: 0.9 });
   M.water.userData.envBase = 1.35;
+  // the sea: two layers of ripples drifting apart, turquoise shallows turning to deep blue, and foam along the shore
+  M.water.userData.uTime = { value: 0 }; M.water.userData.uDim = { value: 1 };
+  M.water.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = M.water.userData.uTime; sh.uniforms.uDim = M.water.userData.uDim; sh.uniforms.uN2 = { value: T.waterN2 };
+    sh.uniforms.uShallow = { value: new THREE.Color(0x2fc4c8) }; sh.uniforms.uDeep = { value: new THREE.Color(0x0a4f78) }; sh.uniforms.uShore = { value: 146 };
+    sh.vertexShader = 'varying vec3 vBtWorld;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vBtWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    const nf = THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;',
+      'vec3 mapN = normalize( ( texture2D( normalMap, vNormalMapUv + vec2( uTime * 0.012, uTime * 0.008 ) ).xyz * 2.0 - 1.0 ) + ( texture2D( uN2, vBtWorld.xz * 0.021 + vec2( -uTime * 0.009, uTime * 0.013 ) ).xyz * 2.0 - 1.0 ) );');
+    sh.fragmentShader = 'varying vec3 vBtWorld;\nuniform float uTime;\nuniform float uDim;\nuniform sampler2D uN2;\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uShore;\n' + sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', nf)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  float btD = smoothstep( uShore, uShore + 150.0, vBtWorld.z );\n  diffuseColor.rgb = mix( uShallow, uDeep, btD ) * uDim;\n  float btF = ( 1.0 - smoothstep( uShore - 1.0, uShore + 7.0, vBtWorld.z + sin( vBtWorld.x * 0.21 + uTime * 0.9 ) * 1.4 ) ) * ( 0.6 + 0.4 * sin( vBtWorld.x * 0.9 + uTime * 1.7 ) );\n  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.97 ), clamp( btF, 0.0, 1.0 ) * 0.7 );\n  diffuseColor.a *= mix( 0.7, 0.96, btD );');
+  };
+  M.water.customProgramCacheKey = () => 'btSea';
   M.ao = new THREE.MeshBasicMaterial({ map: T.ao, transparent: true, depthWrite: false, color: 0xffffff });
   for (const k in BT.FACADES) {
     const f = T['f_' + k];
@@ -10709,7 +10900,7 @@ BT.PERKS = {
 
 /* compact preset builder: [id, name, role, gender, skin, hair, hairColor, eyes, top, topC, topC2, bottom, bottomC, shoes, hat, hatC, acc, accC, perk, line] */
 const L = (a) => ({ id: a[0], name: a[1], role: a[2], g: a[3], perk: a[18], line: a[19],
-  look: { body: a[3] === 'g' ? 'f' : 'm', skin: BT.SKIN[a[4]], hair: a[5], hairColor: BT.HAIRC[a[6]], eyes: BT.EYEC[a[7]], top: a[8], topColor: a[9], topColor2: a[10], bottom: a[11], bottomColor: a[12], shoes: a[13], hat: a[14], hatColor: a[15], acc: a[16], accColor: a[17] } });
+  look: { body: a[3] === 'g' ? 'f' : 'm', model: a[0], skin: BT.SKIN[a[4]], hair: a[5], hairColor: BT.HAIRC[a[6]], eyes: BT.EYEC[a[7]], top: a[8], topColor: a[9], topColor2: a[10], bottom: a[11], bottomColor: a[12], shoes: a[13], hat: a[14], hatColor: a[15], acc: a[16], accColor: a[17] } });
 
 BT.CHARS = [
   // ---- 20 girls ----
@@ -10812,6 +11003,7 @@ const SKULL = (r, seg) => {
 };
 
 BT.buildCharacter = function (look, opts) {
+  if (look && look.model && !(opts && opts.toon) && BT.ARA.ready) { if (BT.araHas(look)) { try { return BT.buildAra(look, opts); } catch (e) { BT.logError('realistic person', e); } } else BT.araLoad(look.model); }
   if (BT.people && BT.people.ready && !(opts && opts.toon)) { try { return BT.buildHuman(look, opts); } catch (e) { BT.logError('people', e); } }
   return BT.buildToon(look, opts);
 };
@@ -11345,6 +11537,182 @@ BT.mergePeopleParts = function (model, meshes) {
     root.add(one); one.updateMatrixWorld(true); one.bind(new THREE.Skeleton(bones));
     return one;
   } };
+};
+/* ===== BONNTOWN realistic people =====
+   Each of the 40 starting characters is a rigged, lifelike 12-year-old built with ara3d (MIT) from
+   CC0 MakeHuman bodies, faces, hair and clothes, with motion-capture animations from the CMU Graphics
+   Lab Motion Capture Database. Files: assets/kids/<id>.glb, one shared assets/kids/anims.glb.
+   Characters load on demand. Until a file arrives, or if it can't load, the older figures stand in. */
+BT.ARA = { ready: false, anims: null, cache: {}, wait: {}, failed: {} };
+BT.araBase = () => (window.BT_ASSET_BASE || (BT.app && BT.app.opts && BT.app.opts.assetBase) || '') + 'assets/kids/';
+BT.araLoader = function () {
+  if (BT._araLoader) return BT._araLoader;
+  const V = BT._GLTF || (BT._GLTF = BT.vendorGLTF(THREE)); const l = new V.GLTFLoader();
+  if (BT.MeshoptDecoder) l.setMeshoptDecoder(BT.MeshoptDecoder);
+  return (BT._araLoader = l);
+};
+/* clip names in the shared file, by the game's own names */
+BT.ARA_CLIPS = { idle: 'Idle', walk: 'Walk', run: 'Run', jump: 'Jump', sit: 'Sit idle (chair)', wave: 'Wave', dance: 'Dance (groove)', swim: 'Swim forward (front crawl)', tread: 'Tread water', cheer: 'Cheer', talk: 'Talk with gestures', photo: 'Take a picture', clap: 'Clap', crouch: 'Crouch idle', pick: 'Pick up (ground)', look: 'Look around', thumbs: 'Thumbs up', press: 'Use / press', point: 'Point', laugh: 'Laugh' };
+BT.araInit = function () {
+  const A = BT.ARA;
+  return BT.araLoader().loadAsync(BT.araBase() + 'anims.glb').then((g) => {
+    A.clips = {}; for (const c of g.animations) A.clips[c.name] = c;
+    let hips = null; g.scene.traverse((o) => { if (o.isBone && o.name === 'Hips') hips = o; });
+    A.srcHipY = hips ? hips.position.y : 1; A.ready = true; return A;
+  }).catch((e) => { BT.logError('realistic people (using the older figures instead)', e); A.ready = false; return A; });
+};
+/* starts loading a character's file; resolves with its glTF or null */
+BT.araLoad = function (id) {
+  const A = BT.ARA;
+  if (!id || !A.ready || A.failed[id]) return Promise.resolve(null);
+  if (A.cache[id]) return Promise.resolve(A.cache[id]);
+  if (A.wait[id]) return A.wait[id];
+  return (A.wait[id] = BT.araLoader().loadAsync(BT.araBase() + id + '.glb').then((g) => {
+    g.scene.updateMatrixWorld(true);
+    let hips = null; g.scene.traverse((o) => { if (o.isBone && o.name === 'Hips') hips = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; } });
+    const box = new THREE.Box3().setFromObject(g.scene, true); g.height = box.max.y - box.min.y;
+    // the shared clips moved to this character's size: only the hips move, so only they are scaled
+    const k = hips ? hips.position.y / A.srcHipY : 1; g.clips = {};
+    for (const key in BT.ARA_CLIPS) {
+      const src = A.clips[BT.ARA_CLIPS[key]]; if (!src) continue;
+      const c = src.clone(); for (const t of c.tracks) if (/position$/.test(t.name)) { const v = t.values; for (let i = 0; i < v.length; i++) v[i] *= k; }
+      g.clips[key] = c;
+    }
+    A.cache[id] = g; delete A.wait[id]; BT.bus.emit('araLoaded', id); return g;
+  }).catch((e) => { A.failed[id] = true; delete A.wait[id]; BT.logError('character ' + id, e); return null; }));
+};
+BT.TOWN_IDS = ['t_chef', 't_tourist', 't_business', 't_elder', 't_dad', 't_photog', 't_jogger', 't_gardener'];
+BT.FRIEND_IDS = ['f_marigold', 'f_theo', 'f_wren'];
+BT.araHas = (look) => !!(look && look.model && BT.ARA.cache[look.model]);
+
+/* what each material of a character is, from its name */
+BT.araPart = function (n) {
+  if (/^Skin$/.test(n)) return 'skin';
+  if (/^(Hair|Braids)$/.test(n)) return 'hair';
+  if (/^(Skin details|Eyes|Eyebrows|Eyelashes)$/.test(n)) return 'face';
+  if (/hard hat|cowboy hat|^cap|^hat$|^hat band|^beret|hat sheriff/i.test(n)) return 'hat';
+  if (/sneaker|loafer|oxford|horsebit|boot shafts|^shoes$/i.test(n)) return 'shoes';
+  if (/pants|shorts|jeans|trousers|pencil skirt/i.test(n)) return 'bottom';
+  if (/panels|piping|tee rib|collar facing|epaulettes|underarm|buttons|source collar|sleeve hems|lace sleeves|shirt backing/i.test(n)) return 'top2';
+  if (/tee|shirt|blouse|tunic|peplum|scrub top|^outfit$|overcoat|suit jacket|racing jacket|fatigue|uniform/i.test(n)) return 'top';
+  return 'acc';
+};
+/* recolour a clothing texture to a new colour, keeping its folds and print as shading */
+BT.araTint = function (mat, hex) {
+  const c = mat.clone(); c.userData = Object.assign({}, mat.userData, { own: true });
+  const col = new THREE.Color(hex);
+  if (!c.map) { c.color.copy(col); return c; }
+  c.color.set(0xffffff);
+  c.onBeforeCompile = (sh) => {
+    sh.uniforms.uTint = { value: col };
+    sh.fragmentShader = 'uniform vec3 uTint;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      '#ifdef USE_MAP\n  vec4 sampledDiffuseColor = texture2D( map, vMapUv );\n  float btLum = dot( sampledDiffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );\n  diffuseColor *= vec4( uTint * clamp( 0.35 + btLum * 1.5, 0.0, 1.35 ), sampledDiffuseColor.a );\n#endif');
+  };
+  c.customProgramCacheKey = () => 'btTint';
+  return c;
+};
+
+/* the rig: same shape as the other people rigs, so the rest of the game needs no changes */
+BT.buildAra = function (look, opts) {
+  opts = opts || {};
+  const g = BT.ARA.cache[look.model], V = BT._GLTF;
+  const def = BT.CHARS.find((c) => c.id === look.model);
+  const base = def ? def.look : {};
+  const model = V.SkeletonUtils.clone(g.scene);
+  const bones = {}; model.traverse((o) => { if (o.isBone) bones[o.name] = o; });
+  // colours the player changed, and extras they took off
+  const changed = (k) => def && look[k] && base[k] && String(look[k]).toLowerCase() !== String(base[k]).toLowerCase();
+  const hatChanged = def && (look.hat || 'none') !== (base.hat || 'none');
+  const accOff = def && look.acc === 'none' && base.acc !== 'none';
+  const own = [];
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const next = list.map((m) => {
+      const part = BT.araPart(m.name || '');
+      if ((part === 'hat' && hatChanged) || (part === 'acc' && accOff)) { const c = m.clone(); c.visible = false; own.push(c); return c; }
+      const key = { skin: 'skin', hair: 'hairColor', top: 'topColor', top2: 'topColor2', bottom: 'bottomColor', shoes: 'shoes' }[part];
+      if (key && changed(key)) { const c = BT.araTint(m, look[key]); own.push(c); return c; }
+      return m;
+    });
+    o.material = Array.isArray(o.material) ? next : next[0];
+    o.castShadow = !opts.lod; o.frustumCulled = false; // townspeople use their soft blob shadow only, which keeps phones fast
+  });
+  // a little taller than real 12-year-olds, so they read well next to the cars and doors
+  const body = def ? (def.g === 'g' ? 'f' : 'm') : 'f';
+  const k = (g.height < 1.5 ? 1.12 : 1) * (look.scale || 1), h = g.height * k;
+  const root = new THREE.Group(); root.name = 'character';
+  model.scale.multiplyScalar(k); root.add(model); root.updateMatrixWorld(true);
+  const rig = { root, look, model, bones, human: true, ara: true, body };
+  // a hat from the wardrobe sits on the head, measured from the head joints
+  const head = bones.Head, top = bones.HeadTop_End;
+  let baked = false; model.traverse((o) => { if (o.isMesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (BT.araPart(m.name || '') === 'hat') baked = true; });
+  const wantHat = def && look.hat && look.hat !== 'none' && (hatChanged || !baked);
+  const wantGlasses = def && (look.acc === 'glasses' || look.acc === 'shades');
+  if (head && (wantHat || wantGlasses)) {
+    const lk = Object.assign({}, look, { hat: wantHat ? look.hat : 'none' });
+    const geo = BT.buildHatParts(lk);
+    if (geo) {
+      // the hat parts are drawn for a head ball of radius 0.2 centred 0.2 up, with the eyes on its front at 0.215
+      const hp = head.getWorldPosition(new THREE.Vector3()), tp = top ? top.getWorldPosition(new THREE.Vector3()) : hp.clone().add(new THREE.Vector3(0, 0.13 * k, 0));
+      const ep = new THREE.Vector3(); const eyes = [bones.LeftEye, bones.RightEye].filter(Boolean);
+      if (eyes.length) { for (const e of eyes) ep.add(e.getWorldPosition(new THREE.Vector3())); ep.multiplyScalar(1 / eyes.length); } else ep.set(hp.x, hp.y + 0.04 * k, hp.z + 0.07 * k);
+      const r = Math.max(0.06, (tp.y - ep.y) * 1.08), sc = r / 0.2, cy = ep.y - 0.015 * sc, cz = ep.z - 0.2 * sc + 0.004;
+      const hat = new THREE.Mesh(geo, BT.mats.vc); hat.name = 'hat'; hat.castShadow = true;
+      hat.scale.setScalar(sc); hat.position.set(hp.x, cy - 0.2 * sc, cz);
+      root.add(hat); root.updateMatrixWorld(true); head.attach(hat); rig.hat = hat; rig.hatInfo = { r, top: cy + r, c: [hp.x, cy, cz] };
+    }
+  }
+  rig.handL = bones.LeftHand || null; rig.handR = bones.RightHand || null;
+  rig.armL = new THREE.Object3D(); rig.armR = new THREE.Object3D();
+  // animation
+  const mixer = new THREE.AnimationMixer(model); rig.mixer = mixer;
+  const acts = {}; for (const key in g.clips) acts[key] = mixer.clipAction(g.clips[key]);
+  for (const key of ['jump', 'pick', 'press', 'point', 'thumbs']) if (acts[key]) { acts[key].setLoop(THREE.LoopOnce); acts[key].clampWhenFinished = true; }
+  rig.acts = acts; rig.names = {}; for (const key in acts) rig.names[key] = key; rig.cur = null;
+  const play = (key, ts) => { const a = acts[key] || acts.idle; if (!a) return; if (rig.cur !== a) { a.reset().setEffectiveWeight(1).fadeIn(0.2).play(); if (rig.cur) rig.cur.fadeOut(0.2); rig.cur = a; } a.timeScale = ts || 1; };
+  rig.play = play;
+  rig.state = { wave: 0, phase: Math.random() * 10 };
+  const v = new THREE.Vector3();
+  rig.anim = (dt, s) => {
+    const st = rig.state, mode = s.mode || 'idle', sp = s.speed || 0;
+    if (st.wave > 0) { st.wave -= dt; play('wave', 1); }
+    else if (st.emote && st.emoteT > 0) { st.emoteT -= dt; play(st.emote, 1); if (st.emoteT <= 0) st.emote = null; }
+    else if (mode === 'walk') play('walk', clamp(sp / 1.5, 0.7, 1.7));
+    else if (mode === 'run') play('run', clamp(sp / 5.5, 0.8, 1.4));
+    else if (mode === 'jump' || mode === 'fall') play('jump', 1);
+    else if (mode === 'swim') play(sp > 0.5 ? 'swim' : 'tread', 1);
+    else if (mode === 'sit') play('sit', 1);
+    else if (mode === 'dance') play('dance', 1);
+    else play('idle', 1);
+    mixer.update(dt || 0);
+    model.position.y = 0; model.rotation.x = 0;
+    if (mode === 'swim') { // float at the surface: the head just out when treading water, the back at the surface when swimming
+      const wy = BT.WORLD.WATER_Y; root.updateMatrixWorld(true);
+      const ry = root.getWorldPosition(v).y; const bn = sp > 0.5 ? bones.Hips : bones.Head;
+      if (bn) { bn.getWorldPosition(v); const want = sp > 0.5 ? wy - 0.02 : wy + 0.16; model.position.y = (want - v.y) / Math.max(0.01, root.scale.y); }
+    }
+    const hips = bones.Hips;
+    if (mode === 'sit' && hips) { // the hips rest on the seat
+      root.updateMatrixWorld(true); hips.getWorldPosition(v); root.worldToLocal(v); model.position.y = -(v.y - 0.2);
+    }
+    if (mode === 'sit' && st.floorY !== undefined) { // in a car: the feet stay above the floor
+      const ft = [bones.LeftFoot, bones.RightFoot].filter(Boolean), sh = [bones.LeftLeg, bones.RightLeg].filter(Boolean);
+      const low = () => { root.updateMatrixWorld(true); let m = 1e9; for (const f of ft) { f.getWorldPosition(v); root.worldToLocal(v); m = Math.min(m, v.y); } return m; };
+      const fl = st.floorY + 0.09; let y = low();
+      if (ft.length && y < fl) {
+        if (rig.shinDir === undefined) { for (const b of sh) b.rotateX(0.6); const y2 = low(); for (const b of sh) b.rotateX(-0.6); rig.shinDir = y2 > y ? 1 : -1; }
+        for (const b of sh) b.rotateX(rig.shinDir * 0.6);
+        y = low(); if (y < fl) model.position.y += fl - y;
+      }
+    }
+  };
+  rig.emote = (key, secs) => { if (!acts[key]) return; rig.state.emote = key; rig.state.emoteT = secs || (g.clips[key].duration / 1); };
+  rig.setExpr = () => {};
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), BT.mats.blob); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02; blob.renderOrder = 1; root.add(blob); rig.blob = blob;
+  rig.dispose = () => { mixer.stopAllAction(); mixer.uncacheRoot(model); for (const c of own) c.dispose(); if (rig.hat) rig.hat.geometry.dispose(); blob.geometry.dispose(); };
+  rig.anim(0, { mode: 'idle' });
+  return rig;
 };
 /* ===== BONNTOWN world: Downtown 2026 on the Gulf waterfront =====
    A 350 m street grid, a beach with a boardwalk and pier, Liberty Green (where 1776
@@ -12566,15 +12934,15 @@ BT.randomLook = function (rnd) {
 };
 
 BT.FRIENDS = {
-  marigold: { name: 'Marigold Vale', where: 'cafe', look: { skin: BT.SKIN[2], hair: 'pigtails', hairColor: BT.HAIRC[8], eyes: BT.EYEC[3], top: 'dress', topColor: '#ffc83d', topColor2: '#ffffff', bottom: 'skirt', bottomColor: '#ffc83d', shoes: '#ff6fae', hat: 'flower', hatColor: '#ff6fae', acc: 'none', accColor: '#000' },
+  marigold: { name: 'Marigold Vale', where: 'cafe', look: { model: 'f_marigold', skin: BT.SKIN[2], hair: 'pigtails', hairColor: BT.HAIRC[8], eyes: BT.EYEC[3], top: 'dress', topColor: '#ffc83d', topColor2: '#ffffff', bottom: 'skirt', bottomColor: '#ffc83d', shoes: '#ff6fae', hat: 'flower', hatColor: '#ff6fae', acc: 'none', accColor: '#000' },
     hello: ['Hi! The café\'s smoothie machine broke again, so I\'m people-watching instead.', 'You came back! Sit, sit. Tell me everything.', 'Best friend alert! Want to hear a secret about the boardwalk?'],
     ask: { text: 'Could you grab me a Honeydew smoothie from the hut on the boardwalk? Mango, please.', item: 'smoothie', thanks: 'Mango! You remembered! You are officially the best.' },
     topics: [['What\'s fun around here?', 'The Sunset Wheel on the pier at night is magic. And the glass elevator in Honeynewt Tower goes all the way up.'], ['Any gossip?', 'Someone saw a tiny dog on top of Honeynewt Tower. A DOG. On a ROOF. I need answers.'], ['What do you want to be?', 'A marine biologist who also runs a café. On a boat. With a dolphin named Waffles.']] },
-  theo: { name: 'Theo Park', where: 'plaza', look: { skin: BT.SKIN[1], hair: 'spiky', hairColor: BT.HAIRC[0], eyes: BT.EYEC[0], top: 'hoodie', topColor: '#2fb6d8', topColor2: '#ffffff', bottom: 'shorts', bottomColor: '#4a4a52', shoes: '#e84a4a', hat: 'cap', hatColor: '#ffd23c', acc: 'none', accColor: '#000' },
+  theo: { name: 'Theo Park', where: 'plaza', look: { model: 'f_theo', skin: BT.SKIN[1], hair: 'spiky', hairColor: BT.HAIRC[0], eyes: BT.EYEC[0], top: 'hoodie', topColor: '#2fb6d8', topColor2: '#ffffff', bottom: 'shorts', bottomColor: '#4a4a52', shoes: '#e84a4a', hat: 'cap', hatColor: '#ffd23c', acc: 'none', accColor: '#000' },
     hello: ['Yo! Did you see that last jump? Neither did I. I fell off.', 'Hey hey! Ready to fly?', 'My favorite stunt driver is here!'],
     ask: { text: 'Bet you can\'t score 1,500 points at the Stunt Show. Hit the ramps in any car!', item: 'stunts', thanks: 'NO WAY. That was legendary. I\'m telling everyone.' },
     topics: [['Any tips?', 'Steer while you\'re in the air to spin. More airtime, more points. Turbo before the ramp!'], ['Best car?', 'The Sundance Roadster is fast, but the Dune Darter flies like a frisbee.'], ['Where did you learn?', 'My grandpa built the first ramp here out of an old door. True story. Well, mostly true.']] },
-  wren: { name: 'Keeper Wren', where: 'lighthouse', look: { skin: BT.SKIN[5], hair: 'bun', hairColor: BT.HAIRC[9], eyes: BT.EYEC[1], top: 'coat', topColor: '#1d3a6e', topColor2: '#ffffff', bottom: 'pants', bottomColor: '#1e2230', shoes: '#2a1e18', hat: 'captain', hatColor: '#1d3a6e', acc: 'glasses', accColor: '#c8a878' },
+  wren: { name: 'Keeper Wren', where: 'lighthouse', look: { model: 'f_wren', skin: BT.SKIN[5], hair: 'bun', hairColor: BT.HAIRC[9], eyes: BT.EYEC[1], top: 'coat', topColor: '#1d3a6e', topColor2: '#ffffff', bottom: 'pants', bottomColor: '#1e2230', shoes: '#2a1e18', hat: 'captain', hatColor: '#1d3a6e', acc: 'glasses', accColor: '#c8a878' },
     hello: ['Ahoy there, young explorer. The sea is calm today.', 'Back again? Good. I have stories saved up for you.', 'My favorite visitor! Mind the gulls, they steal sandwiches.'],
     ask: { text: 'The town\'s old letters keep turning up in odd places since the timelines tangled. If you find one at the Liberty Meeting Hall, bring it to me.', item: 'letter', thanks: 'A real code letter! Let\'s crack it together.' },
     topics: [['How old is the lighthouse?', 'In our story it was built the same week the clocks went funny, so it is either 250 years old or brand new. Nobody can agree.'], ['Real history?', 'True fact: lighthouses used whale oil lamps long ago, then kerosene, and today most use electric lights.'], ['Seen anything strange?', 'Dolphins. They jump off the end of the pier at sunset. Bring a friend and watch.']] }
@@ -12590,8 +12958,9 @@ BT.People = function (world, engine, count) {
   const mat = BT.mats.vc;
   for (let i = 0; i < count; i++) {
     const loop = i % 3 === 0 ? P.loops[P.loops.length - 1] : rnd.pick(P.loops);
-    const rig = BT.buildCharacter(BT.randomLook(rnd), { lod: 0.5, material: mat });
-    const sc = rnd.range(0.95, 1.18); rig.root.scale.setScalar(sc);
+    const lk = BT.randomLook(rnd); const town = BT.TOWN_IDS.filter((id) => BT.ARA.cache[id]); if (town.length) lk.model = town[i % town.length];
+    const rig = BT.buildCharacter(lk, { lod: 0.5, material: mat });
+    const sc = rig.ara ? rnd.range(0.94, 1.04) : rnd.range(0.95, 1.18); rig.root.scale.setScalar(sc);
     engine.scene.add(rig.root);
     const p = { rig, loop, seg: rnd.int(0, 3), t: rnd(), dir: rnd.chance(0.5) ? 1 : -1, speed: rnd.range(1.1, 1.6), x: 0, z: 0, y: 0.16, ry: 0, hop: 0, hopV: 0, pause: 0, waveCD: 0 };
     P.list.push(p);
@@ -12627,7 +12996,7 @@ BT.People.prototype.place = function (p, dt) {
 BT.People.prototype.update = function (dt, player, playerCar, cam, hours) {
   const night = hours < 6.5 || hours > 20;
   for (const p of this.list) {
-    const far = Math.abs(p.x - cam.x) + Math.abs(p.z - cam.z) > 130;
+    const md = Math.abs(p.x - cam.x) + Math.abs(p.z - cam.z), far = md > (p.rig.ara ? 80 : 130);
     p.rig.root.visible = !far;
     // walk the loop
     if (p.pause > 0) p.pause -= dt;
@@ -12653,7 +13022,8 @@ BT.People.prototype.update = function (dt, player, playerCar, cam, hours) {
     p.y = this.W.groundAt(p.x, p.z, 1);
     p.rig.root.position.set(p.x, p.y + p.hop, p.z);
     p.rig.root.rotation.y = p.ry;
-    if (!far) p.rig.anim(dt, { speed: p.pause > 0 ? 0 : p.speed, mode: p.hop > 0 ? 'jump' : p.pause > 0 ? 'idle' : 'walk', vy: p.hopV });
+    p.animT = (p.animT || 0) + dt; // people further off move their arms and legs less often
+    if (!far && (md < 40 || p.animT > 0.066)) { p.rig.anim(p.animT, { speed: p.pause > 0 ? 0 : p.speed, mode: p.hop > 0 ? 'jump' : p.pause > 0 ? 'idle' : 'walk', vy: p.hopV }); p.animT = 0; }
   }
   for (const id in this.friends) {
     const f = this.friends[id];
@@ -13373,7 +13743,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
     W.updatePalms && W.updatePalms(G.time, 1 + G.rain * 1.5, cam);
     W.ferris.update(G.time);
     const pr = W.portal; pr.ring.rotation.z += dt * 0.6; pr.inner.material.opacity = 0.18 + Math.sin(G.time * 3) * 0.08;
-    W.water.material.normalMap.offset.set(G.time * 0.012, G.time * 0.008);
+    if (W.water.material.userData.uTime) W.water.material.userData.uTime.value = G.time; if (W.water.material.userData.uDim) { const hh = G.hours, day = hh > 7 && hh < 18.5 ? 1 : hh > 20 || hh < 5.5 ? 0 : hh <= 7 ? (hh - 5.5) / 1.5 : (20 - hh) / 1.5; W.water.material.userData.uDim.value = 0.28 + 0.72 * day; } else W.water.material.normalMap.offset.set(G.time * 0.012, G.time * 0.008);
     W.foam.material.opacity = 0.3 + Math.sin(G.time * 1.3) * 0.15; W.foam.position.z = 146 + Math.sin(G.time * 0.8) * 1.2;
     W.clockFace.draw(G.hours);
     W.lighthouse.pivot.rotation.y += dt * 0.7;
@@ -14485,7 +14855,7 @@ BT.UI = function (app) {
       U.wire(p, { resume: () => U.close(), chars: () => { U.backTo = 'pause'; U.open('chars'); }, map: () => U.open('map'), radio: () => U.open('radio'), settings: () => { U.backTo = 'pause'; U.open('settings'); }, help: () => U.open('help'), journal: () => g && g.openJournal(), home: () => { U.close(); app.respawn(); }, quit: () => app.exit() });
     }
     if (name === 'help') {
-      p.innerHTML = card('How to play', ((app.save.settings.controls || 'finger') === 'finger' ? '<p><b>Walk:</b> tap the spot you want to go to, or hold your finger on the screen and your character follows it. <b>Look around:</b> drag with two fingers.</p><p><b>Tap a car</b> to walk over and get in. <b>Tap a friend</b> to go and say hi.</p><p><b>Drive:</b> hold your finger where you want the car to go. Lift your finger to stop. The arrow buttons and pedals work too.</p><p>Prefer a joystick? Choose Stick and buttons under Settings, Controls.</p>' : '<p><b>Walk:</b> drag your thumb on the left side of the screen. <b>Look:</b> drag on the right side.</p><p><b>Driving:</b> steer with the arrow buttons on the left (or drag the stick), green pedal to go, red pedal to stop and reverse.</p>') + '<p><b>Jump</b> with the arrow button, <b>run faster</b> by holding the runner button.</p><p>The big yellow button does whatever is nearby: drive a car, talk to a friend, open a door, ride the elevator. The lightning button is turbo.</p><p><b>Collect</b> the golden honeycombs hidden all over Downtown, find secrets, make friends, and tune in to The Honeydew.</p><p>Falling from somewhere high? Your umbrella pops open. Nobody gets hurt in Bonntown.</p><p>Keyboard: WASD or arrows, mouse to look, Space jump, Shift run, E action, M map, R radio, Esc pause. Controllers work too.</p>', { back: true });
+      p.innerHTML = card('How to play', ((app.save.settings.controls || 'finger') === 'finger' ? '<p><b>Walk:</b> tap the spot you want to go to, or hold your finger on the screen and your character follows it. <b>Look around:</b> drag with two fingers.</p><p><b>Tap a car</b> to walk over and get in. <b>Tap a friend</b> to go and say hi.</p><p><b>Drive:</b> hold your finger where you want the car to go. Lift your finger to stop. The arrow buttons and pedals work too.</p><p>Prefer a joystick? Choose Stick and buttons under Settings, Controls.</p>' : '<p><b>Walk:</b> drag your thumb on the left side of the screen. <b>Look:</b> drag on the right side.</p><p><b>Driving:</b> steer with the arrow buttons on the left (or drag the stick), green pedal to go, red pedal to stop and reverse.</p>') + '<p><b>Jump</b> with the arrow button, <b>run faster</b> by holding the runner button.</p><p>The big yellow button does whatever is nearby: drive a car, talk to a friend, open a door, ride the elevator. The lightning button is turbo.</p><p><b>Collect</b> the golden honeycombs hidden all over Downtown, find secrets, make friends, and tune in to The Honeydew.</p><p>Falling from somewhere high? Your umbrella pops open. Nobody gets hurt in Bonntown.</p><p>Keyboard: WASD or arrows, mouse to look, Space jump, Shift run, E action, M map, R radio, Esc pause. Controllers work too.</p><p style="font-size:12px;color:#6a5a8a">Thank you: the people were built with ara3d from free MakeHuman characters. Their movements come from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), created with funding from NSF EIA-0196217.</p>', { back: true });
       U.backTo = 'pause'; U.wire(p);
     }
     if (name === 'settings') U.renderSettings();
@@ -14576,6 +14946,10 @@ BT.UI = function (app) {
     const owned = s.wardrobe.owned;
     const palette = BT.PALETTE.concat(g.perk === 'style' ? BT.PALETTE_EXTRA : []).concat(owned.includes('crown') ? ['#d4af37'] : []);
     const tabs = mode === 'wardrobe' ? [['top', 'Tops'], ['bottom', 'Bottoms'], ['shoes', 'Shoes'], ['hat', 'Hats'], ['acc', 'Extras'], ['hair', 'Hair']] : [['name', 'Name'], ['skin', 'Skin'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['top', 'Tops'], ['bottom', 'Bottoms'], ['shoes', 'Shoes'], ['hat', 'Hats'], ['acc', 'Extras']];
+    // realistic characters keep their own outfit shapes and hairstyle: colours, hats and glasses change
+    const isAra = !!(look.model && BT.ARA.ready && !BT.ARA.failed[look.model] && BT.CHARS.some((c) => c.id === look.model));
+    const baseLook = isAra ? BT.charById(look.model).look : null;
+    if (isAra) { const ei = tabs.findIndex((t) => t[0] === 'eyes'); if (ei >= 0) tabs.splice(ei, 1); }
     if (!tabs.find((t) => t[0] === U.ctab)) U.ctab = tabs[0][0];
     const sw = (key, cols) => '<div class="bt-row" style="margin-top:8px">' + cols.map((c) => '<button class="bt-sw' + (look[key] === c ? ' sel' : '') + '" style="background:' + c + '" data-a="col" data-k="' + key + '" data-v="' + c + '" aria-label="Color"></button>').join('') + '</div>';
     const ch = (key, opts) => '<div class="bt-row">' + opts.map(([v, l]) => { const locked = (key === 'hat' && (v === 'tricorn' && !owned.includes('tricorn') && !BT.CHARS.some((c) => c.id === s.char.preset && c.look.hat === 'tricorn'))) || (key === 'acc' && v === 'cape' && !owned.includes('cape') && look.acc !== 'cape' && !BT.charById(s.char.preset).look.acc === 'cape'); return '<button class="bt-chip' + (look[key] === v ? ' sel' : '') + '" data-a="opt" data-k="' + key + '" data-v="' + v + '"' + (locked ? ' data-lock="1"' : '') + '>' + l + (locked ? ' (locked)' : '') + '</button>'; }).join('') + '</div>';
@@ -14584,12 +14958,14 @@ BT.UI = function (app) {
     if (t === 'name') body = '<p>What should Bonntown call you?</p><input type="text" maxlength="16" value="' + esc(s.char.name || BT.charById(s.char.preset).name.split(' ')[0]) + '" style="width:100%;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid #c8b8e8" aria-label="Character name" data-in="name"><p style="font-size:12px;color:#6a5a8a">Names stay on this device only.</p>';
     if (t === 'skin') body = sw('skin', BT.SKIN);
     if (t === 'hair') body = ch('hair', BT.HAIRS) + sw('hairColor', BT.HAIRC);
+    const ownRole = isAra ? BT.charById(look.model).role.replace('The ', 'the ') : '';
+    if (isAra && t === 'hair') body = '<p>Hairstyle: ' + esc(ownRole) + '\'s own. Pick a hair color.</p>' + sw('hairColor', BT.HAIRC);
     if (t === 'eyes') body = sw('eyes', BT.EYEC);
-    if (t === 'top') body = ch('top', BT.TOPS) + '<h3>Main color</h3>' + sw('topColor', palette) + '<h3>Trim color</h3>' + sw('topColor2', palette);
-    if (t === 'bottom') body = ch('bottom', BT.BOTTOMS) + sw('bottomColor', palette);
+    if (t === 'top') body = (isAra ? '<p>Outfit: ' + esc(ownRole) + '\'s own. Pick its colors.</p>' : ch('top', BT.TOPS)) + '<h3>Main color</h3>' + sw('topColor', palette) + '<h3>Trim color</h3>' + sw('topColor2', palette);
+    if (t === 'bottom') body = (isAra ? '' : ch('bottom', BT.BOTTOMS)) + sw('bottomColor', palette);
     if (t === 'shoes') body = sw('shoes', palette);
     if (t === 'hat') body = ch('hat', BT.HATS) + sw('hatColor', palette);
-    if (t === 'acc') body = ch('acc', BT.ACCS) + sw('accColor', palette);
+    if (t === 'acc') body = isAra ? ch('acc', (['none', 'glasses', 'shades'].includes(baseLook.acc) ? [] : [[baseLook.acc, 'Their own extras']]).concat([['none', 'Nothing'], ['glasses', 'Glasses'], ['shades', 'Sunglasses']])) : ch('acc', BT.ACCS) + sw('accColor', palette);
     p.innerHTML = '<div class="bt-sheet on" style="position:absolute"><div class="bt-head"><h2>' + (mode === 'wardrobe' ? 'Boutique wardrobe' : 'Make your character') + '</h2><button class="bt-btn bt-x" data-a="close" aria-label="Done">' + ic('close') + '</button></div><div class="bt-body"><div class="bt-row" style="margin-bottom:10px">' + tabs.map(([k, l]) => '<button class="bt-chip' + (U.ctab === k ? ' sel' : '') + '" data-a="tab" data-v="' + k + '">' + l + '</button>').join('') + '</div>' + body + '<div class="bt-row" style="margin-top:14px"><button class="bt-go" data-a="done">Looks great!</button><button class="bt-go alt" data-a="random">Surprise me</button></div></div></div>';
     app.showStudio(look);
     U.wire(p, {
@@ -14762,6 +15138,12 @@ BT.start = function (host, opts) {
     .then(() => BT.setupEnvironment(app.engine, app.world))
     .then(() => step(70, 'Meeting the people'))
     .then(() => BT.loadPeople())
+    .then(() => step(72, 'Meeting the people of Bonntown'))
+    .then(() => BT.araInit())
+    .then(() => { // the player's character, the three friends and the townspeople; the rest load when picked
+      const ids = [app.save.char.preset].concat(BT.FRIEND_IDS, BT.TOWN_IDS);
+      return Promise.race([Promise.all(ids.map((id) => BT.araLoad(id))), new Promise((r) => setTimeout(r, 30000))]);
+    })
     .then(() => step(75, 'Waking up the townsfolk'))
     .then(() => { app.audio = new BT.Audio(app.save); app.radio = new BT.Radio(app.audio, app.save); app.game = new BT.Game(app.engine, app.world, app.save, app.input, app.audio, app.radio); })
     .then(() => { // build every shader now, so the first steps in town don't stutter
@@ -14803,6 +15185,10 @@ BT.wire = function (app) {
     studio.visible = true; app.inStudio = true;
   };
   app.hideStudio = function () { studio.visible = false; app.inStudio = false; };
+  BT.bus.on('araLoaded', (id) => { // a character's file arrived: show it
+    if (G.look && G.look.model === id) G.rebuildCharacter();
+    if (app.inStudio && app.studio.rig && app.studio.rig.look && app.studio.rig.look.model === id) app.showStudio(app.studio.rig.look);
+  });
   app.applyLook = function () { G.rebuildCharacter(); app.showStudio(G.look); };
   app.setCharacter = function (id, look) {
     const c = BT.charById(id); s.char.preset = id; s.char.look = null; s.char.name = '';

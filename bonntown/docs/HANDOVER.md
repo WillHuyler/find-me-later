@@ -5,6 +5,7 @@ For the "Build Find Me Later game" thread. Bonntown lives entirely in this folde
 ## Files
 - `dist/bonntown.js`: the whole game in one script (about 400 KB, plus two small CC0 sky files it loads from the same CDN as Three.js). It defines `window.BT`.
 - `dist/index.html`: the same game as a standalone page, for testing on a phone.
+- `dist/assets/kids/*.glb` (52 files, about 36 MB, loaded only as needed): the realistic people and `anims.glb`, their shared animations. Same folder rule as the people files below: they are found next to the page, or under `BT_ASSET_BASE`.
 - `dist/assets/people/adventurer.glb`, `hooded_adventurer.glb`, `worker.glb` (about 1.7 MB together): the CC0 Quaternius people. The game looks for them in `assets/people/` next to the page. When the arcade loads `bonntown.js` from another folder, set `window.BT_ASSET_BASE = 'bonntown/dist/'` (with the trailing slash) before calling `BT.start`, or pass `{ assetBase: ... }` in the options. If the files can't be found, the game still runs with its code-built figures.
 - `src/`: source parts, built by `build.sh` (concatenates `src/*.js` in order and syntax-checks).
 

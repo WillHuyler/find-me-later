@@ -53,6 +53,15 @@ All six reported bugs are fixed and retested by touch (see BUGS.md): the drive g
 - Drivers now sit in the seat instead of standing up through the car.
 - How to play explains the finger controls.
 
+## Premium graphics, first pass (Dec 31, Apex Production plan, section 2)
+| Item | Status | Notes |
+|---|---|---|
+| Realistic people | Done (test browser) | All 40 characters are lifelike, rigged 12-year-olds built with ara3d from CC0 MakeHuman data, each with their own face, skin, hair and kid-friendly outfit. Townspeople (8 adults) and the 3 friends are realistic too. 20 motion-capture animations (CMU) shared by everyone: idle, walk, run, jump, sit, swim, tread water, wave, dance and more. About 0.7 MB per character; only the ones on screen load. The older figures stay as a fallback. |
+| Wardrobe on realistic people | Partly done | Outfit, trousers, shoe and hair colors recolor the real clothes; hats and glasses fit the new heads; extras can be taken off. Outfit shapes and hairstyles stay each character's own for now, and eye color can't change on these models yet. |
+| Sea and shore | Done (test browser) | Two layers of ripples drifting apart, turquoise shallows fading to deep blue, foam along the shore, darker water at night with moonlit ripples. |
+| Cars, buildings and textures | Not started | The free model sites (polyhaven.com, ambientcg.com, quaternius.com, poly.pizza, kenney.nl) are blocked here; the reachable kits are toy-style, so they weren't used. |
+| Real iPhone performance | Not measured | Needs the user's iPhone. |
+
 ## What's in Downtown 2026 now
 - Friends: Marigold Vale (café), Theo Park (stunt plaza), Keeper Wren (lighthouse), each with hearts up to 10 and their own errand.
 - Missions: Marigold's mango smoothie, Wren's sealed letter and cipher, Theo's 1,500-point Stunt Show, the Downtown Dash checkpoint race (gold, silver, bronze; relaxed mode has no timers).

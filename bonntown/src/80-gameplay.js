@@ -433,7 +433,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
     W.updatePalms && W.updatePalms(G.time, 1 + G.rain * 1.5, cam);
     W.ferris.update(G.time);
     const pr = W.portal; pr.ring.rotation.z += dt * 0.6; pr.inner.material.opacity = 0.18 + Math.sin(G.time * 3) * 0.08;
-    W.water.material.normalMap.offset.set(G.time * 0.012, G.time * 0.008);
+    if (W.water.material.userData.uTime) W.water.material.userData.uTime.value = G.time; if (W.water.material.userData.uDim) { const hh = G.hours, day = hh > 7 && hh < 18.5 ? 1 : hh > 20 || hh < 5.5 ? 0 : hh <= 7 ? (hh - 5.5) / 1.5 : (20 - hh) / 1.5; W.water.material.userData.uDim.value = 0.28 + 0.72 * day; } else W.water.material.normalMap.offset.set(G.time * 0.012, G.time * 0.008);
     W.foam.material.opacity = 0.3 + Math.sin(G.time * 1.3) * 0.15; W.foam.position.z = 146 + Math.sin(G.time * 0.8) * 1.2;
     W.clockFace.draw(G.hours);
     W.lighthouse.pivot.rotation.y += dt * 0.7;

@@ -4,7 +4,7 @@ const H = require('./harness');
   const { b, page } = await H.launch();
   const ev = (f, a) => page.evaluate(f, a); const wait = (ms) => page.waitForTimeout(ms);
   const until = async (fn, ms, a) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await ev(fn, a); if (v) return v; await wait(120); } return v; };
-  const shot = (n) => page.screenshot({ path: require('path').resolve(__dirname, '..') + '/shots/bug_' + n + '.png', timeout: 200000 }).catch(() => console.log('skip', n));
+  const shot = (n) => page.screenshot({ path: '' + require('path').resolve(__dirname, '../shots') + '/bug_' + n + '.png', timeout: 200000 }).catch(() => console.log('skip', n));
   const out = []; const log = (id, ok, msg) => { out.push({ id, ok, msg }); console.log((ok ? 'PASS ' : 'FAIL ') + id + ' ' + msg); };
   const obj = () => ev(() => BT.qa.game ? BT.qa.game.objective : null);
   await page.waitForFunction(() => window.BT && BT.qa, null, { timeout: 90000 });
@@ -40,10 +40,10 @@ const H = require('./harness');
   const kinds = await ev(() => { const G = BT.qa.game, seen = {}, res = []; for (const c of G.cars) { if (seen[c.kind]) continue; seen[c.kind] = 1; res.push(c.id); } return res; });
   const b2 = [];
   for (const id of kinds) {
-    const r = await ev((id) => { const G = BT.qa.game; if (G.player.car) { G.player.car.speed = 0; G.exitCar(); } const c = G.cars.find((q) => q.id === id); G.enterCar(c, true); G.rig.anim(0.1, { mode: 'sit' }); G.rig.root.updateMatrixWorld(true); let m = 1e9; G.rig.root.traverse((o) => { if (o.isBone && /^Foot\.?[LR]$/.test(o.name)) { const v = o.getWorldPosition(new o.position.constructor()); m = Math.min(m, v.y); } }); const fv = c.mesh.body.localToWorld(new c.mesh.body.position.constructor(0, c.mesh.floor, 0)); return [c.kind, +(m - fv.y).toFixed(3)]; }, id);
+    const r = await ev((id) => { const G = BT.qa.game; if (G.player.car) { G.player.car.speed = 0; G.exitCar(); } const c = G.cars.find((q) => q.id === id); G.enterCar(c, true); G.rig.anim(0.1, { mode: 'sit' }); G.rig.root.updateMatrixWorld(true); let m = 1e9; G.rig.root.traverse((o) => { if (o.isBone && /^(Foot\.?[LR]|LeftFoot|RightFoot)$/.test(o.name)) { const v = o.getWorldPosition(new o.position.constructor()); m = Math.min(m, v.y); } }); const fv = c.mesh.body.localToWorld(new c.mesh.body.position.constructor(0, c.mesh.floor, 0)); return [c.kind, +(m - fv.y).toFixed(3)]; }, id);
     b2.push(r);
   }
-  log('BUG2', b2.every((r) => r[1] >= 0.03), 'foot height above each car floor (m): ' + b2.map((r) => r[0] + ' ' + r[1]).join(', '));
+  log('BUG2', b2.every((r) => r[1] >= 0.03 && r[1] < 2), 'foot height above each car floor (m): ' + b2.map((r) => r[0] + ' ' + r[1]).join(', '));
   await ev(() => { const G = BT.qa.game, c = G.cars[0]; if (G.player.car !== c) { if (G.player.car) G.exitCar(); G.enterCar(c, true); } const E = BT.qa.app.engine; G.updateCamera = function () {}; E.camera.position.set(c.x + Math.cos(c.ry) * 3.6, c.y + 0.9, c.z - Math.sin(c.ry) * 3.6); E.camera.lookAt(c.x, c.y + 0.7, c.z); });
   await wait(600); await shot('seat_side');
   await ev(() => { BT.qa.game.updateCamera = BT.Game.prototype.updateCamera; });
@@ -72,7 +72,7 @@ const H = require('./harness');
   const f = page.frames().find((x) => /bonntown\.test/.test(x.url()));
   let raised = null; if (f) { await f.waitForFunction(() => window.BT && BT.qa, null, { timeout: 90000 }).catch(() => {}); raised = await f.evaluate(() => [document.querySelector('.bt-root').classList.contains('bt-raise'), BT.qa.app.save.settings.raiseControls]).catch((e) => 'err ' + e.message); }
   log('BUG4', Array.isArray(raised) && raised[0] === true, 'inside a frame, setting ' + (raised && raised[1]) + ', buttons raised: ' + (raised && raised[0]));
-  require('fs').writeFileSync(require('path').resolve(__dirname, '..') + '/tests/bugtest.json', JSON.stringify(out, null, 1));
+  require('fs').writeFileSync('/home/user/bt/tests/bugtest.json', JSON.stringify(out, null, 1));
   console.log(out.filter((o) => o.ok).length + ' / ' + out.length + ' passed');
   await b.close();
 })().catch((e) => { console.log('FAIL', e.message); process.exit(1); });

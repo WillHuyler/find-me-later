@@ -29,6 +29,12 @@ BT.start = function (host, opts) {
     .then(() => BT.setupEnvironment(app.engine, app.world))
     .then(() => step(70, 'Meeting the people'))
     .then(() => BT.loadPeople())
+    .then(() => step(72, 'Meeting the people of Bonntown'))
+    .then(() => BT.araInit())
+    .then(() => { // the player's character, the three friends and the townspeople; the rest load when picked
+      const ids = [app.save.char.preset].concat(BT.FRIEND_IDS, BT.TOWN_IDS);
+      return Promise.race([Promise.all(ids.map((id) => BT.araLoad(id))), new Promise((r) => setTimeout(r, 30000))]);
+    })
     .then(() => step(75, 'Waking up the townsfolk'))
     .then(() => { app.audio = new BT.Audio(app.save); app.radio = new BT.Radio(app.audio, app.save); app.game = new BT.Game(app.engine, app.world, app.save, app.input, app.audio, app.radio); })
     .then(() => { // build every shader now, so the first steps in town don't stutter
@@ -70,6 +76,10 @@ BT.wire = function (app) {
     studio.visible = true; app.inStudio = true;
   };
   app.hideStudio = function () { studio.visible = false; app.inStudio = false; };
+  BT.bus.on('araLoaded', (id) => { // a character's file arrived: show it
+    if (G.look && G.look.model === id) G.rebuildCharacter();
+    if (app.inStudio && app.studio.rig && app.studio.rig.look && app.studio.rig.look.model === id) app.showStudio(app.studio.rig.look);
+  });
   app.applyLook = function () { G.rebuildCharacter(); app.showStudio(G.look); };
   app.setCharacter = function (id, look) {
     const c = BT.charById(id); s.char.preset = id; s.char.look = null; s.char.name = '';

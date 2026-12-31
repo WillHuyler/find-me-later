@@ -24,3 +24,4 @@ open('dist/index.html','w').write(html)
 print('dist/index.html', len(html)//1024, 'KB')
 PY
 mkdir -p dist/assets/people && cp assets/people/*.glb dist/assets/people/
+mkdir -p dist/assets/kids && cp assets/kids/*.glb dist/assets/kids/

@@ -15,7 +15,7 @@ for (const f of walk(path.join(ROOT, 'assets')).filter((f) => f.endsWith('.glb')
 for (const f of walk(path.join(ROOT, 'assets'))) { const d = path.join(ROOT, 'dist', path.relative(ROOT, f)); if (!fs.existsSync(d) || !fs.readFileSync(d).equals(fs.readFileSync(f))) fail('dist copy missing or different: ' + d); }
 // 4. child safety: the game's own code talks to no web address except the 3D engine and sky files, and the two music links
 const allowed = ['cdn.jsdelivr.net', 'music.apple.com', 'open.spotify.com'];
-for (const f of walk(path.join(ROOT, 'src')).filter((f) => !/\/0[56]-vendor/.test(f))) {
+for (const f of walk(path.join(ROOT, 'src')).filter((f) => !/\/0[5-7]-vendor/.test(f))) {
   const t = fs.readFileSync(f, 'utf8'); for (const m of t.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) if (!allowed.includes(m[1].toLowerCase())) fail('unexpected web address in ' + path.basename(f) + ': ' + m[0]);
 }
 ok('web addresses checked');

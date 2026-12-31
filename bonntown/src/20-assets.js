@@ -164,6 +164,19 @@ BT.makeMaterials = function () {
   M.tiles = std({ map: T.tiles, roughness: 0.8 });
   M.water = std({ color: 0x0f6a86, roughness: 0.035, metalness: 0.02, normalMap: T.waterN, normalScale: new THREE.Vector2(0.4, 0.4), transparent: true, opacity: 0.9 });
   M.water.userData.envBase = 1.35;
+  // the sea: two layers of ripples drifting apart, turquoise shallows turning to deep blue, and foam along the shore
+  M.water.userData.uTime = { value: 0 }; M.water.userData.uDim = { value: 1 };
+  M.water.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = M.water.userData.uTime; sh.uniforms.uDim = M.water.userData.uDim; sh.uniforms.uN2 = { value: T.waterN2 };
+    sh.uniforms.uShallow = { value: new THREE.Color(0x2fc4c8) }; sh.uniforms.uDeep = { value: new THREE.Color(0x0a4f78) }; sh.uniforms.uShore = { value: 146 };
+    sh.vertexShader = 'varying vec3 vBtWorld;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vBtWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    const nf = THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;',
+      'vec3 mapN = normalize( ( texture2D( normalMap, vNormalMapUv + vec2( uTime * 0.012, uTime * 0.008 ) ).xyz * 2.0 - 1.0 ) + ( texture2D( uN2, vBtWorld.xz * 0.021 + vec2( -uTime * 0.009, uTime * 0.013 ) ).xyz * 2.0 - 1.0 ) );');
+    sh.fragmentShader = 'varying vec3 vBtWorld;\nuniform float uTime;\nuniform float uDim;\nuniform sampler2D uN2;\nuniform vec3 uShallow;\nuniform vec3 uDeep;\nuniform float uShore;\n' + sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', nf)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  float btD = smoothstep( uShore, uShore + 150.0, vBtWorld.z );\n  diffuseColor.rgb = mix( uShallow, uDeep, btD ) * uDim;\n  float btF = ( 1.0 - smoothstep( uShore - 1.0, uShore + 7.0, vBtWorld.z + sin( vBtWorld.x * 0.21 + uTime * 0.9 ) * 1.4 ) ) * ( 0.6 + 0.4 * sin( vBtWorld.x * 0.9 + uTime * 1.7 ) );\n  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.97 ), clamp( btF, 0.0, 1.0 ) * 0.7 );\n  diffuseColor.a *= mix( 0.7, 0.96, btD );');
+  };
+  M.water.customProgramCacheKey = () => 'btSea';
   M.ao = new THREE.MeshBasicMaterial({ map: T.ao, transparent: true, depthWrite: false, color: 0xffffff });
   for (const k in BT.FACADES) {
     const f = T['f_' + k];

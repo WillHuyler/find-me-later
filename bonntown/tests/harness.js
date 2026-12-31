@@ -24,6 +24,7 @@ exports.launch = async function (opts) {
   // serve dist/ from a pretend web address, so the game can fetch its model files like it does online
   await page.route('https://bonntown.test/**', (r) => {
     const u = new URL(r.request().url()); const f = require('path').resolve(__dirname, '..') + '/dist' + decodeURIComponent(u.pathname);
+    if (opts.noAra && /\/assets\/kids\//.test(u.pathname)) return r.fulfill({ status: 404, body: 'not found' });
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'not found' });
     const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.glb') ? 'model/gltf-binary' : f.endsWith('.js') ? 'application/javascript' : 'application/octet-stream';
     return r.fulfill({ status: 200, contentType: type, body: fs.readFileSync(f) });

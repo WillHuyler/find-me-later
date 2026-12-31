@@ -26,7 +26,7 @@ BT.PERKS = {
 
 /* compact preset builder: [id, name, role, gender, skin, hair, hairColor, eyes, top, topC, topC2, bottom, bottomC, shoes, hat, hatC, acc, accC, perk, line] */
 const L = (a) => ({ id: a[0], name: a[1], role: a[2], g: a[3], perk: a[18], line: a[19],
-  look: { body: a[3] === 'g' ? 'f' : 'm', skin: BT.SKIN[a[4]], hair: a[5], hairColor: BT.HAIRC[a[6]], eyes: BT.EYEC[a[7]], top: a[8], topColor: a[9], topColor2: a[10], bottom: a[11], bottomColor: a[12], shoes: a[13], hat: a[14], hatColor: a[15], acc: a[16], accColor: a[17] } });
+  look: { body: a[3] === 'g' ? 'f' : 'm', model: a[0], skin: BT.SKIN[a[4]], hair: a[5], hairColor: BT.HAIRC[a[6]], eyes: BT.EYEC[a[7]], top: a[8], topColor: a[9], topColor2: a[10], bottom: a[11], bottomColor: a[12], shoes: a[13], hat: a[14], hatColor: a[15], acc: a[16], accColor: a[17] } });
 
 BT.CHARS = [
   // ---- 20 girls ----
@@ -129,6 +129,7 @@ const SKULL = (r, seg) => {
 };
 
 BT.buildCharacter = function (look, opts) {
+  if (look && look.model && !(opts && opts.toon) && BT.ARA.ready) { if (BT.araHas(look)) { try { return BT.buildAra(look, opts); } catch (e) { BT.logError('realistic person', e); } } else BT.araLoad(look.model); }
   if (BT.people && BT.people.ready && !(opts && opts.toon)) { try { return BT.buildHuman(look, opts); } catch (e) { BT.logError('people', e); } }
   return BT.buildToon(look, opts);
 };

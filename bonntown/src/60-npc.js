@@ -12,15 +12,15 @@ BT.randomLook = function (rnd) {
 };
 
 BT.FRIENDS = {
-  marigold: { name: 'Marigold Vale', where: 'cafe', look: { skin: BT.SKIN[2], hair: 'pigtails', hairColor: BT.HAIRC[8], eyes: BT.EYEC[3], top: 'dress', topColor: '#ffc83d', topColor2: '#ffffff', bottom: 'skirt', bottomColor: '#ffc83d', shoes: '#ff6fae', hat: 'flower', hatColor: '#ff6fae', acc: 'none', accColor: '#000' },
+  marigold: { name: 'Marigold Vale', where: 'cafe', look: { model: 'f_marigold', skin: BT.SKIN[2], hair: 'pigtails', hairColor: BT.HAIRC[8], eyes: BT.EYEC[3], top: 'dress', topColor: '#ffc83d', topColor2: '#ffffff', bottom: 'skirt', bottomColor: '#ffc83d', shoes: '#ff6fae', hat: 'flower', hatColor: '#ff6fae', acc: 'none', accColor: '#000' },
     hello: ['Hi! The café\'s smoothie machine broke again, so I\'m people-watching instead.', 'You came back! Sit, sit. Tell me everything.', 'Best friend alert! Want to hear a secret about the boardwalk?'],
     ask: { text: 'Could you grab me a Honeydew smoothie from the hut on the boardwalk? Mango, please.', item: 'smoothie', thanks: 'Mango! You remembered! You are officially the best.' },
     topics: [['What\'s fun around here?', 'The Sunset Wheel on the pier at night is magic. And the glass elevator in Honeynewt Tower goes all the way up.'], ['Any gossip?', 'Someone saw a tiny dog on top of Honeynewt Tower. A DOG. On a ROOF. I need answers.'], ['What do you want to be?', 'A marine biologist who also runs a café. On a boat. With a dolphin named Waffles.']] },
-  theo: { name: 'Theo Park', where: 'plaza', look: { skin: BT.SKIN[1], hair: 'spiky', hairColor: BT.HAIRC[0], eyes: BT.EYEC[0], top: 'hoodie', topColor: '#2fb6d8', topColor2: '#ffffff', bottom: 'shorts', bottomColor: '#4a4a52', shoes: '#e84a4a', hat: 'cap', hatColor: '#ffd23c', acc: 'none', accColor: '#000' },
+  theo: { name: 'Theo Park', where: 'plaza', look: { model: 'f_theo', skin: BT.SKIN[1], hair: 'spiky', hairColor: BT.HAIRC[0], eyes: BT.EYEC[0], top: 'hoodie', topColor: '#2fb6d8', topColor2: '#ffffff', bottom: 'shorts', bottomColor: '#4a4a52', shoes: '#e84a4a', hat: 'cap', hatColor: '#ffd23c', acc: 'none', accColor: '#000' },
     hello: ['Yo! Did you see that last jump? Neither did I. I fell off.', 'Hey hey! Ready to fly?', 'My favorite stunt driver is here!'],
     ask: { text: 'Bet you can\'t score 1,500 points at the Stunt Show. Hit the ramps in any car!', item: 'stunts', thanks: 'NO WAY. That was legendary. I\'m telling everyone.' },
     topics: [['Any tips?', 'Steer while you\'re in the air to spin. More airtime, more points. Turbo before the ramp!'], ['Best car?', 'The Sundance Roadster is fast, but the Dune Darter flies like a frisbee.'], ['Where did you learn?', 'My grandpa built the first ramp here out of an old door. True story. Well, mostly true.']] },
-  wren: { name: 'Keeper Wren', where: 'lighthouse', look: { skin: BT.SKIN[5], hair: 'bun', hairColor: BT.HAIRC[9], eyes: BT.EYEC[1], top: 'coat', topColor: '#1d3a6e', topColor2: '#ffffff', bottom: 'pants', bottomColor: '#1e2230', shoes: '#2a1e18', hat: 'captain', hatColor: '#1d3a6e', acc: 'glasses', accColor: '#c8a878' },
+  wren: { name: 'Keeper Wren', where: 'lighthouse', look: { model: 'f_wren', skin: BT.SKIN[5], hair: 'bun', hairColor: BT.HAIRC[9], eyes: BT.EYEC[1], top: 'coat', topColor: '#1d3a6e', topColor2: '#ffffff', bottom: 'pants', bottomColor: '#1e2230', shoes: '#2a1e18', hat: 'captain', hatColor: '#1d3a6e', acc: 'glasses', accColor: '#c8a878' },
     hello: ['Ahoy there, young explorer. The sea is calm today.', 'Back again? Good. I have stories saved up for you.', 'My favorite visitor! Mind the gulls, they steal sandwiches.'],
     ask: { text: 'The town\'s old letters keep turning up in odd places since the timelines tangled. If you find one at the Liberty Meeting Hall, bring it to me.', item: 'letter', thanks: 'A real code letter! Let\'s crack it together.' },
     topics: [['How old is the lighthouse?', 'In our story it was built the same week the clocks went funny, so it is either 250 years old or brand new. Nobody can agree.'], ['Real history?', 'True fact: lighthouses used whale oil lamps long ago, then kerosene, and today most use electric lights.'], ['Seen anything strange?', 'Dolphins. They jump off the end of the pier at sunset. Bring a friend and watch.']] }
@@ -36,8 +36,9 @@ BT.People = function (world, engine, count) {
   const mat = BT.mats.vc;
   for (let i = 0; i < count; i++) {
     const loop = i % 3 === 0 ? P.loops[P.loops.length - 1] : rnd.pick(P.loops);
-    const rig = BT.buildCharacter(BT.randomLook(rnd), { lod: 0.5, material: mat });
-    const sc = rnd.range(0.95, 1.18); rig.root.scale.setScalar(sc);
+    const lk = BT.randomLook(rnd); const town = BT.TOWN_IDS.filter((id) => BT.ARA.cache[id]); if (town.length) lk.model = town[i % town.length];
+    const rig = BT.buildCharacter(lk, { lod: 0.5, material: mat });
+    const sc = rig.ara ? rnd.range(0.94, 1.04) : rnd.range(0.95, 1.18); rig.root.scale.setScalar(sc);
     engine.scene.add(rig.root);
     const p = { rig, loop, seg: rnd.int(0, 3), t: rnd(), dir: rnd.chance(0.5) ? 1 : -1, speed: rnd.range(1.1, 1.6), x: 0, z: 0, y: 0.16, ry: 0, hop: 0, hopV: 0, pause: 0, waveCD: 0 };
     P.list.push(p);
@@ -73,7 +74,7 @@ BT.People.prototype.place = function (p, dt) {
 BT.People.prototype.update = function (dt, player, playerCar, cam, hours) {
   const night = hours < 6.5 || hours > 20;
   for (const p of this.list) {
-    const far = Math.abs(p.x - cam.x) + Math.abs(p.z - cam.z) > 130;
+    const md = Math.abs(p.x - cam.x) + Math.abs(p.z - cam.z), far = md > (p.rig.ara ? 80 : 130);
     p.rig.root.visible = !far;
     // walk the loop
     if (p.pause > 0) p.pause -= dt;
@@ -99,7 +100,8 @@ BT.People.prototype.update = function (dt, player, playerCar, cam, hours) {
     p.y = this.W.groundAt(p.x, p.z, 1);
     p.rig.root.position.set(p.x, p.y + p.hop, p.z);
     p.rig.root.rotation.y = p.ry;
-    if (!far) p.rig.anim(dt, { speed: p.pause > 0 ? 0 : p.speed, mode: p.hop > 0 ? 'jump' : p.pause > 0 ? 'idle' : 'walk', vy: p.hopV });
+    p.animT = (p.animT || 0) + dt; // people further off move their arms and legs less often
+    if (!far && (md < 40 || p.animT > 0.066)) { p.rig.anim(p.animT, { speed: p.pause > 0 ? 0 : p.speed, mode: p.hop > 0 ? 'jump' : p.pause > 0 ? 'idle' : 'walk', vy: p.hopV }); p.animT = 0; }
   }
   for (const id in this.friends) {
     const f = this.friends[id];
