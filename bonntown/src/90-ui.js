@@ -4,6 +4,7 @@
    synthetic click; every closed panel is display:none so nothing invisible blocks play. ===== */
 
 BT.ICONS = {
+  camera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>', map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   radio: '<path d="M4 9h16v11H4zM7 9l9-5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="14.5" r="2.5"/><path d="M14 13h4M14 16h4" stroke="currentColor" stroke-width="2"/>',
   jump: '<path d="M12 4l7 8h-4v8H9v-8H5z"/>', run: '<path d="M13 4a2 2 0 110 4 2 2 0 010-4zM9 21l2-6-3-3 2-4 4 2 3 1v2l-4-1 2 4-2 1-2 4zM5 13l3-1" fill="currentColor"/>',
@@ -201,7 +202,8 @@ BT.UI = function (app) {
   U.bRadio = h('<button class="bt-btn" aria-label="The Honeydew radio">' + ic('radio') + '</button>');
   U.bMap = h('<button class="bt-btn" aria-label="Map">' + ic('map') + '</button>');
   U.bPause = h('<button class="bt-btn" aria-label="Pause">' + ic('pause') + '</button>');
-  U.top.append(U.bRadio, U.bMap, U.bPause);
+  U.bCam = h('<button class="bt-btn" aria-label="Camera">' + ic('camera') + '</button>');
+  U.top.append(U.bCam, U.bRadio, U.bMap, U.bPause);
   U.act = h('<div class="bt-act"></div>');
   U.bSprint = h('<button class="bt-btn bt-mid" aria-label="Sprint">' + ic('run') + '</button>');
   U.bJump = h('<button class="bt-btn bt-mid" aria-label="Jump">' + ic('jump') + '</button>');
@@ -294,6 +296,7 @@ BT.UI = function (app) {
   BT.tap(U.bExit, () => I.press('exit'));
   BT.tap(U.bPause, () => U.toggle('pause'));
   BT.tap(U.bMap, () => U.toggle('map'));
+  BT.tap(U.bCam, () => { if (U.openName === 'camera') U.close(); else if (app.game && !app.game.player.car) app.game.openCamera(); });
   BT.tap(U.mini, () => U.toggle('map'));
   BT.tap(U.bRadio, () => U.toggle('radio'));
 
@@ -328,7 +331,7 @@ BT.UI = function (app) {
     if (U.openName && U.openName !== name) U.close(true);
     U.openName = name; const p = U.panels[name] || U.build(name);
     p.classList.add('on'); U.render(name, arg);
-    const pausing = ['pause', 'map', 'settings', 'chars', 'creator', 'help', 'cipher', 'confirm', 'gears', 'journal'].includes(name);
+    const pausing = ['pause', 'map', 'settings', 'chars', 'creator', 'help', 'cipher', 'confirm', 'gears', 'journal', 'cafe', 'adopt', 'album', 'bench', 'fair'].includes(name);
     if (pausing) app.engine.setPaused(true, 'menu');
     app.audio.sfx('ui');
   };
@@ -340,10 +343,10 @@ BT.UI = function (app) {
     if (!silent) app.audio.sfx('ui');
   };
   U.toggle = function (name) { if (U.openName === name) U.close(); else U.open(name); };
-  U.blocking = function () { return !!U.openName && U.openName !== 'radio' || U.title.classList.contains('on'); };
+  U.blocking = function () { return !!U.openName && U.openName !== 'radio' && U.openName !== 'camera' || U.title.classList.contains('on'); };
   U.fade = function (fn) { U.fadeEl.classList.add('on'); setTimeout(() => { try { fn(); } catch (e) { BT.logError('fade', e); } setTimeout(() => U.fadeEl.classList.remove('on'), 120); }, 320); };
   U.build = function (name) {
-    const p = U.panel(name, name === 'dialog' ? 'bt-dialog' : name === 'radio' ? 'clear' : '');
+    const p = U.panel(name, name === 'dialog' ? 'bt-dialog' : name === 'radio' || name === 'camera' ? 'clear' : '');
     return p;
   };
   const card = (title, body, opts) => '<div class="bt-card" style="' + ((opts && opts.style) || '') + '"><div class="bt-head">' + (opts && opts.back ? '<button class="bt-btn bt-x" data-a="back" aria-label="Back">' + ic('back') + '</button>' : '') + '<h2>' + title + '</h2>' + (opts && opts.noClose ? '' : '<button class="bt-btn bt-x" data-a="close" aria-label="Close">' + ic('close') + '</button>') + '</div><div class="bt-body">' + body + '</div></div>';

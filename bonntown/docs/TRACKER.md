@@ -93,6 +93,18 @@ All six reported bugs are fixed and retested by touch (see BUGS.md): the drive g
 | Residential homes you can walk into, boardwalk shops | Not yet | Maple Lane houses are outside only. |
 | Fictional addresses, search and route guidance on the map | Not yet | Planned for section 6. |
 
+## Activities (Jan 1, Apex Production plan, section 5)
+| Item | Status | Notes |
+|---|---|---|
+| Café shifts | Done (test browser) | A chalkboard by Sunny Side Café starts a shift: five customers, each with an order to put together from the menu and serve. Right orders earn tips, a wrong tray just asks you to try again, and stars show how it went. New menu items arrive every 2 shifts (up to 7 items); 3 shifts earn Marigold's headband. A patience bar shows only on the harder difficulty. |
+| Pet rescue | Done (test browser) | Six lost puppies wait around town (Old Bonntown, the ridge forest, a harbor dock, Maple Lane, the Speedway and Liberty Green). Pick one up and it trots after you to the new Bonntown Pet Rescue on Maple Lane. Rescued puppies play in the pen; adopt any of them to follow you everywhere. All six earn the flower clip. |
+| Photography | Done (test browser) | A camera button in the top bar opens a photo frame with a shutter. Ten places and animals are on the photo list (the lighthouse, Honeynewt Tower, the portal, the forge, the fort flag, the tall ship, the Speedway start line, a dolphin, Biscuit and Marigold). Photos land in an album with the real picture you took. |
+| Ridge Run | Done (test browser) | An obstacle course on Revolution Ridge: twelve posts to hop along, a balance beam and a bell on the finish platform, with a best time and medal. It earns the racing helmet. |
+| Inventing | Done (test browser) | Twelve glowing parts around town (wood, springs, gears, brass, glass). The forge workbench builds a honeybee kite that flies above you, a spyglass that zooms the camera, and spring shoes for higher jumps, each switchable on and off. |
+| The Town Fair | Done (test browser) | A community project on Liberty Green: café shifts put up the bandstand, rescued puppies the pet tent, photos the photo wall, courier runs the bunting and lanterns, and an invention the inventors' corner. When all five are up, the fair opens with fireworks at night. |
+| Friendship adventures, historical mysteries, racing, honeycombs | Done earlier | From sections 3 and 4 and the Liberty Letters. |
+| Highland Ranch animals (horses, highland cows) | Not yet | Puppies only for now. |
+
 ## What's in Downtown 2026 now
 - Friends: Marigold Vale (café), Theo Park (stunt plaza), Keeper Wren (lighthouse), each with hearts up to 10 and their own errand.
 - Missions: Marigold's mango smoothie, Wren's sealed letter and cipher, Theo's 1,500-point Stunt Show, the Downtown Dash checkpoint race (gold, silver, bronze; relaxed mode has no timers).

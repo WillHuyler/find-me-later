@@ -136,7 +136,13 @@ BT.buildDistricts = function (W, B, rnd, M) {
         W.mailboxes.push({ x: mx, z: mz });
       }
     }
-    trees(Mp.x0, Mp.x1, Mp.z0, Mp.z1, 30, (x, z) => Math.abs(z + 300) < 34 || Math.abs(x + 330) < 8);
+    // the Bonntown Pet Rescue, on the empty lot by the cross street, with a fenced pen beside it
+    W.house(-314, -277, 10, 8, 5, 'mint', '#c8683e', Math.PI, { kind: 'shop', door: '#ffc83d' });
+    W.shelter = { x: -314, z: -277, door: -283.2 };
+    B.add('vc', new THREE.BoxGeometry(4.4, 0.8, 0.08), BT.M4(-314, gy(-314, -281) + 3.6, -281.2, Math.PI), '#ffffff'); B.add('vc', new THREE.BoxGeometry(0.6, 0.5, 0.1), BT.M4(-314, gy(-314, -281) + 3.6, -281.3, Math.PI), '#e84a4a');
+    { const px = -305, pz = -273; for (let k = -3; k <= 3; k++) for (const [ox, oz] of [[k, -2.5], [k, 2.5]]) B.add('vc', new THREE.BoxGeometry(0.1, 0.8, 0.1), BT.M4(px + ox, gy(px + ox, pz + oz) + 0.4, pz + oz), '#ffffff'); for (const oz of [-2.5, 2.5]) B.add('vc', new THREE.BoxGeometry(6.2, 0.08, 0.06), BT.M4(px, gy(px, pz + oz) + 0.65, pz + oz), '#ffffff'); }
+    W.pois.push({ x: -314, z: -284, kind: 'shop', name: 'Pet Rescue' });
+    trees(Mp.x0, Mp.x1, Mp.z0, Mp.z1, 30, (x, z) => Math.abs(z + 300) < 34 || Math.abs(x + 330) < 8 || (x > -322 && x < -298 && z > -290 && z < -266));
     W.pois.push({ x: Mp.cx, z: -300, kind: 'home', name: 'Maple Lane' });
   }
 

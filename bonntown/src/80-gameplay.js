@@ -73,6 +73,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.setupLiberty();
   G.setupKids();
   G.setupDistricts();
+  G.setupActivities();
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
@@ -314,7 +315,7 @@ BT.Game.prototype.exitCar = function () {
   G.audio.engine(false); G.audio.sfx('door');
   if (!G.save.settings.radioOnFoot) G.radio.stop();
   if (G.mission && G.mission.kind !== 'race' && G.mission.kind !== 'stunt') { /* keep */ }
-  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt' || G.mission.kind === 'lap')) G.endMission(null, false);
+  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt' || G.mission.kind === 'lap' || G.mission.kind === 'run')) G.endMission(null, false);
   BT.bus.emit('mode', 'foot'); G.updateObjective();
 };
 
@@ -326,6 +327,7 @@ BT.Game.prototype.updateObjective = function () {
   else if (G.mission && G.mission.kind === 'stunt') o = 'Stunt Show: ' + G.mission.score + ' points';
   else if (G.carry === 'smoothie') { o = 'Bring the smoothie to Marigold at the café'; wp = { x: G.W.cafe.x, z: G.W.cafe.z, label: 'Marigold' }; }
   else if (G.carry === 'letter') { o = 'Take the letter to Keeper Wren at the lighthouse'; wp = { x: G.W.lighthouse.x, z: G.W.lighthouse.z - 6, label: 'Keeper Wren' }; }
+  else if (G.activityObjective && (lo = G.activityObjective())) { o = lo.o; wp = lo.wp || null; if (G.mission) wp = null; }
   else if (G.districtObjective && (lo = G.districtObjective())) { o = lo.o; wp = lo.wp || null; if (G.mission) wp = null; }
   else if (G.libertyObjective && (lo = G.libertyObjective())) { o = lo.o; wp = lo.wp || null; }
   else if (f.marigold && f.marigold.ask === 'open') { o = 'Get a mango smoothie from Honeydew Smoothies'; wp = { x: G.W.smoothie.x, z: G.W.smoothie.z, label: 'Honeydew Smoothies' }; }
@@ -390,6 +392,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   G.updateLiberty(dt);
   G.updateKids(dt);
   G.updateDistricts(dt);
+  G.updateActivities(dt);
   G.rig.anim(dt, P.car ? { mode: 'sit', turn: P.car.steer * 2 } : { speed: P.speed, mode: P.swim ? 'swim' : !P.grounded ? (P.vy > 0 ? 'jump' : 'fall') : P.speed > 4.5 ? 'run' : P.speed > 0.3 ? 'walk' : P.dance ? 'dance' : 'idle', vy: P.vy });
 
   /* ----- other cars ----- */
@@ -507,7 +510,7 @@ BT.Game.prototype.updateWalking = function (dt) {
     if (P.grounded && g < P.y - 0.62) { P.grounded = false; P.airY = P.y; }
     if (P.grounded) {
       P.y = g; P.vy = 0; if (!W.bounceAt(P.x, P.z, P.y)) P.bounces = 0; else if (P.speed < 0.5 || Math.random() < 0.02) { P.vy = 9; P.grounded = false; }
-      if (I.took('jump')) { P.vy = 6.4 * (G.perk === 'jump' ? 1.12 : 1); P.grounded = false; P.airY = P.y; G.audio.sfx('jump'); G.stats.jumps++; }
+      if (I.took('jump')) { P.vy = 6.4 * (G.perk === 'jump' ? 1.12 : 1) * (s.inv && s.inv.built.springs && s.inv.on.springs ? 1.3 : 1); P.grounded = false; P.airY = P.y; G.audio.sfx('jump'); G.stats.jumps++; }
     } else {
       P.vy -= 18 * dt;
       // umbrella glide for long falls (no fall damage in Bonntown)
