@@ -1,0 +1,3 @@
+function scRng(seed){let s=seed%2147483646+1;return()=>{s=s*16807%2147483647;return (s-1)/2147483646}}
+function scDeck(rng,decks,suits){const d=[];let id=0;for(let k=0;k<decks;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({id:id++,r,s:suits===1?0:suits===2?(s%2?1:0):s,up:false});for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+module.exports={scRng,scDeck};
