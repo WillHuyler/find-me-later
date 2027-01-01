@@ -73,6 +73,26 @@ All six reported bugs are fixed and retested by touch (see BUGS.md): the drive g
 | Homes | Partly | Favorite spots are set; a home you can walk into exists only on your own beach lot. |
 | Deeper activities per character (their own jobs and missions) | Not started | Next candidates: photography for the journalists, pet rescue for the rescuers, café shifts for the entrepreneurs. |
 
+## Districts and the time portal (Jan 1, Apex Production plan, section 4)
+| Item | Status | Notes |
+|---|---|---|
+| Roads out of Downtown | Done (test browser) | The barriers on the west road and the three north roads are gone. New roads reach Old Bonntown, Maple Lane, the Speedway and Freedom Harbor, and a dirt trail climbs Revolution Ridge. |
+| Old Bonntown (1776) | Done (test browser) | Colonial brick and clapboard houses along a main street and a cross street, a cobbled square with a well, lanterns and a town-crier post, and the blacksmith's forge with glowing coals. The portal's twin stands in the square. |
+| Maple Lane | Done (test browser) | Family homes with lawns, white picket fences and mailboxes, on two streets with trees. |
+| Revolution Ridge | Done (test browser) | A gentle hill you can walk or drive up to a flat top, a forest, a log fort with a gate, a flag, a signal bell, and a lookout tower you climb by stairs. |
+| Bonntown Speedway | Done (test browser) | A closed oval with red-and-white walls, a start line and gantry, and a grandstand. |
+| Freedom Harbor | Done (test browser) | Warehouses along the shore road, three walkable docks, four bobbing sailboats and a tall ship. |
+| The time portal | Done (test browser) | Step through on Liberty Green to arrive in Old Bonntown's square (1776), and step back through its twin to return to 2026. |
+| Courier runs between 1776 and 2026 | Done (test browser) | Three runs, each with a story and a "Real history" note: honey from Honeydew Smoothies to the forge (through the portal), an almanac from the forge to the Meeting Hall, and a signal lantern from the ridge fort's bell to the tall ship. A beam of light marks each pickup, and each run earns a hat. |
+| Ridge Trail and lookout | Done (test browser) | Touch five trail posts on the way up (earns the ranch hat); climbing the lookout is a secret. |
+| Harbor treasure hunt | Done (test browser) | Five floating chests to swim to (earns diving goggles). |
+| Speedway lap | Done (test browser) | Drive to the start line and tap Start a Speedway lap: three rings and the finish, with a best time and medal. |
+| Maple Lane paper route | Done (test browser) | Pick up papers on the bench, then walk or drive past six mailboxes with red flags. Replayable. |
+| Map | Done (test browser) | All five districts drawn with their names, roads, the oval and the docks. The old "(later)" labels are gone. |
+| Earned wardrobe items | Done | Hats you earn in play now show how to unlock them. Your own character's items are always yours. |
+| Residential homes you can walk into, boardwalk shops | Not yet | Maple Lane houses are outside only. |
+| Fictional addresses, search and route guidance on the map | Not yet | Planned for section 6. |
+
 ## What's in Downtown 2026 now
 - Friends: Marigold Vale (café), Theo Park (stunt plaza), Keeper Wren (lighthouse), each with hearts up to 10 and their own errand.
 - Missions: Marigold's mango smoothie, Wren's sealed letter and cipher, Theo's 1,500-point Stunt Show, the Downtown Dash checkpoint race (gold, silver, bronze; relaxed mode has no timers).

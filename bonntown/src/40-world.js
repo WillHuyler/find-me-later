@@ -8,7 +8,7 @@ BT.WORLD = {
   Z: [-190, -120, -50, 20, 90], // east-west road centre lines (90 = Ocean Boulevard)
   ROAD: 12, WALK: 4,
   WATER_Y: -0.35,
-  BOUNDS: { minx: -235, maxx: 250, minz: -255, maxz: 330 },
+  BOUNDS: { minx: -430, maxx: 435, minz: -405, maxz: 330 },
   PIER: { x: 80, z0: 104, z1: 252, w: 10, y: 1.6 },
   JETTY: { x: -140, z0: 112, z1: 214 }
 };
@@ -81,13 +81,7 @@ BT.World = function (engine, save) {
     return [best, which];
   };
   /* natural ground: city at 0, beach sloping into the Gulf, hills at the edges */
-  W.terrain = function (x, z) {
-    let y = 0;
-    if (z > 112) y = z < 140 ? 0.25 - (z - 112) * 0.012 : Math.max(-3.2, -0.09 - (z - 140) * 0.045);
-    const ex = Math.max(0, -186 - x, x - 202), ez = Math.max(0, -206 - z);
-    if (ex > 0 || ez > 0) y += Math.min(28, Math.pow(Math.max(ex, ez), 1.25) * 0.35);
-    return y;
-  };
+  W.terrain = BT.terrainHeight; // see 41-districts.js
   /* highest walkable surface at (x,z) not above refY + step */
   W.groundAt = function (x, z, refY, step) {
     step = step === undefined ? 0.6 : step;
@@ -337,7 +331,7 @@ BT.World = function (engine, save) {
     inner.position.y = 2.9; arch.add(inner);
     for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.9), new THREE.MeshStandardMaterial({ color: 0x9a8a78, roughness: 0.9 })); st.position.set(s * 2.6, 0.7, 0); arch.add(st); }
     W.group.add(arch); W.portal = { arch, ring, inner, x: px, z: pz };
-    W.pois.push({ x: px, z: pz, kind: 'portal', name: 'Time portal (Time Bureau, later stage)' });
+    W.pois.push({ x: px, z: pz, kind: 'portal', name: 'Time portal' });
     // statue on a plinth: a lantern, the town's symbol
     B.add('vc', new THREE.BoxGeometry(2.2, 1.6, 2.2), BT.M4(cx, 1, cz + 8), '#d8d0c0'); W.addSolid(cx - 1.1, cx + 1.1, cz + 6.9, cz + 9.1, 1.8);
     B.add('vcShiny', new THREE.CylinderGeometry(0.5, 0.7, 1.4, 6), BT.M4(cx, 2.5, cz + 8), '#d4af37');
@@ -524,10 +518,11 @@ BT.World = function (engine, save) {
       }
     }
   }
-  // edge-of-town signs and barriers: the other districts arrive in later stages
+  // edge-of-town barriers on the old road stubs
   const future = [['Old Bonntown', -1, 0], ['Revolution Ridge', 0, -1], ['Bonntown Speedway', 1, 0], ['Millionaire Row', 0, -1]];
-  for (const z of S.Z.slice(0, 4)) for (const side of [-1, 1]) { const x = side < 0 ? x0 - 26 : x1 + 26; W.barrier(x, z, Math.PI / 2); }
-  for (const x of S.X) W.barrier(x, z0 - 26, 0);
+  // barriers close the old road stubs, except the roads that now lead to the other districts
+  for (const z of S.Z.slice(0, 4)) for (const side of [-1, 1]) { if (side < 0 && z === -50) continue; const x = side < 0 ? x0 - 26 : x1 + 26; W.barrier(x, z, Math.PI / 2); }
+  for (const x of S.X) if (x !== -165 && x !== -25 && x !== 185) W.barrier(x, z0 - 26, 0);
   W.futureSigns = future;
 
   /* ---------- trees on the hills ---------- */
@@ -537,6 +532,8 @@ BT.World = function (engine, save) {
     const z = side === 2 ? rnd.range(-252, -215) : rnd.range(-250, 95);
     W.tree(x, z, W.terrain(x, z), true);
   }
+
+  BT.buildDistricts(W, B, rnd, M);
 
   /* ---------- build the batches ---------- */
   M.sign = new THREE.MeshStandardMaterial({ map: signAtlas, roughness: 0.6, emissiveMap: signAtlas, emissive: 0xffffff, emissiveIntensity: 0.15 });

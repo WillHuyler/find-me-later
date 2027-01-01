@@ -72,6 +72,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.setupMissions();
   G.setupLiberty();
   G.setupKids();
+  G.setupDistricts();
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
@@ -172,7 +173,7 @@ BT.Game.prototype.setupTriggers = function () {
   G.addTrigger({ key: 'elev', label: 'Ride the glass elevator', icon: 'up', can: () => !P.car && el.contains(P.x, P.z) && !el.moving && Math.abs(P.y - el.y) < 0.4, labelFn: () => (el.y > 10 ? 'Ride down' : 'Ride the glass elevator'), fn: () => { el.target = el.y > 10 ? el.low : el.high; el.moving = true; G.audio.sfx('ding'); } });
   G.addTrigger({ key: 'elev_call', label: 'Call the elevator', icon: 'up', can: () => !P.car && !el.moving && !el.contains(P.x, P.z) && dist2(P.x, P.z, el.x - 2.5, el.z) < 9 && Math.abs(P.y - (el.y > 10 ? el.low : el.high)) < 1.5 && Math.abs(el.y - P.y) > 2, fn: () => { el.target = P.y > 10 ? el.high : el.low; el.moving = true; G.audio.sfx('ding'); } });
   G.addTrigger({ key: 'smoothie', label: 'Order a mango smoothie', icon: 'cup', can: () => near(W.smoothie.x, W.smoothie.z, 2.6) && !G.carry, fn: () => { G.carry = 'smoothie'; G.cup.visible = true; G.audio.sfx('collect'); BT.bus.emit('toast', { text: 'One mango Honeydew smoothie, coming up!' }); G.updateObjective(); } });
-  G.addTrigger({ key: 'portal', label: 'Touch the time portal', icon: 'star', can: () => near(W.portal.x, W.portal.z, 3.2), fn: () => { G.audio.sfx('portal'); G.egg('portal'); BT.ui.card('The time portal', 'The ring hums, and for a moment you smell candle smoke and hear horses on cobblestones. The Time Bureau is still setting up its headquarters, so the portal can\'t take you anywhere yet. It opens in a later update.', 'story'); } });
+  G.addTrigger({ key: 'portal', label: 'Step through to 1776', icon: 'star', can: () => near(W.portal.x, W.portal.z, 3.2), fn: () => G.portalJump(1) });
   G.addTrigger({ key: 'dog', label: 'Pet the dachshund', icon: 'heart', can: () => { const d = G.people.dog.root.position; return near(d.x, d.z, 2, d.y); }, fn: () => { G.audio.sfx('woof'); G.egg('biscuit'); G.rig.setExpr('happy', 2); BT.bus.emit('toast', { text: 'This is Biscuit. Biscuit took the elevator by himself. Good boy!' }); } });
   // paint shop at Bonntown Motors: change the colour of any showroom car
   G.addTrigger({ key: 'paint', label: 'Pick a paint color', icon: 'paint', can: () => !P.car && dist2(P.x, P.z, (W.motors.b.x0 + W.motors.b.x1) / 2, W.motors.b.z0 + 20) < 16, fn: () => BT.ui.open('motors') });
@@ -313,7 +314,7 @@ BT.Game.prototype.exitCar = function () {
   G.audio.engine(false); G.audio.sfx('door');
   if (!G.save.settings.radioOnFoot) G.radio.stop();
   if (G.mission && G.mission.kind !== 'race' && G.mission.kind !== 'stunt') { /* keep */ }
-  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt')) G.endMission(null, false);
+  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt' || G.mission.kind === 'lap')) G.endMission(null, false);
   BT.bus.emit('mode', 'foot'); G.updateObjective();
 };
 
@@ -325,6 +326,7 @@ BT.Game.prototype.updateObjective = function () {
   else if (G.mission && G.mission.kind === 'stunt') o = 'Stunt Show: ' + G.mission.score + ' points';
   else if (G.carry === 'smoothie') { o = 'Bring the smoothie to Marigold at the café'; wp = { x: G.W.cafe.x, z: G.W.cafe.z, label: 'Marigold' }; }
   else if (G.carry === 'letter') { o = 'Take the letter to Keeper Wren at the lighthouse'; wp = { x: G.W.lighthouse.x, z: G.W.lighthouse.z - 6, label: 'Keeper Wren' }; }
+  else if (G.districtObjective && (lo = G.districtObjective())) { o = lo.o; wp = lo.wp || null; if (G.mission) wp = null; }
   else if (G.libertyObjective && (lo = G.libertyObjective())) { o = lo.o; wp = lo.wp || null; }
   else if (f.marigold && f.marigold.ask === 'open') { o = 'Get a mango smoothie from Honeydew Smoothies'; wp = { x: G.W.smoothie.x, z: G.W.smoothie.z, label: 'Honeydew Smoothies' }; }
   else if (!s.tutorial.drove && G.player.car) o = (s.settings.controls || 'finger') === 'finger' ? 'Go for a drive: hold your finger on the road ahead' : 'Go for a drive: hold the green pedal';
@@ -356,6 +358,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   if (dt <= 0) { G.updateCamera(rawDt, true); return; }
   G.time += dt;
   s.playSeconds += dt;
+  for (const f of W.dyn) f(G.time);
   // global buttons
   if (I.took('pause')) BT.ui.toggle('pause');
   if (I.took('map')) BT.ui.toggle('map');
@@ -386,6 +389,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   if (P.car) G.updateDriving(dt); else G.updateWalking(dt);
   G.updateLiberty(dt);
   G.updateKids(dt);
+  G.updateDistricts(dt);
   G.rig.anim(dt, P.car ? { mode: 'sit', turn: P.car.steer * 2 } : { speed: P.speed, mode: P.swim ? 'swim' : !P.grounded ? (P.vy > 0 ? 'jump' : 'fall') : P.speed > 4.5 ? 'run' : P.speed > 0.3 ? 'walk' : P.dance ? 'dance' : 'idle', vy: P.vy });
 
   /* ----- other cars ----- */

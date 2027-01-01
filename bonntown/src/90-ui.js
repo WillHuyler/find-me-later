@@ -463,7 +463,7 @@ BT.UI = function (app) {
     if (isAra) { const ei = tabs.findIndex((t) => t[0] === 'eyes'); if (ei >= 0) tabs.splice(ei, 1); }
     if (!tabs.find((t) => t[0] === U.ctab)) U.ctab = tabs[0][0];
     const sw = (key, cols) => '<div class="bt-row" style="margin-top:8px">' + cols.map((c) => '<button class="bt-sw' + (look[key] === c ? ' sel' : '') + '" style="background:' + c + '" data-a="col" data-k="' + key + '" data-v="' + c + '" aria-label="Color"></button>').join('') + '</div>';
-    const ch = (key, opts) => '<div class="bt-row">' + opts.map(([v, l]) => { const locked = (key === 'hat' && (v === 'tricorn' && !owned.includes('tricorn') && !BT.CHARS.some((c) => c.id === s.char.preset && c.look.hat === 'tricorn'))) || (key === 'acc' && v === 'cape' && !owned.includes('cape') && look.acc !== 'cape' && !BT.charById(s.char.preset).look.acc === 'cape'); return '<button class="bt-chip' + (look[key] === v ? ' sel' : '') + '" data-a="opt" data-k="' + key + '" data-v="' + v + '"' + (locked ? ' data-lock="1"' : '') + '>' + l + (locked ? ' (locked)' : '') + '</button>'; }).join('') + '</div>';
+    const ch = (key, opts) => '<div class="bt-row">' + opts.map(([v, l]) => { const locked = !!(BT.LOCKS[key] && BT.LOCKS[key][v]) && !owned.includes(v) && look[key] !== v && BT.charById(s.char.preset).look[key] !== v; return '<button class="bt-chip' + (look[key] === v ? ' sel' : '') + '" data-a="opt" data-k="' + key + '" data-v="' + v + '"' + (locked ? ' data-lock="1"' : '') + '>' + l + (locked ? ' (locked)' : '') + '</button>'; }).join('') + '</div>';
     let body = '';
     const t = U.ctab;
     if (t === 'name') body = '<p>What should Bonntown call you?</p><input type="text" maxlength="16" value="' + esc(s.char.name || BT.charById(s.char.preset).name.split(' ')[0]) + '" style="width:100%;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid #c8b8e8" aria-label="Character name" data-in="name"><p style="font-size:12px;color:#6a5a8a">Names stay on this device only.</p>';
@@ -482,7 +482,7 @@ BT.UI = function (app) {
     U.wire(p, {
       tab: (el) => { U.ctab = el.dataset.v; U.renderCreator(mode); },
       col: (el) => { look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
-      opt: (el) => { if (el.dataset.lock) { U.toast({ text: el.dataset.v === 'tricorn' ? 'Unlock it by cracking the secret letter.' : 'Unlock it by finding 20 honeycombs.' }); return; } look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
+      opt: (el) => { if (el.dataset.lock) { const how = BT.LOCKS[el.dataset.k] && BT.LOCKS[el.dataset.k][el.dataset.v]; U.toast({ text: how ? 'Unlock it: ' + how + '.' : 'Keep exploring to unlock it.' }); return; } look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
       done: () => U.close(),
       random: () => { const r = BT.RNG(Date.now() & 0xffff); const nl = BT.randomLook(r); for (const k of mode === 'wardrobe' ? ['top', 'topColor', 'topColor2', 'bottom', 'bottomColor', 'shoes', 'hat', 'hatColor', 'acc', 'accColor'] : Object.keys(nl)) if (!(k === 'acc' && nl[k] === 'cape')) look[k] = nl[k]; app.applyLook(); U.renderCreator(mode); }
     });
@@ -522,7 +522,7 @@ BT.UI = function (app) {
   U.renderMap = function () {
     const p = U.panels.map;
     p.style.background = '#0b1230'; p.style.padding = '0';
-    p.innerHTML = '<canvas class="bt-mapc"></canvas><div class="bt-mapui"><div class="bt-maplegend">Downtown 2026. Tap anywhere to drop a waypoint.<br><span style="color:#b8402a">Other districts open in later updates.</span></div><button class="bt-btn" data-a="close" aria-label="Close map">' + ic('close') + '</button></div>';
+    p.innerHTML = '<canvas class="bt-mapc"></canvas><div class="bt-mapui"><div class="bt-maplegend">Bonntown. Tap anywhere to drop a waypoint.<br><span style="color:#2d5a3a">The time portal on Liberty Green leads to Old Bonntown, 1776.</span></div><button class="bt-btn" data-a="close" aria-label="Close map">' + ic('close') + '</button></div>';
     U.wire(p);
     const c = p.querySelector('canvas');
     BT.tap(c, (e) => { const r = c.getBoundingClientRect(); const w = U.mapXf; if (!w) return; const x = (e.clientX - r.left - w.ox) / w.k, z = (e.clientY - r.top - w.oz) / w.k; app.game.userWaypoint = { x, z, label: 'Your waypoint' }; if (!app.game.mission) app.game.waypoint = app.game.userWaypoint; app.audio.sfx('click'); U.drawMap(); });
@@ -533,7 +533,7 @@ BT.UI = function (app) {
     const r = c.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.max(10, r.width * dpr); c.height = Math.max(10, r.height * dpr);
     const g = c.getContext('2d'); g.scale(dpr, dpr);
-    const W = app.world, B = { minx: -200, maxx: 215, minz: -215, maxz: 260 };
+    const W = app.world, B = { minx: -420, maxx: 432, minz: -400, maxz: 260 };
     const k = Math.min(r.width / (B.maxx - B.minx), r.height / (B.maxz - B.minz)) * 0.95;
     const ox = r.width / 2 - ((B.minx + B.maxx) / 2) * k, oz = r.height / 2 - ((B.minz + B.maxz) / 2) * k;
     U.mapXf = { k, ox, oz };
@@ -561,7 +561,7 @@ BT.UI.prototype.card = function (title, text, kind, real, story) { this.open('ca
 
 /* map drawing, shared by the minimap and the full map */
 BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
-  const X = (x) => ox + x * k, Z = (z) => oz + z * k;
+  const X = (x) => ox + x * k, Z = (z) => oz + z * k, k0 = k;
   const R = full ? [0, 0, w, h] : [-600, -600, 600, 600];
   g.fillStyle = '#7fc06a'; g.fillRect(R[0], R[1], R[2] - R[0], R[3] - R[1]);
   // sea and sand
@@ -571,6 +571,14 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
   g.strokeStyle = '#5a5e66'; g.lineWidth = Math.max(2, BT.WORLD.ROAD * k); g.lineCap = 'square';
   for (const z of BT.WORLD.Z) { g.beginPath(); g.moveTo(X(BT.WORLD.X[0]), Z(z)); g.lineTo(X(BT.WORLD.X[5]), Z(z)); g.stroke(); }
   for (const x of BT.WORLD.X) { g.beginPath(); g.moveTo(X(x), Z(BT.WORLD.Z[0])); g.lineTo(X(x), Z(BT.WORLD.Z[4])); g.stroke(); }
+  // the districts around Downtown: their ground, roads, the speedway and the docks
+  if (W.farRoads) {
+    g.fillStyle = '#e4d8c4'; for (const k of ['oldtown', 'maple', 'harbor']) { const D = BT.DISTRICTS[k]; g.fillRect(X(D.x0), Z(D.z0), (D.x1 - D.x0) * k0, (D.z1 - D.z0) * k0); }
+    g.fillStyle = '#5f9a4e'; { const D = BT.DISTRICTS.ridge; g.fillRect(X(D.x0), Z(D.z0), (D.x1 - D.x0) * k0, (D.z1 - D.z0) * k0); }
+    for (const r of W.farRoads) { g.strokeStyle = r.trail ? '#d8c49a' : '#5a5e66'; g.lineWidth = Math.max(2, r.w * k); g.beginPath(); r.pts.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); }
+    if (W.speedwayPath) { g.strokeStyle = '#3a3e46'; g.lineWidth = Math.max(3, W.speedway.TW * k); g.beginPath(); W.speedwayPath.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); }
+    if (W.docks) { g.fillStyle = '#c89a6a'; for (const d of W.docks) g.fillRect(X(d.x - 3), Z(d.z0), 6 * k, (d.z1 - d.z0) * k); }
+  }
   // blocks and buildings
   for (const b of W.blocks) { g.fillStyle = '#e8e2d6'; g.fillRect(X(b.x0 - 4), Z(b.z0 - 4), (b.x1 - b.x0 + 8) * k, (b.z1 - b.z0 + 8) * k); }
   const lg = W.blocks.find((q) => q.i === 2 && q.j === 2); g.fillStyle = '#8fd07a'; g.fillRect(X(lg.x0), Z(lg.z0), (lg.x1 - lg.x0) * k, (lg.z1 - lg.z0) * k);
@@ -580,7 +588,7 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
   const P = BT.WORLD.PIER; g.fillRect(X(P.x - P.w / 2), Z(P.z0 + 6), P.w * k, (P.z1 - P.z0) * k); g.fillRect(X(P.x - 15), Z(P.z1 + 6), 30 * k, 26 * k);
   g.fillStyle = '#9a948c'; g.fillRect(X(BT.WORLD.JETTY.x - 2), Z(BT.WORLD.JETTY.z0), 4 * k, (BT.WORLD.JETTY.z1 - BT.WORLD.JETTY.z0) * k);
   if (full) {
-    const icons = { hall: '#b8402a', portal: '#38c8ff', elevator: '#2f8ad8', stunt: '#ff8a3d', motors: '#2fb6d8', shop: '#ff6fae', cafe: '#e8a23a', smoothie: '#7ad04a', ferris: '#c04ad8', lighthouse: '#e84a4a' };
+    const icons = { hall: '#b8402a', portal: '#38c8ff', elevator: '#2f8ad8', stunt: '#ff8a3d', motors: '#2fb6d8', shop: '#ff6fae', cafe: '#e8a23a', smoothie: '#7ad04a', ferris: '#c04ad8', lighthouse: '#e84a4a', forge: '#b8402a', fort: '#2d5a3a', home: '#7ad04a', harbor: '#2f6ad8', speedway: '#ff8a3d' };
     g.font = 'bold 12px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center';
     const boxes = []; const hit = (b) => boxes.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
     for (const p of W.pois) { const c = icons[p.kind] || '#333'; g.fillStyle = c; g.beginPath(); g.arc(X(p.x), Z(p.z), 7, 0, 6.28); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); boxes.push({ x0: X(p.x) - 8, x1: X(p.x) + 8, y0: Z(p.z) - 8, y1: Z(p.z) + 8 }); }
@@ -590,10 +598,12 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
       const spots = [[px - w / 2, pz - 11 - h], [px - w / 2, pz + 10], [px + 10, pz - h / 2], [px - 10 - w, pz - h / 2]];
       for (const [x0, y0] of spots) { const bx = { x0, x1: x0 + w, y0, y1: y0 + h }; if (hit(bx)) continue; boxes.push(bx); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(x0, y0, w, h); g.fillStyle = '#1e2230'; g.fillText(t, x0 + w / 2, y0 + 12); break; }
     }
+    g.font = 'bold 14px "Avenir Next", system-ui, sans-serif'; g.fillStyle = 'rgba(30,34,48,.75)';
+    for (const k in BT.DISTRICTS) { const D = BT.DISTRICTS[k], t = D.name, w2 = g.measureText(t).width + 10, x0 = X((D.x0 + D.x1) / 2) - w2 / 2, y0 = Z(D.z0) + 4, bx = { x0, x1: x0 + w2, y0, y1: y0 + 18 }; if (hit(bx)) continue; boxes.push(bx); g.fillText(t, x0 + w2 / 2, y0 + 14); }
+    g.font = 'bold 12px "Avenir Next", system-ui, sans-serif';
     BT.lastMapLabels = boxes.filter((q) => q.x1 - q.x0 > 17);
     // honeycombs found are not shown; unfound ones are a secret, except a count
     g.fillStyle = 'rgba(30,34,48,.7)'; g.font = 'bold 13px "Avenir Next", system-ui, sans-serif';
-    g.fillText('Old Bonntown (later)', X(-185), Z(-60)); g.fillText('Revolution Ridge (later)', X(0), Z(-208)); g.fillText('Bonntown Speedway (later)', X(200), Z(-60)); g.fillText('Freedom Harbor (later)', X(150), Z(230));
   }
   // waypoint
   if (G && G.waypoint) { const wx = X(G.waypoint.x), wz = Z(G.waypoint.z); g.fillStyle = '#ffd23c'; g.strokeStyle = '#1e2230'; g.lineWidth = 2; g.beginPath(); g.moveTo(wx, wz); g.lineTo(wx - 7, wz - 16); g.lineTo(wx + 7, wz - 16); g.closePath(); g.fill(); g.stroke(); }

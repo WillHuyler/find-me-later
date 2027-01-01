@@ -10892,6 +10892,8 @@ BT.TOPS = [['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['jacket', 'Jacket'], ['dre
 BT.BOTTOMS = [['shorts', 'Shorts'], ['pants', 'Pants'], ['skirt', 'Skirt'], ['breeches', 'Breeches']];
 BT.HATS = [['none', 'No hat'], ['tricorn', 'Tricorn hat'], ['cap', 'Cap'], ['tiara', 'Tiara'], ['helmet', 'Racing helmet'], ['beret', 'Beret'], ['ranch', 'Ranch hat'], ['captain', 'Captain hat'], ['goggles', 'Goggles'], ['beanie', 'Beanie'], ['tophat', 'Top hat'], ['headband', 'Headband'], ['flower', 'Flower clip'], ['hardhat', 'Hard hat']];
 BT.ACCS = [['none', 'Nothing'], ['backpack', 'Backpack'], ['satchel', 'Messenger satchel'], ['cape', 'Cape'], ['scarf', 'Scarf'], ['glasses', 'Glasses'], ['shades', 'Sunglasses'], ['camera', 'Camera'], ['toolbelt', 'Tool belt'], ['badge', 'Badge'], ['sash', 'Sash'], ['bowtie', 'Bow tie'], ['necklace', 'Necklace']];
+/* wardrobe items you earn in play (your own character's items are always yours) */
+BT.LOCKS = { hat: { tricorn: 'Crack the sealed letter', tophat: 'Courier run: Honey for the forge', beret: 'Courier run: The almanac', captain: 'Courier run: Signal from the ridge', ranch: 'Climb the Ridge Trail', goggles: 'Find the harbor treasure' }, acc: { cape: 'Find 20 honeycombs or finish the Liberty Letters' } };
 BT.PALETTE = ['#e84a4a', '#ff8a3d', '#ffc83d', '#7ad04a', '#2fb88a', '#2fb6d8', '#3a7ae8', '#6a4ad8', '#c04ad8', '#ff6fae', '#ffffff', '#e8e0d0', '#c8a878', '#8a5a3a', '#4a4a52', '#1e2230', '#1d3a6e', '#2d5a3a', '#7a1e2e', '#f2d8e8'];
 BT.PALETTE_EXTRA = ['#d4af37', '#c0c0c8', '#ff3df0', '#00e5c8', '#ff5a1f', '#9bff3d'];
 
@@ -11786,7 +11788,7 @@ BT.WORLD = {
   Z: [-190, -120, -50, 20, 90], // east-west road centre lines (90 = Ocean Boulevard)
   ROAD: 12, WALK: 4,
   WATER_Y: -0.35,
-  BOUNDS: { minx: -235, maxx: 250, minz: -255, maxz: 330 },
+  BOUNDS: { minx: -430, maxx: 435, minz: -405, maxz: 330 },
   PIER: { x: 80, z0: 104, z1: 252, w: 10, y: 1.6 },
   JETTY: { x: -140, z0: 112, z1: 214 }
 };
@@ -11859,13 +11861,7 @@ BT.World = function (engine, save) {
     return [best, which];
   };
   /* natural ground: city at 0, beach sloping into the Gulf, hills at the edges */
-  W.terrain = function (x, z) {
-    let y = 0;
-    if (z > 112) y = z < 140 ? 0.25 - (z - 112) * 0.012 : Math.max(-3.2, -0.09 - (z - 140) * 0.045);
-    const ex = Math.max(0, -186 - x, x - 202), ez = Math.max(0, -206 - z);
-    if (ex > 0 || ez > 0) y += Math.min(28, Math.pow(Math.max(ex, ez), 1.25) * 0.35);
-    return y;
-  };
+  W.terrain = BT.terrainHeight; // see 41-districts.js
   /* highest walkable surface at (x,z) not above refY + step */
   W.groundAt = function (x, z, refY, step) {
     step = step === undefined ? 0.6 : step;
@@ -12115,7 +12111,7 @@ BT.World = function (engine, save) {
     inner.position.y = 2.9; arch.add(inner);
     for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.9), new THREE.MeshStandardMaterial({ color: 0x9a8a78, roughness: 0.9 })); st.position.set(s * 2.6, 0.7, 0); arch.add(st); }
     W.group.add(arch); W.portal = { arch, ring, inner, x: px, z: pz };
-    W.pois.push({ x: px, z: pz, kind: 'portal', name: 'Time portal (Time Bureau, later stage)' });
+    W.pois.push({ x: px, z: pz, kind: 'portal', name: 'Time portal' });
     // statue on a plinth: a lantern, the town's symbol
     B.add('vc', new THREE.BoxGeometry(2.2, 1.6, 2.2), BT.M4(cx, 1, cz + 8), '#d8d0c0'); W.addSolid(cx - 1.1, cx + 1.1, cz + 6.9, cz + 9.1, 1.8);
     B.add('vcShiny', new THREE.CylinderGeometry(0.5, 0.7, 1.4, 6), BT.M4(cx, 2.5, cz + 8), '#d4af37');
@@ -12302,10 +12298,11 @@ BT.World = function (engine, save) {
       }
     }
   }
-  // edge-of-town signs and barriers: the other districts arrive in later stages
+  // edge-of-town barriers on the old road stubs
   const future = [['Old Bonntown', -1, 0], ['Revolution Ridge', 0, -1], ['Bonntown Speedway', 1, 0], ['Millionaire Row', 0, -1]];
-  for (const z of S.Z.slice(0, 4)) for (const side of [-1, 1]) { const x = side < 0 ? x0 - 26 : x1 + 26; W.barrier(x, z, Math.PI / 2); }
-  for (const x of S.X) W.barrier(x, z0 - 26, 0);
+  // barriers close the old road stubs, except the roads that now lead to the other districts
+  for (const z of S.Z.slice(0, 4)) for (const side of [-1, 1]) { if (side < 0 && z === -50) continue; const x = side < 0 ? x0 - 26 : x1 + 26; W.barrier(x, z, Math.PI / 2); }
+  for (const x of S.X) if (x !== -165 && x !== -25 && x !== 185) W.barrier(x, z0 - 26, 0);
   W.futureSigns = future;
 
   /* ---------- trees on the hills ---------- */
@@ -12315,6 +12312,8 @@ BT.World = function (engine, save) {
     const z = side === 2 ? rnd.range(-252, -215) : rnd.range(-250, 95);
     W.tree(x, z, W.terrain(x, z), true);
   }
+
+  BT.buildDistricts(W, B, rnd, M);
 
   /* ---------- build the batches ---------- */
   M.sign = new THREE.MeshStandardMaterial({ map: signAtlas, roughness: 0.6, emissiveMap: signAtlas, emissive: 0xffffff, emissiveIntensity: 0.15 });
@@ -12483,6 +12482,227 @@ BT.makeClock = function () {
   };
   draw(10);
   return { mat, draw };
+};
+/* ===== BONNTOWN districts around Downtown 2026 =====
+   Old Bonntown (1776) to the west, Maple Lane (homes) to the northwest, Revolution Ridge (forest and
+   fort) up the hill to the north, Bonntown Speedway (a closed oval) to the northeast and Freedom Harbor
+   (docks and boats) to the east. Roads join them all to Downtown. Everything here is built in code. */
+BT.DISTRICTS = {
+  oldtown: { name: 'Old Bonntown', x0: -410, x1: -242, z0: -135, z1: 55, cx: -325, cz: -45 },
+  maple: { name: 'Maple Lane', x0: -420, x1: -236, z0: -400, z1: -228, cx: -330, cz: -305 },
+  ridge: { name: 'Revolution Ridge', x0: -200, x1: 200, z0: -400, z1: -210, cx: -20, cz: -335 },
+  speedway: { name: 'Bonntown Speedway', x0: 238, x1: 432, z0: -345, z1: -236, cx: 335, cz: -292 },
+  harbor: { name: 'Freedom Harbor', x0: 205, x1: 432, z0: -45, z1: 140, cx: 330, cz: 60 }
+};
+/* flat ground for districts and the roads that reach them; 1 inside, fading to 0 over 20 m */
+BT.FLAT_PADS = [[-415, -238, -140, 60], [-252, -178, -58, -42], [-425, -232, -405, -225], [-173, -157, -308, -196], [-236, -157, -308, -292], [236, 434, -348, -232], [177, 250, -248, -232], [177, 193, -248, -196], [200, 435, -50, 140]];
+BT.flatMask = function (x, z) {
+  let m = 0;
+  for (const p of BT.FLAT_PADS) {
+    const dx = Math.max(p[0] - x, 0, x - p[1]), dz = Math.max(p[2] - z, 0, z - p[3]), d = Math.hypot(dx, dz);
+    if (d <= 0) return 1; if (d < 20) { const t = 1 - d / 20; m = Math.max(m, t * t * (3 - 2 * t)); }
+  }
+  return m;
+};
+/* the ground: Downtown is flat, hills rise around it, the ridge climbs gently to a plateau */
+BT.terrainHeight = function (x, z) {
+  let y = 0;
+  if (z > 112) y = z < 140 ? 0.25 - (z - 112) * 0.012 : Math.max(-3.2, -0.09 - (z - 140) * 0.045);
+  const ex = Math.max(0, -186 - x, x - 202), ez = Math.max(0, -206 - z);
+  let hill = ex > 0 || ez > 0 ? Math.min(28, Math.pow(Math.max(ex, ez), 1.25) * 0.35) : 0;
+  if (z < -206 && x > -236 && x < 236) { // Revolution Ridge: a gentle climb you can walk or drive, topping out at 15 m
+    const r = Math.min(15, (-206 - z) * 0.17), ax = Math.abs(x), e = ax < 205 ? 1 : 1 - (ax - 205) / 31, k = e * e * (3 - 2 * e);
+    hill = hill * (1 - k) + r * k;
+  }
+  return y + hill * (1 - BT.flatMask(x, z));
+};
+BT.buildDistricts = function (W, B, rnd, M) {
+  const S = BT.WORLD, D = BT.DISTRICTS, gy = (x, z) => W.terrain(x, z);
+  const RW = S.ROAD;
+  W.farRoads = [];
+  const road = (pts, w, trail) => { W.farRoads.push({ pts, w, trail }); strip(pts, w, trail ? 'sidewalk' : 'road', trail ? 0.05 : 0.04); };
+  // ground-hugging strips for roads and trails: points [[x,z],...], width, material key
+  const strip = (pts, w, key, lift, color) => {
+    const pos = [], uv = [], idx = []; let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+      if (i > 0) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      for (const s of [-1, 1]) { const x = pts[i][0] + nx * w / 2 * s, z = pts[i][1] + nz * w / 2 * s; pos.push(x, gy(x, z) + (lift || 0.04), z); uv.push((s + 1) / 2, acc / w); }
+      if (i > 0) { const o = (i - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    // make sure the strip faces up
+    const n = g.attributes.normal; if (n.count && n.getY(0) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); }
+    B.add(key, g, null, color);
+  };
+  const line = (x0, z0, x1, z1, step) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (step || 6))); const p = []; for (let i = 0; i <= n; i++) p.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n]); return p; };
+  // a house with a pitched roof: body box, roof prism along x, chimney
+  const gable = (w, d, h) => { const s = new THREE.Shape(); s.moveTo(-d / 2 - 0.4, 0); s.lineTo(d / 2 + 0.4, 0); s.lineTo(0, h); s.lineTo(-d / 2 - 0.4, 0); const g = new THREE.ExtrudeGeometry(s, { depth: w + 0.6, bevelEnabled: false }); g.translate(0, 0, -(w + 0.6) / 2); g.rotateY(Math.PI / 2); return g; };
+  W.house = function (cx, cz, w, d, h, fkey, roofColor, ry, opts) {
+    opts = opts || {}; const y0 = gy(cx, cz) + 0.1;
+    const rot = ry || 0, sw = Math.abs(Math.sin(rot)) > 0.5;
+    B.add('f_' + fkey, BT.boxUV(w, h, d, 16, 14), BT.M4(cx, y0 + h / 2, cz, rot));
+    B.add('vc', gable(w, d, Math.max(2.2, d * 0.45)), BT.M4(cx, y0 + h, cz, rot), roofColor || '#4a4048');
+    if (opts.chimney !== false) B.add('vc', new THREE.BoxGeometry(0.9, 2.6, 0.9), BT.M4(cx + Math.cos(rot) * (w * 0.3), y0 + h + 1.6, cz - Math.sin(rot) * (w * 0.3), rot), '#8a4a36');
+    // front door and step on the street side (+z before rotation)
+    const fx = Math.sin(rot) * (d / 2 + 0.06), fz = Math.cos(rot) * (d / 2 + 0.06);
+    B.add('vc', new THREE.BoxGeometry(1.3, 2.3, 0.12), BT.M4(cx + fx, y0 + 1.15, cz + fz, rot), opts.door || '#2d5a3a');
+    const hw = (sw ? d : w) / 2, hd = (sw ? w : d) / 2;
+    W.addSolid(cx - hw, cx + hw, cz - hd, cz + hd, y0 + h + 0.4, { tag: 'building' });
+    W.lots.push({ x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, h, kind: opts.kind || 'house' });
+  };
+  const trees = (x0, x1, z0, z1, n, avoid) => { for (let i = 0; i < n; i++) { const x = rnd.range(x0, x1), z = rnd.range(z0, z1); if (avoid && avoid(x, z)) continue; W.tree(x, z, gy(x, z), true); } };
+  // clear the old hill trees from district ground and the new roads
+  if (W.treeList) W.treeList = W.treeList.filter((t) => BT.flatMask(t.x, t.z) < 0.05 && !(t.z < -200 && Math.abs(t.x + 22) < 14));
+
+  /* ---------- roads out of Downtown ---------- */
+  road(line(-171, -50, -410, -50), RW);                 // west to Old Bonntown
+  road(line(-165, -196, -165, -294), RW);               // north-west to Maple Lane
+  road(line(-165, -300, -412, -300), RW);
+  road(line(-330, -390, -330, -232), RW - 2);
+  road([[-25, -196], [-25, -226], ...line(-24, -240, -20, -318, 4)], 8, true); // the trail up Revolution Ridge
+  road(line(185, -196, 185, -234), RW);                 // north-east to the Speedway
+  road(line(179, -240, 262, -240), RW);
+  road(line(191, 90, 425, 90), RW);                     // east along the shore to Freedom Harbor
+
+  /* ---------- Old Bonntown: 1776 streets around a square ---------- */
+  {
+    const O = D.oldtown, sq = { x: O.cx, z: O.cz };
+    strip(line(O.cx, O.z0 + 5, O.cx, O.z1 - 5), 9, 'sidewalk', 0.06); // cobbled cross street
+    B.add('sidewalk', BT.boxUV(34, 0.1, 34, 4, 4), BT.M4(sq.x, 0.07, sq.z)); // the square
+    // houses along the main street, both sides, gap for the square
+    const fronts = ['brick', 'brick', 'white', 'butter', 'brick', 'mint', 'white', 'coral'];
+    let i = 0;
+    for (let x = O.x0 + 12; x < O.x1 - 8; x += 17) {
+      if (Math.abs(x - sq.x) < 24) continue;
+      for (const sd of [-1, 1]) { const z = -50 + sd * 14.5; W.house(x, z, 12, 9, rnd.range(6, 8.5), fronts[i++ % fronts.length], rnd.pick(['#4a4048', '#5a3a2e', '#3a4a5a']), sd < 0 ? 0 : Math.PI, { kind: 'oldtown' }); }
+    }
+    for (let z = O.z0 + 14; z < O.z1 - 8; z += 18) { if (Math.abs(z - sq.z) < 24) continue; for (const sd of [-1, 1]) W.house(sq.x + sd * 14, z, 10, 9, rnd.range(6, 8), fronts[i++ % fronts.length], '#4a4048', sd < 0 ? Math.PI / 2 : -Math.PI / 2, { kind: 'oldtown' }); }
+    // the well in the square
+    B.add('vc', new THREE.CylinderGeometry(1.4, 1.5, 1.0, 16, 1, true), BT.M4(sq.x, 0.6, sq.z), '#9a948c');
+    B.add('vc', new THREE.CylinderGeometry(1.5, 1.5, 0.15, 16), BT.M4(sq.x, 1.1, sq.z), '#8a847c');
+    for (const s of [-1, 1]) B.add('vc', new THREE.BoxGeometry(0.2, 2.6, 0.2), BT.M4(sq.x + s * 1.3, 2.2, sq.z), '#6a4a2e');
+    B.add('vc', gable(3.2, 2.6, 1.1), BT.M4(sq.x, 3.4, sq.z), '#5a3a2e');
+    W.addSolid(sq.x - 1.5, sq.x + 1.5, sq.z - 1.5, sq.z + 1.5, 1.2, { noWalk: true });
+    W.well = { x: sq.x, z: sq.z };
+    // the blacksmith's forge: an open shed with glowing coals
+    const fx = sq.x + 30, fz = sq.z + 30; W.forge = { x: fx, z: fz };
+    for (const [ox, oz] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) B.add('vc', new THREE.BoxGeometry(0.4, 4, 0.4), BT.M4(fx + ox, 2.1, fz + oz), '#5a3a22');
+    B.add('vc', gable(9, 7, 2), BT.M4(fx, 4.1, fz), '#3a3030');
+    B.add('vc', new THREE.BoxGeometry(2.4, 1.0, 1.6), BT.M4(fx - 1.5, 0.6, fz - 1.5), '#6a6460');
+    const coals = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.2, 1.2), new THREE.MeshStandardMaterial({ color: 0x3a1a0a, emissive: 0xff5a1a, emissiveIntensity: 1.4, roughness: 0.9 }));
+    coals.position.set(fx - 1.5, 1.15, fz - 1.5); W.group.add(coals); W.forge.coals = coals;
+    B.add('vc', new THREE.BoxGeometry(1.0, 0.5, 0.45), BT.M4(fx + 1.5, 0.95, fz), '#2a2a30'); B.add('vc', new THREE.BoxGeometry(0.5, 0.7, 0.4), BT.M4(fx + 1.5, 0.45, fz), '#4a3a2a');
+    W.addSolid(fx - 3, fx + 0.2, fz - 2.5, fz - 0.5, 1.1, { noWalk: true }); W.addSolid(fx + 1, fx + 2, fz - 0.3, fz + 0.3, 1.2, { noWalk: true });
+    // the portal's twin: it stands in the square, where 1776 meets 2026
+    const arch = W.portal.arch.clone(); arch.position.set(sq.x, 0.2, sq.z + 10); W.group.add(arch);
+    W.portal2 = { arch, ring: arch.children[0], inner: arch.children[1], x: sq.x, z: sq.z + 10 };
+    // lanterns, a town-crier post and a few trees
+    for (const [lx, lz] of [[sq.x - 16, sq.z - 16], [sq.x + 16, sq.z - 16], [sq.x - 16, sq.z + 16], [sq.x + 16, sq.z + 16]]) W.lamp(lx, lz, 0);
+    B.add('vc', new THREE.CylinderGeometry(0.15, 0.15, 3.2, 8), BT.M4(sq.x - 9, 1.7, sq.z + 8), '#6a4a2e'); B.add('vc', new THREE.BoxGeometry(1.4, 1.0, 0.1), BT.M4(sq.x - 9, 2.8, sq.z + 8.1), '#efe6d2');
+    trees(O.x0, O.x1, O.z0, O.z1, 26, (x, z) => Math.abs(z + 50) < 24 || Math.abs(x - O.cx) < 20 || [...W.near(x, z, 3)].some((s) => x > s.minx - 2 && x < s.maxx + 2 && z > s.minz - 2 && z < s.maxz + 2));
+    W.pois.push({ x: sq.x, z: sq.z + 10, kind: 'portal', name: 'Old Bonntown portal' }, { x: fx, z: fz, kind: 'forge', name: 'The Forge' });
+  }
+
+  /* ---------- Maple Lane: homes with yards and white fences ---------- */
+  {
+    const Mp = D.maple; W.mailboxes = [];
+    const pastel = ['coral', 'mint', 'butter', 'lavender', 'white', 'teal'];
+    let i = 0;
+    for (let x = Mp.x0 + 14; x < Mp.x1 - 10; x += 22) {
+      if (Math.abs(x + 330) < 14) continue;
+      for (const sd of [-1, 1]) {
+        const z = -300 + sd * 24; W.house(x, z, 12, 10, 6, pastel[i++ % pastel.length], rnd.pick(['#c8683e', '#4a5a6a', '#6a4a3a']), sd < 0 ? 0 : Math.PI, { kind: 'house', door: rnd.pick(['#e84a4a', '#2f6ad8', '#ffc83d', '#2d5a3a']) });
+        // front lawn, fence and mailbox toward the street
+        const lz = -300 + sd * 13; B.add('grass', new THREE.PlaneGeometry(16, 8).rotateX(-Math.PI / 2), BT.M4(x, gy(x, lz) + 0.05, lz));
+        const fz2 = -300 + sd * 9; for (let k = -7; k <= 7; k += 1) if (Math.abs(k) > 1) B.add('vc', new THREE.BoxGeometry(0.12, 0.9, 0.06), BT.M4(x + k, gy(x + k, fz2) + 0.5, fz2), '#ffffff');
+        B.add('vc', new THREE.BoxGeometry(15, 0.08, 0.06), BT.M4(x, gy(x, fz2) + 0.75, fz2), '#ffffff');
+        const mx = x + 3, mz = -300 + sd * 8.2; B.add('vc', new THREE.BoxGeometry(0.1, 1.1, 0.1), BT.M4(mx, gy(mx, mz) + 0.55, mz), '#6a4a2e'); B.add('vc', new THREE.BoxGeometry(0.5, 0.35, 0.7), BT.M4(mx, gy(mx, mz) + 1.25, mz), '#2f6ad8');
+        W.mailboxes.push({ x: mx, z: mz });
+      }
+    }
+    trees(Mp.x0, Mp.x1, Mp.z0, Mp.z1, 30, (x, z) => Math.abs(z + 300) < 34 || Math.abs(x + 330) < 8);
+    W.pois.push({ x: Mp.cx, z: -300, kind: 'home', name: 'Maple Lane' });
+  }
+
+  /* ---------- Revolution Ridge: forest, a wooden fort and a lookout ---------- */
+  {
+    const R = D.ridge, fx = R.cx, fz = R.cz, fy = gy(fx, fz); W.fort = { x: fx, z: fz, y: fy };
+    const logs = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.7); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n; B.add('vc', new THREE.CylinderGeometry(0.34, 0.36, 4.2 + (k % 3) * 0.2, 7), BT.M4(x, gy(x, z) + 2.0, z), '#7a5432'); } W.addSolid(Math.min(x0, x1) - 0.4, Math.max(x0, x1) + 0.4, Math.min(z0, z1) - 0.4, Math.max(z0, z1) + 0.4, fy + 4.3, { tag: 'building', noWalk: true }); };
+    const h = 20;
+    logs(fx - h, fz - h, fx + h, fz - h); logs(fx - h, fz - h, fx - h, fz + h); logs(fx + h, fz - h, fx + h, fz + h);
+    logs(fx - h, fz + h, fx - 4, fz + h); logs(fx + 4, fz + h, fx + h, fz + h); // the gate faces the trail
+    // lookout tower with a ramp to its deck
+    const tx = fx + 8, tz = fz - 8, deck = fy + 6;
+    for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) B.add('vc', new THREE.BoxGeometry(0.4, 6, 0.4), BT.M4(tx + ox, fy + 3, tz + oz), '#5a3a22');
+    B.add('planks', BT.boxUV(5, 0.3, 5, 4, 4), BT.M4(tx, deck, tz)); W.addSolid(tx - 2.5, tx + 2.5, tz - 2.5, tz + 2.5, deck + 0.15, { bottom: deck - 0.3 });
+    B.add('vc', new THREE.ConeGeometry(3.6, 2.2, 4), BT.M4(tx, deck + 3.2, tz, Math.PI / 4), '#3a4a2e');
+    for (let k = 1; k <= 12; k++) { const xa = tx - 2.5 - 0.8 * (13 - k), xb = xa + 0.8, top = fy + 0.5 * k; B.add('planks', BT.boxUV(0.8, 0.5 * k, 2.2, 2, 2), BT.M4((xa + xb) / 2, top - 0.25 * k, tz)); W.addSolid(xa, xb, tz - 1.1, tz + 1.1, top); }
+    W.lookout = { x: tx, z: tz, y: deck };
+    // flag and a signal bell
+    B.add('vc', new THREE.CylinderGeometry(0.08, 0.08, 9, 8), BT.M4(fx - 8, fy + 4.5, fz - 8), '#d6d0c0');
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), new THREE.MeshStandardMaterial({ color: 0x2f6ad8, side: THREE.DoubleSide, roughness: 0.8 })); flag.position.set(fx - 6.8, fy + 8.2, fz - 8); W.group.add(flag); W.dyn.push((t) => { flag.rotation.y = Math.sin(t * 2.1) * 0.25; });
+    W.bell = { x: fx - 3, z: fz + 6 }; B.add('vc', new THREE.CylinderGeometry(0.5, 0.8, 0.9, 12), BT.M4(W.bell.x, fy + 2.4, W.bell.z), '#c8a040'); B.add('vc', new THREE.BoxGeometry(2.2, 0.25, 0.25), BT.M4(W.bell.x, fy + 3.0, W.bell.z), '#5a3a22');
+    for (const s of [-1, 1]) B.add('vc', new THREE.BoxGeometry(0.25, 3.0, 0.25), BT.M4(W.bell.x + s, fy + 1.5, W.bell.z), '#5a3a22');
+    // trail markers up the hill
+    W.trailMarks = []; for (let k = 0; k < 5; k++) { const z = -232 - k * 20, x = -23 + (k % 2 ? 2 : -2); W.trailMarks.push({ x, z }); B.add('vc', new THREE.BoxGeometry(0.3, 1.4, 0.3), BT.M4(x + 5, gy(x + 5, z) + 0.7, z), '#c8a040'); }
+    // the forest, kept off the trail and out of the fort
+    trees(R.x0, R.x1, -398, -215, 260, (x, z) => Math.abs(x + 22) < 9 || (Math.abs(x - fx) < h + 6 && Math.abs(z - fz) < h + 6));
+    W.pois.push({ x: fx, z: fz, kind: 'fort', name: 'Ridge fort' });
+  }
+
+  /* ---------- Bonntown Speedway: a closed oval with walls and a grandstand ---------- */
+  {
+    const Sp = D.speedway, cx = Sp.cx, cz = Sp.cz, L = 50, Rr = 34, TW = 14;
+    const oval = (r, n) => { const p = []; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2; let x, z; // a stadium shape: two straights and two half circles
+      const per = 4 * L + 2 * Math.PI * r, s = t / (Math.PI * 2) * per;
+      if (s < 2 * L) { x = cx - L + s; z = cz + r; } else if (s < 2 * L + Math.PI * r) { const a = (s - 2 * L) / r; x = cx + L + Math.sin(a) * r; z = cz + Math.cos(a) * r; } else if (s < 4 * L + Math.PI * r) { x = cx + L - (s - 2 * L - Math.PI * r); z = cz - r; } else { const a = (s - 4 * L - Math.PI * r) / r; x = cx - L - Math.sin(a) * r; z = cz - Math.cos(a) * r; }
+      p.push([x, z]); } return p; };
+    W.speedwayPath = oval(Rr, 120);
+    strip(W.speedwayPath, TW, 'asphalt', 0.06);
+    // walls: low barriers along the inner and outer edges, with a gap on the outside for the way in
+    const wall = (r, gap) => { const p = oval(r, 90); for (let k = 0; k < p.length - 1; k++) { const a = p[k], b = p[k + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (gap && gap(mx, mz)) continue; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(b[0] - a[0], b[1] - a[1]); B.add('vc', new THREE.BoxGeometry(0.5, 0.9, l + 0.1), BT.M4(mx, gy(mx, mz) + 0.5, mz, ry), k % 2 ? '#ffffff' : '#e84a4a'); W.addSolid(mx - 0.5, mx + 0.5, mz - 0.5, mz + 0.5, gy(mx, mz) + 1.0, { noWalk: true }); } };
+    wall(Rr - TW / 2 - 0.3); wall(Rr + TW / 2 + 0.3, (x, z) => x < cx - L + 4 && z > cz + 10);
+    // grandstand along the south straight, with seats you can climb
+    for (let k = 0; k < 5; k++) { const z = cz + Rr + TW / 2 + 3 + k * 1.2; B.add('vc', new THREE.BoxGeometry(60, 0.6 + k * 0.6, 1.2), BT.M4(cx + 10, (0.6 + k * 0.6) / 2, z), k % 2 ? '#2f6ad8' : '#ffc83d'); W.addSolid(cx - 20, cx + 40, z - 0.6, z + 0.6, 0.6 + k * 0.6); }
+    // start line and gantry
+    const sx = cx - 10; B.add('vc', new THREE.PlaneGeometry(1.2, TW).rotateX(-Math.PI / 2), BT.M4(sx, gy(sx, cz + Rr) + 0.08, cz + Rr), '#ffffff');
+    for (const s of [-1, 1]) B.add('vc', new THREE.BoxGeometry(0.4, 6, 0.4), BT.M4(sx, 3, cz + Rr + s * (TW / 2 + 0.8)), '#4a4a52');
+    B.add('vc', new THREE.BoxGeometry(0.6, 1.2, TW + 2), BT.M4(sx, 6.2, cz + Rr), '#1e2230');
+    W.speedway = { cx, cz, L, R: Rr, TW, startX: sx, startZ: cz + Rr };
+    W.pois.push({ x: cx, z: cz, kind: 'speedway', name: 'Speedway start' });
+  }
+
+  /* ---------- Freedom Harbor: docks, warehouses, boats and a tall ship ---------- */
+  {
+    const Hb = D.harbor;
+    for (let k = 0; k < 5; k++) { const x0 = 215 + k * 42; W.building(x0, x0 + 30, 40, 76, rnd.range(9, 14), k % 2 ? 'brick' : 'teal', { tiles: k % 2 === 1, kind: 'building', front: ['s', null] }); }
+    // three docks on piles, walkable, out into the water
+    W.docks = [];
+    for (const dx of [280, 335, 390]) {
+      const z0 = 104, z1 = 196, y = 0.35; W.docks.push({ x: dx, z0, z1, y });
+      B.add('planks', BT.boxUV(6, 0.35, z1 - z0, 4, 4), BT.M4(dx, y, (z0 + z1) / 2));
+      for (let z = z0 + 4; z < z1; z += 8) for (const s of [-1, 1]) B.add('vc', new THREE.CylinderGeometry(0.22, 0.22, 5, 6), BT.M4(dx + s * 2.7, y - 2.4, z), '#6a4a2e');
+      W.addSolid(dx - 3, dx + 3, z0, z1, y + 0.18, { bottom: y - 0.4 });
+    }
+    // boats that bob on the water
+    const boats = [];
+    const hullMat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 });
+    const boat = (x, z, s, c, ry) => { const g = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2 * s, 1 * s, 6 * s), hullMat(c)); hull.position.y = 0.2 * s; g.add(hull); const bow = new THREE.Mesh(new THREE.ConeGeometry(1.1 * s, 2 * s, 4), hullMat(c)); bow.rotation.x = Math.PI / 2; bow.position.set(0, 0.2 * s, 4 * s); bow.rotation.z = Math.PI / 4; g.add(bow); const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * s, 0.08 * s, 7 * s, 6), hullMat(0xd6d0c0)); mast.position.y = 4 * s; g.add(mast); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0, 6 * s); sh.lineTo(0, 0); const sail = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 1 * s, 0.2), new THREE.Vector3(0, 7 * s, 0.2), new THREE.Vector3(0, 1 * s, 3.2 * s)]), new THREE.MeshStandardMaterial({ color: 0xfffaf0, side: THREE.DoubleSide, roughness: 0.8 })); sail.geometry.computeVertexNormals(); g.add(sail); g.position.set(x, S.WATER_Y, z); g.rotation.y = ry || 0; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); W.group.add(g); boats.push({ g, ph: rnd() * 6 }); };
+    boat(300, 150, 1, 0xe84a4a, 0.1); boat(312, 176, 1, 0xffffff, -0.2); boat(360, 140, 1, 0x2f6ad8, 0.3); boat(410, 170, 1.1, 0xffc83d, -0.1);
+    // the tall ship, moored beside the middle dock
+    { const g = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 26), hullMat(0x5a3a22)); hull.position.y = 0.8; g.add(hull); const rail = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.4, 26.2), hullMat(0xd4af37)); rail.position.y = 2.4; g.add(rail);
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(3, 6, 4), hullMat(0x5a3a22)); bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI / 4; bow.position.set(0, 0.8, 16); g.add(bow);
+      for (const [mz, mh] of [[-7, 16], [1, 20], [9, 15]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, mh, 8), hullMat(0x7a5432)); m.position.set(0, 2 + mh / 2, mz); g.add(m); for (let k = 0; k < 2; k++) { const sail = new THREE.Mesh(new THREE.PlaneGeometry(7 - k * 1.5, 4.5), new THREE.MeshStandardMaterial({ color: 0xfaf4e4, side: THREE.DoubleSide, roughness: 0.85 })); sail.position.set(0, 6 + k * 5.5, mz + 0.3); sail.rotation.y = Math.PI / 2; g.add(sail); } }
+      g.position.set(343.5 + 3.2, S.WATER_Y, 160); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); W.group.add(g); W.ship = { g, x: 346.7, z: 160 }; boats.push({ g, ph: 1.3, big: true });
+      W.addSolid(343.7, 349.7, 147, 173, 2.4, { noWalk: false });
+    }
+    W.dyn.push((t) => { for (const b of boats) { b.g.position.y = S.WATER_Y + Math.sin(t * (b.big ? 0.7 : 1.3) + b.ph) * (b.big ? 0.12 : 0.22); b.g.rotation.z = Math.sin(t * 0.9 + b.ph) * (b.big ? 0.02 : 0.06); } });
+    // floating treasure buoys for the harbor hunt
+    W.treasure = [[300, 212], [322, 232], [360, 222], [398, 238], [420, 206]].map(([x, z]) => ({ x, z }));
+    for (let x = 222; x < 425; x += 16) W.palm(x + rnd.range(-2, 2), 100, null);
+    W.pois.push({ x: 335, z: 120, kind: 'harbor', name: 'Harbor docks' });
+  }
 };
 /* ===== BONNTOWN homes: Your Lot, building pieces, furniture and the build mode =====
    Everything is built in code. Placed pieces are saved as a short list in the save file
@@ -13444,6 +13664,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.setupMissions();
   G.setupLiberty();
   G.setupKids();
+  G.setupDistricts();
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
@@ -13544,7 +13765,7 @@ BT.Game.prototype.setupTriggers = function () {
   G.addTrigger({ key: 'elev', label: 'Ride the glass elevator', icon: 'up', can: () => !P.car && el.contains(P.x, P.z) && !el.moving && Math.abs(P.y - el.y) < 0.4, labelFn: () => (el.y > 10 ? 'Ride down' : 'Ride the glass elevator'), fn: () => { el.target = el.y > 10 ? el.low : el.high; el.moving = true; G.audio.sfx('ding'); } });
   G.addTrigger({ key: 'elev_call', label: 'Call the elevator', icon: 'up', can: () => !P.car && !el.moving && !el.contains(P.x, P.z) && dist2(P.x, P.z, el.x - 2.5, el.z) < 9 && Math.abs(P.y - (el.y > 10 ? el.low : el.high)) < 1.5 && Math.abs(el.y - P.y) > 2, fn: () => { el.target = P.y > 10 ? el.high : el.low; el.moving = true; G.audio.sfx('ding'); } });
   G.addTrigger({ key: 'smoothie', label: 'Order a mango smoothie', icon: 'cup', can: () => near(W.smoothie.x, W.smoothie.z, 2.6) && !G.carry, fn: () => { G.carry = 'smoothie'; G.cup.visible = true; G.audio.sfx('collect'); BT.bus.emit('toast', { text: 'One mango Honeydew smoothie, coming up!' }); G.updateObjective(); } });
-  G.addTrigger({ key: 'portal', label: 'Touch the time portal', icon: 'star', can: () => near(W.portal.x, W.portal.z, 3.2), fn: () => { G.audio.sfx('portal'); G.egg('portal'); BT.ui.card('The time portal', 'The ring hums, and for a moment you smell candle smoke and hear horses on cobblestones. The Time Bureau is still setting up its headquarters, so the portal can\'t take you anywhere yet. It opens in a later update.', 'story'); } });
+  G.addTrigger({ key: 'portal', label: 'Step through to 1776', icon: 'star', can: () => near(W.portal.x, W.portal.z, 3.2), fn: () => G.portalJump(1) });
   G.addTrigger({ key: 'dog', label: 'Pet the dachshund', icon: 'heart', can: () => { const d = G.people.dog.root.position; return near(d.x, d.z, 2, d.y); }, fn: () => { G.audio.sfx('woof'); G.egg('biscuit'); G.rig.setExpr('happy', 2); BT.bus.emit('toast', { text: 'This is Biscuit. Biscuit took the elevator by himself. Good boy!' }); } });
   // paint shop at Bonntown Motors: change the colour of any showroom car
   G.addTrigger({ key: 'paint', label: 'Pick a paint color', icon: 'paint', can: () => !P.car && dist2(P.x, P.z, (W.motors.b.x0 + W.motors.b.x1) / 2, W.motors.b.z0 + 20) < 16, fn: () => BT.ui.open('motors') });
@@ -13685,7 +13906,7 @@ BT.Game.prototype.exitCar = function () {
   G.audio.engine(false); G.audio.sfx('door');
   if (!G.save.settings.radioOnFoot) G.radio.stop();
   if (G.mission && G.mission.kind !== 'race' && G.mission.kind !== 'stunt') { /* keep */ }
-  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt')) G.endMission(null, false);
+  if (G.mission && (G.mission.kind === 'race' || G.mission.kind === 'stunt' || G.mission.kind === 'lap')) G.endMission(null, false);
   BT.bus.emit('mode', 'foot'); G.updateObjective();
 };
 
@@ -13697,6 +13918,7 @@ BT.Game.prototype.updateObjective = function () {
   else if (G.mission && G.mission.kind === 'stunt') o = 'Stunt Show: ' + G.mission.score + ' points';
   else if (G.carry === 'smoothie') { o = 'Bring the smoothie to Marigold at the café'; wp = { x: G.W.cafe.x, z: G.W.cafe.z, label: 'Marigold' }; }
   else if (G.carry === 'letter') { o = 'Take the letter to Keeper Wren at the lighthouse'; wp = { x: G.W.lighthouse.x, z: G.W.lighthouse.z - 6, label: 'Keeper Wren' }; }
+  else if (G.districtObjective && (lo = G.districtObjective())) { o = lo.o; wp = lo.wp || null; if (G.mission) wp = null; }
   else if (G.libertyObjective && (lo = G.libertyObjective())) { o = lo.o; wp = lo.wp || null; }
   else if (f.marigold && f.marigold.ask === 'open') { o = 'Get a mango smoothie from Honeydew Smoothies'; wp = { x: G.W.smoothie.x, z: G.W.smoothie.z, label: 'Honeydew Smoothies' }; }
   else if (!s.tutorial.drove && G.player.car) o = (s.settings.controls || 'finger') === 'finger' ? 'Go for a drive: hold your finger on the road ahead' : 'Go for a drive: hold the green pedal';
@@ -13728,6 +13950,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   if (dt <= 0) { G.updateCamera(rawDt, true); return; }
   G.time += dt;
   s.playSeconds += dt;
+  for (const f of W.dyn) f(G.time);
   // global buttons
   if (I.took('pause')) BT.ui.toggle('pause');
   if (I.took('map')) BT.ui.toggle('map');
@@ -13758,6 +13981,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   if (P.car) G.updateDriving(dt); else G.updateWalking(dt);
   G.updateLiberty(dt);
   G.updateKids(dt);
+  G.updateDistricts(dt);
   G.rig.anim(dt, P.car ? { mode: 'sit', turn: P.car.steer * 2 } : { speed: P.speed, mode: P.swim ? 'swim' : !P.grounded ? (P.vy > 0 ? 'jump' : 'fall') : P.speed > 4.5 ? 'run' : P.speed > 0.3 ? 'walk' : P.dance ? 'dance' : 'idle', vy: P.vy });
 
   /* ----- other cars ----- */
@@ -14355,7 +14579,7 @@ BT.Game.prototype.libAdvance = function (to) {
   if (to === 7) {
     const c = BT.LIBERTY[5], f = BT.LIBERTY[6];
     G.unlock('cape'); G.egg('collision'); G.addHearts('wren', 2, true);
-    BT.ui.card('How the clocks collided', 'The orrery whirs to life and the little planets spin. In its brass rings you see a stormy summer night in 1776 and a bright summer morning in 2026, flashing together like lightning. The orrery\'s pointer swings toward the time portal on Liberty Green. The Time Bureau will want to hear about this! (New wardrobe item: Time traveler\'s cape)', 'win', c.real + ' ' + BT.cap(f.real.replace(/^Real history:\s*/, '')), f.story + ' The Time Bureau\'s own district opens in a later update.');
+    BT.ui.card('How the clocks collided', 'The orrery whirs to life and the little planets spin. In its brass rings you see a stormy summer night in 1776 and a bright summer morning in 2026, flashing together like lightning. The orrery\'s pointer swings toward the time portal on Liberty Green, which now leads to Old Bonntown in 1776. (New wardrobe item: Time traveler\'s cape)', 'win', c.real + ' ' + BT.cap(f.real.replace(/^Real history:\s*/, '')), f.story + ' Step through the portal on Liberty Green to visit Old Bonntown in 1776.');
   }
   G.updateObjective(); G.saveNow();
 };
@@ -14645,6 +14869,154 @@ BT.Game.prototype.lifeObjective = function () {
   if (A.stage === 0) { const p = BT.spotPos(G.W, life.spot, 0); return { o: 'Visit your favorite spot: ' + BT.SPOTS[life.spot], wp: { x: p.x, z: p.z, label: BT.SPOTS[life.spot] } }; }
   if (A.stage === 1) { const f = life.friends.find((id) => !A.met.includes(id)); const k = G.kids.find((q) => q.id === f); const n = BT.charById(f).name; return { o: 'Find your best friend ' + n, wp: k ? { x: k.x, z: k.z, label: BT.shortName(n) } : null }; }
   return null;
+};
+/* ===== BONNTOWN district activities =====
+   The time portal links Liberty Green (2026) with Old Bonntown's square (1776). Courier runs carry
+   things between the two eras, and each district has its own thing to do: the Ridge Trail and the
+   lookout, the harbor treasure hunt, Speedway laps and the Maple Lane paper route.
+   Everything said about 1776 Bonntown is made up; lines marked "Real history" are true. */
+BT.COURIER = [
+  { id: 'honey', item: 'jar of honey', from: 'smoothie', to: 'forge', title: 'Honey for the forge',
+    start: 'Honeydew Smoothies has a jar of honey with a note: "For Smith Hale at the forge, 1776 side." Take it through the time portal to Old Bonntown.',
+    done: 'Smith Hale in Old Bonntown grins. "Honey on warm bread after a day at the anvil! Thank you, traveler from tomorrow." She gives you a top hat she mended at the anvil.',
+    real: 'Real history: most colonial towns had a blacksmith, who made and fixed tools, nails, hinges and horseshoes.', reward: 'tophat' },
+  { id: 'almanac', item: 'almanac', from: 'forge', to: 'hall', title: 'The almanac',
+    start: 'Smith Hale hands you a worn almanac. "The Meeting Hall wants to know when the next full moon is. Carry it to the hall door, in your time."',
+    done: 'You slide the almanac under the Meeting Hall door. A moment later, the hall bell chimes once, as if someone in 1776 said thank you. Tucked in the door frame is a scholar\'s beret for you.',
+    real: 'Real history: Benjamin Franklin published Poor Richard\'s Almanack every year from 1732 to 1758, with weather guesses, tides and sayings.', reward: 'beret' },
+  { id: 'signal', item: 'signal lantern', from: 'bell', to: 'ship', title: 'Signal from the ridge',
+    start: 'You ring the fort bell, and a lantern flickers on beside it. Carry the signal lantern down to the tall ship in Freedom Harbor.',
+    done: 'The ship\'s crew hang the lantern on the mast, and everyone in the harbor cheers. The message has crossed from the ridge to the sea! The captain hands you a captain hat.',
+    real: 'Real history: colonists used hilltop beacons and signal fires to pass warnings quickly from town to town.', reward: 'captain' }
+];
+BT.Game.prototype.setupDistricts = function () {
+  const G = this, W = G.W, s = G.save, P = G.player;
+  const d = s.dist = s.dist || {};
+  d.courier = d.courier || {}; d.trail = d.trail || {}; d.treasure = d.treasure || {}; d.visited = d.visited || {}; d.mail = d.mail || {}; d.lap = d.lap || {};
+  G.dist = { where: null, whereT: 0 };
+  const near = (x, z, r, y) => !P.car && dist2(P.x, P.z, x, z) < r * r && (y === undefined || Math.abs(P.y - y) < 2.5);
+  // places couriers start and finish
+  const lg = W.libertyGreen;
+  G.cpoint = {
+    smoothie: { x: W.smoothie.x + 5, z: W.smoothie.z - 1.5, name: 'Honeydew Smoothies' }, // beside the counter, so it doesn't crowd the smoothie order
+    forge: { x: W.forge.x + 1.5, z: W.forge.z + 3.5, name: 'The Forge' },
+    hall: { x: lg.hallDoor.x, z: lg.hallDoor.z, name: 'Meeting Hall' },
+    bell: { x: W.bell.x, z: W.bell.z + 1.5, name: 'Fort bell' },
+    ship: { x: W.docks[1].x, z: 170, name: 'Tall ship' }
+  };
+  // a soft column of light marks the next courier pickup
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd23c, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+  beam.visible = false; G.E.scene.add(beam); G.dist.beam = beam;
+  // harbor treasure chests that float on the water
+  G.chests = W.treasure.map((t, i) => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.8), new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.7 })); g.add(b); const lid = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.2, 0.85), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.6, roughness: 0.3 })); lid.position.y = 0.42; g.add(lid); g.position.set(t.x, BT.WORLD.WATER_Y + 0.2, t.z); g.visible = !d.treasure[i]; G.E.scene.add(g); return { g, i, x: t.x, z: t.z }; });
+  // the paper route: six houses that want a newspaper, the same six for everyone
+  G.mailPick = [0, 3, 5, 8, 10, 13].filter((i) => i < W.mailboxes.length);
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xe84a4a, roughness: 0.6 });
+  G.mailFlags = G.mailPick.map((i) => { const m = W.mailboxes[i]; const f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.2), flagMat); f.position.set(m.x + 0.3, W.terrain(m.x, m.z) + 1.5, m.z); f.visible = false; G.E.scene.add(f); return f; });
+
+  /* ---- triggers ---- */
+  G.addTrigger({ key: 'portal2', label: 'Step through to 2026', icon: 'star', can: () => near(W.portal2.x, W.portal2.z, 3.2), fn: () => G.portalJump(0) });
+  G.addTrigger({ key: 'courier', labelFn: () => { const c = G.courierNext(); return c ? (c.from === 'bell' ? 'Ring the fort bell' : 'Pick up the ' + c.item) : ''; }, icon: 'star',
+    can: () => { if (d.carry || G.carry) return false; const c = G.courierNext(); if (!c) return false; const p = G.cpoint[c.from]; return near(p.x, p.z, 3.2); },
+    fn: () => { const c = G.courierNext(); d.carry = c.id; G.letter.visible = true; G.audio.sfx(c.from === 'bell' ? 'ding' : 'collect'); BT.ui.card(c.title, c.start, 'story'); G.updateObjective(); G.saveNow(); } });
+  G.addTrigger({ key: 'courier_drop', labelFn: () => { const c = BT.COURIER.find((q) => q.id === d.carry); return c ? 'Deliver the ' + c.item : ''; }, icon: 'star',
+    can: () => { const c = d.carry && BT.COURIER.find((q) => q.id === d.carry); if (!c) return false; const p = G.cpoint[c.to]; return near(p.x, p.z, 3.4); },
+    fn: () => G.courierDone() });
+  G.addTrigger({ key: 'lap', label: 'Start a Speedway lap', icon: 'star', can: () => P.car && !G.mission && dist2(P.car.x, P.car.z, W.speedway.startX - 14, W.speedway.startZ) < 150, fn: () => G.startLap() });
+  G.addTrigger({ key: 'papers', label: 'Pick up the newspapers', icon: 'star', can: () => !d.papersOn && !G.mission && near(-316, -292, 3.2), fn: () => { d.papersOn = true; d.mail = {}; G.audio.sfx('collect'); BT.ui.card('Paper route', 'Six houses on Maple Lane have a red flag up on their mailbox. Walk, run or drive close to each one to drop off a paper.', 'info'); G.updateObjective(); } });
+  // a stack of papers on a bench at the corner of Maple Lane
+  W.group.add((() => { const g = new THREE.Group(); const bench = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.8 })); bench.position.y = 0.25; g.add(bench); const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.45), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.9 })); p.position.y = 0.68; g.add(p); g.position.set(-316, W.terrain(-316, -292), -291); return g; })());
+};
+BT.Game.prototype.courierNext = function () { const d = this.save.dist; return BT.COURIER.find((c) => !d.courier[c.id]) || null; };
+BT.Game.prototype.courierDone = function () {
+  const G = this, d = G.save.dist, c = BT.COURIER.find((q) => q.id === d.carry); if (!c) return;
+  d.courier[c.id] = Date.now(); d.carry = null; G.letter.visible = false;
+  if (c.reward) G.unlock(c.reward);
+  const n = Object.keys(d.courier).length;
+  BT.ui.card(c.title, c.done + (c.reward ? ' (New wardrobe item!)' : '') + (n === BT.COURIER.length ? ' You finished every courier run between 1776 and 2026!' : ''), 'win', c.real);
+  G.audio.sfx('win'); G.updateObjective(); G.saveNow(); BT.bus.emit('hud');
+};
+/* the time portal: Liberty Green (2026) <-> Old Bonntown square (1776) */
+BT.Game.prototype.portalJump = function (to) {
+  const G = this, W = G.W, P = G.player, pr = to ? W.portal2 : W.portal;
+  if (P.car) return;
+  G.audio.sfx('portal');
+  BT.ui.fade(() => {
+    P.x = pr.x; P.z = pr.z + 4; P.y = W.groundAt(P.x, P.z, 2); P.ry = 0; P.vy = 0; G.cam.yaw = 0;
+    G.cam.snap = true; G.dist.jumped = G.time;
+    BT.bus.emit('toast', { text: to ? 'Whoosh! You stepped into Old Bonntown, 1776.' : 'Whoosh! Back to Bonntown, 2026.', big: true });
+    if (to) G.egg('portal');
+    G.saveNow();
+  });
+};
+BT.Game.prototype.startLap = function () {
+  const G = this, W = G.W, path = W.speedwayPath, n = path.length - 1;
+  // gates a quarter of the way round, halfway, three quarters, then the finish line
+  const startI = Math.round(n * ((W.speedway.startX - (W.speedway.cx - W.speedway.L)) / (4 * W.speedway.L + 2 * Math.PI * W.speedway.R)));
+  G.lapRoute = [1, 2, 3, 4].map((k) => { const p = path[(startI + Math.round(n * k / 4)) % n]; return [p[0], p[1]]; });
+  G.mission = { kind: 'lap', i: 0, t: 0 };
+  BT.ui.close(); G.audio.sfx('ding'); BT.bus.emit('toast', { text: 'Speedway lap! Drive through the rings and back to the start line.', big: true });
+  G.raceGates.g.visible = true; G.placeLapGate(); G.updateObjective();
+};
+BT.Game.prototype.placeLapGate = function () { const G = this, p = G.lapRoute[G.mission.i], q = G.lapRoute[(G.mission.i + 1) % 4], gt = G.raceGates; gt.g.position.set(p[0], 3.4, p[1]); gt.g.rotation.y = Math.atan2(q[0] - p[0], q[1] - p[1]); G.waypoint = { x: p[0], z: p[1], label: G.mission.i < 3 ? 'Ring ' + (G.mission.i + 1) + ' of 3' : 'Finish line' }; };
+BT.Game.prototype.districtAt = function (x, z) { for (const k in BT.DISTRICTS) { const D = BT.DISTRICTS[k]; if (x > D.x0 && x < D.x1 && z > D.z0 && z < D.z1) return k; } return z > 100 ? 'beach' : 'downtown'; };
+BT.Game.prototype.districtObjective = function () {
+  const G = this, d = G.save.dist, m = G.mission;
+  if (m && m.kind === 'lap') return { o: (m.i < 3 ? 'Speedway lap: ring ' + (m.i + 1) + ' of 3' : 'Speedway lap: back to the start line') + ' (' + m.t.toFixed(0) + 's)' };
+  if (d.carry) { const c = BT.COURIER.find((q) => q.id === d.carry), p = c && G.cpoint[c.to]; if (p) return { o: 'Carry the ' + c.item + ' to ' + p.name + (c.to === 'forge' ? ' (through the time portal)' : ''), wp: { x: p.x, z: p.z, label: p.name } }; }
+  if (d.papersOn) { const left = G.mailPick.filter((i) => !d.mail[i]).length; const next = G.mailPick.find((i) => !d.mail[i]); const mb = G.W.mailboxes[next]; return { o: 'Paper route: ' + left + ' papers left', wp: mb ? { x: mb.x, z: mb.z, label: 'Mailbox' } : null }; }
+  return null;
+};
+BT.Game.prototype.updateDistricts = function (dt) {
+  const G = this, W = G.W, P = G.player, s = G.save, d = s.dist, m = G.mission;
+  const px = P.car ? P.car.x : P.x, pz = P.car ? P.car.z : P.z;
+  // the second portal hums like the first
+  const p2 = W.portal2; p2.ring.rotation.z -= dt * 0.6;
+  if (W.forge.coals) W.forge.coals.material.emissiveIntensity = 1.2 + Math.sin(G.time * 5) * 0.25;
+  // say where you are when you arrive in a district
+  G.dist.whereT -= dt;
+  const here = G.districtAt(px, pz);
+  if (here !== G.dist.where) {
+    G.dist.where = here;
+    const D = BT.DISTRICTS[here];
+    if (D && G.dist.whereT <= 0) {
+      const first = !d.visited[here]; d.visited[here] = Date.now(); G.dist.whereT = 6;
+      BT.bus.emit('toast', { text: (first ? 'New place: ' : '') + D.name, big: first, quiet: true });
+      if (first && Object.keys(d.visited).length === Object.keys(BT.DISTRICTS).length) G.egg('explorer');
+    }
+  }
+  // courier beam at the next pickup
+  const nb = !d.carry && !G.carry ? G.courierNext() : null, bp = nb && G.cpoint[nb.from];
+  G.dist.beam.visible = !!bp && !G.inside;
+  if (bp) { G.dist.beam.position.set(bp.x, W.terrain(bp.x, bp.z) + 3, bp.z); G.dist.beam.material.opacity = 0.2 + Math.sin(G.time * 2.5) * 0.08; }
+  if (d.carry && !P.car) G.letter.visible = true;
+  // the Ridge Trail: touch the five posts, then reach the fort
+  if (W.trailMarks && !P.car) W.trailMarks.forEach((t, i) => { if (!d.trail[i] && dist2(P.x, P.z, t.x + 5, t.z) < 12) { d.trail[i] = 1; G.audio.sfx('collect'); const n = Object.keys(d.trail).length; BT.bus.emit('toast', { text: 'Trail post ' + n + ' of ' + W.trailMarks.length }); if (n === W.trailMarks.length) { G.unlock('ranch'); BT.ui.card('Ridge Trail climbed!', 'You touched every trail post up Revolution Ridge. (New wardrobe item: ranch hat!)', 'win', 'Real history: the hills around colonial towns were often cleared for farms, and forts were built on high ground so lookouts could see far.'); G.saveNow(); } } });
+  // the lookout deck
+  if (!P.car && W.lookout && P.y > W.lookout.y - 0.5 && dist2(P.x, P.z, W.lookout.x, W.lookout.z) < 9) G.egg('lookout');
+  // harbor treasure
+  for (const c of G.chests) {
+    if (d.treasure[c.i]) continue;
+    c.g.position.y = BT.WORLD.WATER_Y + 0.15 + Math.sin(G.time * 1.4 + c.i) * 0.12; c.g.rotation.y += dt * 0.4;
+    if (dist2(px, pz, c.x, c.z) < 7) { d.treasure[c.i] = 1; c.g.visible = false; G.audio.sfx('collect'); const n = Object.keys(d.treasure).length; BT.bus.emit('toast', { text: 'Treasure chest ' + n + ' of ' + G.chests.length, big: n === G.chests.length }); if (n === G.chests.length) { G.unlock('goggles'); BT.ui.card('Harbor treasure found!', 'All five floating chests are yours. Inside the last one: a pair of brass diving goggles. (New wardrobe item!)', 'win'); } G.saveNow(); }
+  }
+  // paper route
+  if (d.papersOn) {
+    G.mailFlags.forEach((f, k) => { f.visible = !d.mail[G.mailPick[k]]; });
+    for (const i of G.mailPick) { const mb = W.mailboxes[i]; if (!d.mail[i] && dist2(px, pz, mb.x, mb.z) < 20) { d.mail[i] = 1; G.audio.sfx('collect'); const left = G.mailPick.filter((j) => !d.mail[j]).length; if (left) BT.bus.emit('toast', { text: 'Paper delivered! ' + left + ' to go' }); else { d.papersOn = false; d.routes = (d.routes || 0) + 1; G.mailFlags.forEach((q) => { q.visible = false; }); BT.ui.card('Paper route done!', 'Every house on Maple Lane has its paper. Neighbors wave from their porches. (Routes finished: ' + d.routes + ')', 'win'); G.saveNow(); } G.updateObjective(); } }
+  } else G.mailFlags.forEach((f) => { f.visible = false; });
+  // speedway lap
+  if (m && m.kind === 'lap') {
+    if (!P.car) { G.endMission('You got out of the car, so the lap stopped. Hop back in to try again.', false); return; }
+    m.t += dt; const gt = G.raceGates; gt.ring.rotation.z += dt; gt.arrow.position.y = 7.5 + Math.sin(G.time * 4) * 0.4;
+    const p = G.lapRoute[m.i];
+    if (dist2(P.car.x, P.car.z, p[0], p[1]) < 64) {
+      m.i++; G.audio.sfx('stunt');
+      if (m.i >= 4) { const t = m.t, best = d.lap.best; if (!best || t < best) d.lap.best = t; const medal = t < 30 ? 'Gold' : t < 42 ? 'Silver' : 'Bronze'; d.lap.medal = medal; G.endMission('Lap time: ' + t.toFixed(1) + ' seconds, a ' + medal + ' medal' + (best && t >= best ? '. Your best is ' + best.toFixed(1) + ' seconds.' : '. That\'s your best yet!'), true); }
+      else G.placeLapGate();
+    }
+    if (Math.floor(m.t) !== m.shown) { m.shown = Math.floor(m.t); G.updateObjective(); }
+  }
 };
 /* ===== BONNTOWN interface: title, characters and creator, HUD, map, The Honeydew,
    friends, cipher, cards, settings and pause. Built for thumbs first.
@@ -15111,7 +15483,7 @@ BT.UI = function (app) {
     if (isAra) { const ei = tabs.findIndex((t) => t[0] === 'eyes'); if (ei >= 0) tabs.splice(ei, 1); }
     if (!tabs.find((t) => t[0] === U.ctab)) U.ctab = tabs[0][0];
     const sw = (key, cols) => '<div class="bt-row" style="margin-top:8px">' + cols.map((c) => '<button class="bt-sw' + (look[key] === c ? ' sel' : '') + '" style="background:' + c + '" data-a="col" data-k="' + key + '" data-v="' + c + '" aria-label="Color"></button>').join('') + '</div>';
-    const ch = (key, opts) => '<div class="bt-row">' + opts.map(([v, l]) => { const locked = (key === 'hat' && (v === 'tricorn' && !owned.includes('tricorn') && !BT.CHARS.some((c) => c.id === s.char.preset && c.look.hat === 'tricorn'))) || (key === 'acc' && v === 'cape' && !owned.includes('cape') && look.acc !== 'cape' && !BT.charById(s.char.preset).look.acc === 'cape'); return '<button class="bt-chip' + (look[key] === v ? ' sel' : '') + '" data-a="opt" data-k="' + key + '" data-v="' + v + '"' + (locked ? ' data-lock="1"' : '') + '>' + l + (locked ? ' (locked)' : '') + '</button>'; }).join('') + '</div>';
+    const ch = (key, opts) => '<div class="bt-row">' + opts.map(([v, l]) => { const locked = !!(BT.LOCKS[key] && BT.LOCKS[key][v]) && !owned.includes(v) && look[key] !== v && BT.charById(s.char.preset).look[key] !== v; return '<button class="bt-chip' + (look[key] === v ? ' sel' : '') + '" data-a="opt" data-k="' + key + '" data-v="' + v + '"' + (locked ? ' data-lock="1"' : '') + '>' + l + (locked ? ' (locked)' : '') + '</button>'; }).join('') + '</div>';
     let body = '';
     const t = U.ctab;
     if (t === 'name') body = '<p>What should Bonntown call you?</p><input type="text" maxlength="16" value="' + esc(s.char.name || BT.charById(s.char.preset).name.split(' ')[0]) + '" style="width:100%;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid #c8b8e8" aria-label="Character name" data-in="name"><p style="font-size:12px;color:#6a5a8a">Names stay on this device only.</p>';
@@ -15130,7 +15502,7 @@ BT.UI = function (app) {
     U.wire(p, {
       tab: (el) => { U.ctab = el.dataset.v; U.renderCreator(mode); },
       col: (el) => { look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
-      opt: (el) => { if (el.dataset.lock) { U.toast({ text: el.dataset.v === 'tricorn' ? 'Unlock it by cracking the secret letter.' : 'Unlock it by finding 20 honeycombs.' }); return; } look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
+      opt: (el) => { if (el.dataset.lock) { const how = BT.LOCKS[el.dataset.k] && BT.LOCKS[el.dataset.k][el.dataset.v]; U.toast({ text: how ? 'Unlock it: ' + how + '.' : 'Keep exploring to unlock it.' }); return; } look[el.dataset.k] = el.dataset.v; app.applyLook(); U.renderCreator(mode); },
       done: () => U.close(),
       random: () => { const r = BT.RNG(Date.now() & 0xffff); const nl = BT.randomLook(r); for (const k of mode === 'wardrobe' ? ['top', 'topColor', 'topColor2', 'bottom', 'bottomColor', 'shoes', 'hat', 'hatColor', 'acc', 'accColor'] : Object.keys(nl)) if (!(k === 'acc' && nl[k] === 'cape')) look[k] = nl[k]; app.applyLook(); U.renderCreator(mode); }
     });
@@ -15170,7 +15542,7 @@ BT.UI = function (app) {
   U.renderMap = function () {
     const p = U.panels.map;
     p.style.background = '#0b1230'; p.style.padding = '0';
-    p.innerHTML = '<canvas class="bt-mapc"></canvas><div class="bt-mapui"><div class="bt-maplegend">Downtown 2026. Tap anywhere to drop a waypoint.<br><span style="color:#b8402a">Other districts open in later updates.</span></div><button class="bt-btn" data-a="close" aria-label="Close map">' + ic('close') + '</button></div>';
+    p.innerHTML = '<canvas class="bt-mapc"></canvas><div class="bt-mapui"><div class="bt-maplegend">Bonntown. Tap anywhere to drop a waypoint.<br><span style="color:#2d5a3a">The time portal on Liberty Green leads to Old Bonntown, 1776.</span></div><button class="bt-btn" data-a="close" aria-label="Close map">' + ic('close') + '</button></div>';
     U.wire(p);
     const c = p.querySelector('canvas');
     BT.tap(c, (e) => { const r = c.getBoundingClientRect(); const w = U.mapXf; if (!w) return; const x = (e.clientX - r.left - w.ox) / w.k, z = (e.clientY - r.top - w.oz) / w.k; app.game.userWaypoint = { x, z, label: 'Your waypoint' }; if (!app.game.mission) app.game.waypoint = app.game.userWaypoint; app.audio.sfx('click'); U.drawMap(); });
@@ -15181,7 +15553,7 @@ BT.UI = function (app) {
     const r = c.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.max(10, r.width * dpr); c.height = Math.max(10, r.height * dpr);
     const g = c.getContext('2d'); g.scale(dpr, dpr);
-    const W = app.world, B = { minx: -200, maxx: 215, minz: -215, maxz: 260 };
+    const W = app.world, B = { minx: -420, maxx: 432, minz: -400, maxz: 260 };
     const k = Math.min(r.width / (B.maxx - B.minx), r.height / (B.maxz - B.minz)) * 0.95;
     const ox = r.width / 2 - ((B.minx + B.maxx) / 2) * k, oz = r.height / 2 - ((B.minz + B.maxz) / 2) * k;
     U.mapXf = { k, ox, oz };
@@ -15209,7 +15581,7 @@ BT.UI.prototype.card = function (title, text, kind, real, story) { this.open('ca
 
 /* map drawing, shared by the minimap and the full map */
 BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
-  const X = (x) => ox + x * k, Z = (z) => oz + z * k;
+  const X = (x) => ox + x * k, Z = (z) => oz + z * k, k0 = k;
   const R = full ? [0, 0, w, h] : [-600, -600, 600, 600];
   g.fillStyle = '#7fc06a'; g.fillRect(R[0], R[1], R[2] - R[0], R[3] - R[1]);
   // sea and sand
@@ -15219,6 +15591,14 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
   g.strokeStyle = '#5a5e66'; g.lineWidth = Math.max(2, BT.WORLD.ROAD * k); g.lineCap = 'square';
   for (const z of BT.WORLD.Z) { g.beginPath(); g.moveTo(X(BT.WORLD.X[0]), Z(z)); g.lineTo(X(BT.WORLD.X[5]), Z(z)); g.stroke(); }
   for (const x of BT.WORLD.X) { g.beginPath(); g.moveTo(X(x), Z(BT.WORLD.Z[0])); g.lineTo(X(x), Z(BT.WORLD.Z[4])); g.stroke(); }
+  // the districts around Downtown: their ground, roads, the speedway and the docks
+  if (W.farRoads) {
+    g.fillStyle = '#e4d8c4'; for (const k of ['oldtown', 'maple', 'harbor']) { const D = BT.DISTRICTS[k]; g.fillRect(X(D.x0), Z(D.z0), (D.x1 - D.x0) * k0, (D.z1 - D.z0) * k0); }
+    g.fillStyle = '#5f9a4e'; { const D = BT.DISTRICTS.ridge; g.fillRect(X(D.x0), Z(D.z0), (D.x1 - D.x0) * k0, (D.z1 - D.z0) * k0); }
+    for (const r of W.farRoads) { g.strokeStyle = r.trail ? '#d8c49a' : '#5a5e66'; g.lineWidth = Math.max(2, r.w * k); g.beginPath(); r.pts.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); }
+    if (W.speedwayPath) { g.strokeStyle = '#3a3e46'; g.lineWidth = Math.max(3, W.speedway.TW * k); g.beginPath(); W.speedwayPath.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.stroke(); }
+    if (W.docks) { g.fillStyle = '#c89a6a'; for (const d of W.docks) g.fillRect(X(d.x - 3), Z(d.z0), 6 * k, (d.z1 - d.z0) * k); }
+  }
   // blocks and buildings
   for (const b of W.blocks) { g.fillStyle = '#e8e2d6'; g.fillRect(X(b.x0 - 4), Z(b.z0 - 4), (b.x1 - b.x0 + 8) * k, (b.z1 - b.z0 + 8) * k); }
   const lg = W.blocks.find((q) => q.i === 2 && q.j === 2); g.fillStyle = '#8fd07a'; g.fillRect(X(lg.x0), Z(lg.z0), (lg.x1 - lg.x0) * k, (lg.z1 - lg.z0) * k);
@@ -15228,7 +15608,7 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
   const P = BT.WORLD.PIER; g.fillRect(X(P.x - P.w / 2), Z(P.z0 + 6), P.w * k, (P.z1 - P.z0) * k); g.fillRect(X(P.x - 15), Z(P.z1 + 6), 30 * k, 26 * k);
   g.fillStyle = '#9a948c'; g.fillRect(X(BT.WORLD.JETTY.x - 2), Z(BT.WORLD.JETTY.z0), 4 * k, (BT.WORLD.JETTY.z1 - BT.WORLD.JETTY.z0) * k);
   if (full) {
-    const icons = { hall: '#b8402a', portal: '#38c8ff', elevator: '#2f8ad8', stunt: '#ff8a3d', motors: '#2fb6d8', shop: '#ff6fae', cafe: '#e8a23a', smoothie: '#7ad04a', ferris: '#c04ad8', lighthouse: '#e84a4a' };
+    const icons = { hall: '#b8402a', portal: '#38c8ff', elevator: '#2f8ad8', stunt: '#ff8a3d', motors: '#2fb6d8', shop: '#ff6fae', cafe: '#e8a23a', smoothie: '#7ad04a', ferris: '#c04ad8', lighthouse: '#e84a4a', forge: '#b8402a', fort: '#2d5a3a', home: '#7ad04a', harbor: '#2f6ad8', speedway: '#ff8a3d' };
     g.font = 'bold 12px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center';
     const boxes = []; const hit = (b) => boxes.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
     for (const p of W.pois) { const c = icons[p.kind] || '#333'; g.fillStyle = c; g.beginPath(); g.arc(X(p.x), Z(p.z), 7, 0, 6.28); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); boxes.push({ x0: X(p.x) - 8, x1: X(p.x) + 8, y0: Z(p.z) - 8, y1: Z(p.z) + 8 }); }
@@ -15238,10 +15618,12 @@ BT.drawMapLayer = function (g, W, G, k, ox, oz, w, h, full) {
       const spots = [[px - w / 2, pz - 11 - h], [px - w / 2, pz + 10], [px + 10, pz - h / 2], [px - 10 - w, pz - h / 2]];
       for (const [x0, y0] of spots) { const bx = { x0, x1: x0 + w, y0, y1: y0 + h }; if (hit(bx)) continue; boxes.push(bx); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(x0, y0, w, h); g.fillStyle = '#1e2230'; g.fillText(t, x0 + w / 2, y0 + 12); break; }
     }
+    g.font = 'bold 14px "Avenir Next", system-ui, sans-serif'; g.fillStyle = 'rgba(30,34,48,.75)';
+    for (const k in BT.DISTRICTS) { const D = BT.DISTRICTS[k], t = D.name, w2 = g.measureText(t).width + 10, x0 = X((D.x0 + D.x1) / 2) - w2 / 2, y0 = Z(D.z0) + 4, bx = { x0, x1: x0 + w2, y0, y1: y0 + 18 }; if (hit(bx)) continue; boxes.push(bx); g.fillText(t, x0 + w2 / 2, y0 + 14); }
+    g.font = 'bold 12px "Avenir Next", system-ui, sans-serif';
     BT.lastMapLabels = boxes.filter((q) => q.x1 - q.x0 > 17);
     // honeycombs found are not shown; unfound ones are a secret, except a count
     g.fillStyle = 'rgba(30,34,48,.7)'; g.font = 'bold 13px "Avenir Next", system-ui, sans-serif';
-    g.fillText('Old Bonntown (later)', X(-185), Z(-60)); g.fillText('Revolution Ridge (later)', X(0), Z(-208)); g.fillText('Bonntown Speedway (later)', X(200), Z(-60)); g.fillText('Freedom Harbor (later)', X(150), Z(230));
   }
   // waypoint
   if (G && G.waypoint) { const wx = X(G.waypoint.x), wz = Z(G.waypoint.z); g.fillStyle = '#ffd23c'; g.strokeStyle = '#1e2230'; g.lineWidth = 2; g.beginPath(); g.moveTo(wx, wz); g.lineTo(wx - 7, wz - 16); g.lineTo(wx + 7, wz - 16); g.closePath(); g.fill(); g.stroke(); }

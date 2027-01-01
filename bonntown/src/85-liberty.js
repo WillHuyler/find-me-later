@@ -186,7 +186,7 @@ BT.Game.prototype.libAdvance = function (to) {
   if (to === 7) {
     const c = BT.LIBERTY[5], f = BT.LIBERTY[6];
     G.unlock('cape'); G.egg('collision'); G.addHearts('wren', 2, true);
-    BT.ui.card('How the clocks collided', 'The orrery whirs to life and the little planets spin. In its brass rings you see a stormy summer night in 1776 and a bright summer morning in 2026, flashing together like lightning. The orrery\'s pointer swings toward the time portal on Liberty Green. The Time Bureau will want to hear about this! (New wardrobe item: Time traveler\'s cape)', 'win', c.real + ' ' + BT.cap(f.real.replace(/^Real history:\s*/, '')), f.story + ' The Time Bureau\'s own district opens in a later update.');
+    BT.ui.card('How the clocks collided', 'The orrery whirs to life and the little planets spin. In its brass rings you see a stormy summer night in 1776 and a bright summer morning in 2026, flashing together like lightning. The orrery\'s pointer swings toward the time portal on Liberty Green, which now leads to Old Bonntown in 1776. (New wardrobe item: Time traveler\'s cape)', 'win', c.real + ' ' + BT.cap(f.real.replace(/^Real history:\s*/, '')), f.story + ' Step through the portal on Liberty Green to visit Old Bonntown in 1776.');
   }
   G.updateObjective(); G.saveNow();
 };
