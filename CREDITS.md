@@ -25,7 +25,7 @@ All music and sound effects are made by the game itself with the browser's Web A
 
 ## Card art
 
-The solitaire card faces, the king, queen and jack pictures, the table props and the TriPeaks adventure's sunset picture are drawn by the game's own code (`src/part74.js`, `src/part100.js`). They are original to this game.
+The solitaire card faces, the twelve card art sets and their backs, the king, queen and jack pictures, the twelve rooms and everything on their tables, and the TriPeaks adventure's pictures are drawn by the game's own code (`src/part74.js`, `src/part100.js`, `src/part102.js`, `src/part103.js`). They are original to this game.
 
 ## Photos
 

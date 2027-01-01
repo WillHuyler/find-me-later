@@ -9,7 +9,7 @@ function kitAudio(){const a=ac();if(!a)return null;if(KITA&&KITA.ctx===a)return 
  const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=3;comp.attack.value=.006;comp.release.value=.25;comp.connect(master);
  const bus={};['music','sfx','amb','voice'].forEach(k=>{const g=a.createGain();g.connect(comp);bus[k]=g});KITA={ctx:a,comp,bus,buf:{},last:{},pending:{}};kitLevels();return KITA}
 function kitLevels(){if(!KITA)return;const v=S.vol||{};const set=(k,x)=>{try{KITA.bus[k].gain.setTargetAtTime(x,KITA.ctx.currentTime,.05)}catch(e){}};
- set('music',S.music?(v.music!=null?v.music:1)*.8:0);set('sfx',S.sfx?(v.sfx!=null?v.sfx:1):0);set('amb',S.sfx?(v.amb!=null?v.amb:.8)*.9:0);set('voice',S.sfx?1:0)}
+ const mv=v.master!=null?v.master:1;set('music',S.music?(v.music!=null?v.music:1)*.8*mv:0);set('sfx',S.sfx?(v.sfx!=null?v.sfx:1)*mv:0);set('amb',S.sfx?(v.amb!=null?v.amb:.8)*.9*mv:0);set('voice',S.sfx?mv:0)}
 function kitBus(k){const K=kitAudio();return K?K.bus[k]:null}
 /* ---- recorded-style one-shots, rendered once offline in a few variations ---- */
 const KIT_SOUNDS={
