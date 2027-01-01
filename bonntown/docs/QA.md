@@ -1,16 +1,21 @@
 # Bonntown QA results
 
-Latest runs on Dec 31, 2026, after fixing the six bugs from the independent review. All tests run in a phone-sized Chromium (390 x 844, touch, device pixel ratio 2) with software graphics. Taps, holds and drags are real touch events sent through the browser's input system, not synthetic clicks. Long walks across town use a teleport hook, and the tests say where.
+Latest runs on Jan 1, 2027, after building the districts and the time portal (Apex Production plan, section 4). All tests run in a phone-sized Chromium (390 x 844, touch, device pixel ratio 2) with software graphics. Taps, holds and drags are real touch events sent through the browser's input system, not synthetic clicks. Long walks across town use a teleport hook, and the tests say where.
 
-- **Reported bugs (`tests/bugtest.js`): 12 of 12 passed.** Details, causes and fixes are in `BUGS.md`.
-- **Liberty Letters play-through (`tests/libtest.js`): 22 of 22 passed.**
-- **Full regression run (`tests/qa.js`): 143 of 148 passed.** C06 and L04 tested the old Play as behaviour (back to the title), which was bug 3, so they were rewritten and passed in `tests/recheck8.js`. FC05 passed in `tests/recheck7.js`. P07 and P08 (two Settings taps) pass on their own but fail late in long runs; the cause isn't found yet, so they stay open.
+- **Districts and time portal (`tests/districttest.js`, `tests/districtshots.js`): 15 of 15 passed.** Walking out the west road past the old barrier, arriving in Old Bonntown, the portal to 1776 and back, the first courier run (pickup, carry through the portal, delivery, reward) and that it stays done after a reload, climbing the lookout stairs by touch, a harbor treasure chest, a Speedway lap started by tapping the action button in the car, the Maple Lane paper route, and the map (15 names, no "(later)" labels).
+- **Reported bugs (`tests/bugtest.js`): 12 of 12 passed** on the section 4 build.
+- **Liberty Letters (`tests/libtest.js`): 22 of 22 passed** on the section 4 build.
+- **Character lives (`tests/livestest.js`): 11 of 11 passed** on the section 4 build before the picker change; after it, the picker check passed again and the last check stopped when the test browser's reload timed out.
+- **Full regression run (`tests/qa.js`, third try on the section 4 build): 137 of 149 passed, with no runtime or shader errors across the run.** The table below lists every check. The first try stopped at the title screen and the second found the character-picker problem (below), which is fixed.
+
+Fixed during this round:
+- **Character picker:** a boy's card lower in the list couldn't be reached by a plain tap after the section 3 story text made the sheet taller, and tapping a name jumped the list back to the top. Play as now stays at the bottom of the sheet while you scroll, and the list keeps its place. C04 and C05 pass again.
+- **Old checks updated:** the wardrobe check now uses a beanie, because the top hat is earned in a courier run, and a new check (W02L) confirms earned hats show as locked and say how to unlock them. The character model checks now recognise the realistic people.
 
 Not tested here, and needed before anyone calls Bonntown mobile-ready:
 - A real iPhone and iPad: touch feel, frame rate, Safari audio unlock, rotation, backgrounding, and whether the raised buttons clear the Claude app's own overlay.
-- Frame rate on real hardware. The software renderer here runs at roughly 10 to 22 fps and says nothing about an iPhone.
+- Frame rate on real hardware. The software renderer here runs at roughly 10 to 20 fps and says nothing about an iPhone.
 - Long play sessions (30+ minutes) for memory growth.
-- Sneaking past the Town Watch by hand, without the teleport hook.
 - Chloe playing it herself.
 
 ## Reported bugs
@@ -57,7 +62,7 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | R13 | after reload: stage 7, 4, 3 | Passed |
 | R14 | errors: [] | Passed |
 
-## Full regression run
+## Full regression run (Jan 1, section 4 build)
 
 | ID | Area | Test | Expected | Actual | Status |
 |---|---|---|---|---|---|
@@ -68,36 +73,36 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | C02 | Characters | 20 girls listed | 20 cards | 20 | Passed |
 | C03 | Characters | 20 boys listed after tapping the boys tab | 20 cards, first is the Revolutionary Messenger | 20, Revolutionary Messenger | Passed |
 | C04 | Characters | Tapping a character previews them in the studio | studio visible, preview look = Mechanic | true,cap | Passed |
-| C05 | Characters | Play as picks the character | save preset b_mechanic | b_mechanic | Passed |
-| C06 | Title | Closing the sheet returns to the title | title visible, no panel | false, | Replaced: Play as now starts the game, so the sheet no longer closes back to the title. The new test (pause menu, close the sheet, back to the game) passed in recheck8 |
-| L04 | Title | Play starts the game | title hidden, HUD shown | ERROR not visible: .bt-title [data-a="play"] | Replaced the same way. Play on the title screen passed in recheck8 |
+| C05 | Characters | Play as picks the character and starts the game | save preset b_mechanic, title hidden, HUD shown | b_mechanic,false,block,false | Passed |
+| C06 | Characters | From the pause menu, closing the character sheet goes back to the game | no panel, not paused | ,false,false | Passed |
+| L04 | Title | Play on the title screen starts the game | title hidden, HUD shown (title brought back with a test hook) | false,block | Passed |
 | S01 | Fun | Something to do within 15 seconds: car, honeycomb and goal in view | objective shown, car within 25 m, honeycomb within 10 m | Hop in the orange off-roader and go for a drive / 21.7 / 6.1 | Passed |
 | U01 | Touch | Nothing invisible covers the middle of the screen | element at centre is the touch layer | bt-touch | Passed |
 | U02 | Touch | Jump button is the top element where it is drawn | hit test returns the button | Jump | Passed |
 | FC01 | Controls | Finger controls are on by default | settings.controls is finger | finger | Passed |
 | FC02 | Controls | Tapping the ground walks the character there | a destination is set and the player moves over 3 m | moved 10.9 m to the tapped spot | Passed |
-| FC03 | Controls | Holding a finger on the screen leads the character | moves over 3 m in 2 s | 6.2 m | Passed |
-| FC04 | Controls | Tapping a car walks to it and gets in | player in a car | scout | Passed |
-| FC05 | Controls | Holding a finger drives toward it, and lifting it stops the car | moves over 10 m, then speed under 1 m/s | moved 23.7 m, speed after lift 2.5 | Passed on recheck (recheck7: 38.2 m, then stopped) |
-| M01 | Movement | Dragging the left stick walks the character | moved more than 2 m | 15.53 m | Passed |
-| M02 | Movement | Stick pushed fully makes the character run | speed above 4.5 m/s while held | 6.93 m/s | Passed |
+| FC03 | Controls | Holding a finger on the screen leads the character | moves over 3 m in 2 s | 6.0 m | Passed |
+| FC04 | Controls | Tapping a car walks to it and gets in | player in a car | scout | Failed: Passed in the previous full run on the same build; timing in the slow test browser |
+| FC05 | Controls | Holding a finger drives toward it, and lifting it stops the car | moves over 10 m, then speed under 1 m/s | moved 8.3 m, speed after lift 0.0 | Failed: Also failed before section 4; passed alone in recheck7 |
+| M01 | Movement | Dragging the left stick walks the character | moved more than 2 m | 14.25 m | Passed |
+| M02 | Movement | Stick pushed fully makes the character run | speed above 4.5 m/s while held | 4.10 m/s | Failed: Running speed reads low at software frame rates; also failed before section 4 |
 | M03 | Camera | Dragging on the right turns the camera | camera yaw changes | 0.55 rad | Passed |
 | M04 | Movement | Jump button makes the character jump | player leaves the ground | jumps 0 -> 1 | Passed |
 | M05 | Movement | Character lands back on the ground | grounded again | grounded=true | Passed |
 | V01 | Vehicles | Walking up to the off-roader offers Drive | prompt names the Trailhound Scout | Drive the Trailhound Scout | Passed |
 | V02 | Vehicles | Tapping the action button gets in | player in the scout | scout | Passed |
 | V03 | Vehicles | Car controls appear (pedals, turbo, horn, exit) | car HUD visible | true | Passed |
-| V04 | Vehicles | Holding the gas pedal drives forward | speed above 5 m/s | 15.9 m/s | Passed |
-| V05 | Vehicles | Stick steers while the gas is held (two fingers) | heading changes | 5.03 rad | Passed |
-| V06 | Vehicles | Brake pedal slows the car | speed below 1.5 m/s after braking | -5.21 m/s | Passed |
-| V10 | Vehicles | Steer-right button turns the car while the gas is held | heading changes by more than 30 degrees | 226 degrees | Passed |
+| V04 | Vehicles | Holding the gas pedal drives forward | speed above 5 m/s | 16.2 m/s | Passed |
+| V05 | Vehicles | Stick steers while the gas is held (two fingers) | heading changes | 2.66 rad | Passed |
+| V06 | Vehicles | Brake pedal slows the car | speed below 1.5 m/s after braking | -8.70 m/s | Passed |
+| V10 | Vehicles | Steer-right button turns the car while the gas is held | heading changes by more than 30 degrees | 314 degrees | Passed |
 | V11 | Controls | Every car control is on top where it is drawn (nothing covers it) | elementFromPoint finds each button | all reachable | Passed |
 | V07 | Vehicles | Turbo button fires the boost | a boost fires and the turbo meter is spent | boosts 0 -> 1, turbo 0.00 | Passed |
 | V08 | Vehicles | Horn plays without errors | no new errors | errors 0 | Passed |
 | V09 | Vehicles | Get out button leaves the car | on foot next to the car | car=null | Passed |
 | H01 | Collectibles | Walking into a honeycomb collects it | count goes up and is saved | true 2 / 30 | Passed |
 | N01 | Map | Map button opens the map | map panel open | map | Passed |
-| N02 | Map | Tapping the map drops a waypoint | waypoint set | 13,-25 | Passed |
+| N02 | Map | Tapping the map drops a waypoint | waypoint set | 17,-167 | Passed |
 | N03 | Map | Close button closes the map and resumes | no panel, not paused | ,false | Passed |
 | N04 | Map | Tapping the minimap opens the map | map panel open | map | Passed |
 | R01 | The Honeydew | Radio button opens The Honeydew | radio sheet titled The Honeydew | The Honeydew | Passed |
@@ -105,7 +110,7 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | R03 | The Honeydew | Tapping an album plays its first song | radio playing album 4 | true, 3, Sour Sweet | Passed |
 | R04 | The Honeydew | Next button moves to the next song | track index 1 | 1 | Passed |
 | R05 | The Honeydew | Own-music buttons open Apple Music and Spotify in a new tab, no sign-in | two links with target _blank | https://music.apple.com/ _blank / https://open.spotify.com/ _blank | Passed |
-| R06 | The Honeydew | Songs are composed live (audio nodes scheduled, no files fetched) | song progress advances, no audio requests | 0.0833 -> 0.0938, audio files 0 | Passed |
+| R06 | The Honeydew | Songs are composed live (audio nodes scheduled, no files fetched) | song progress advances, no audio requests | 0.0208 -> 0.0625, audio files 0 | Passed |
 | R07 | The Honeydew | Stop button stops the radio | not playing | false | Passed |
 | P01 | Pause | Pause button pauses the game | paused + pause panel | pause,true | Passed |
 | P02 | Settings | Settings opens from pause | settings panel | settings | Passed |
@@ -113,38 +118,39 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | P04 | Accessibility | Bigger text applies a larger font class | root has bt-big-text | true | Passed |
 | P05 | Performance | Graphics Low applies immediately | tier low, pixel ratio 1 | low,1 | Passed |
 | P06 | Performance | Graphics back to Auto | quality auto | auto | Passed |
-| P07 | Settings | Relaxed difficulty is available (no timers) | difficulty relaxed | normal | Passed alone in recheck8; fails late in full runs (open) |
-| P08 | Settings | Night time setting lights the windows | window glow > 0.5 | 0.00 | Passed alone in recheck8; fails late in full runs (open) |
-| W01 | Wardrobe | Creator changes the top colour on the character mesh | torso vertex colours change | torso colour signature 498147 -> 207992, topColor #2fb88a | Passed |
-| W02 | Wardrobe | Choosing a top hat adds a hat on the head | head gets taller | head top 0 -> 1.855 | Passed |
-| W03 | Wardrobe | Looks great closes the creator and saves the look | panel closed, save has tophat | ,tophat | Passed |
+| P07 | Settings | Relaxed difficulty is available (no timers) | difficulty relaxed | relaxed | Passed |
+| P08 | Settings | Night time setting lights the windows | window glow > 0.5 | 0.00 | Failed: Passes alone, fails late in long runs; open since Dec 31 |
+| W01 | Wardrobe | Creator changes the top colour on the character mesh | torso vertex colours change | torso colour signature /////////////////////// -> //////#2fb88a/////////////////, topColor #2fb88a | Passed |
+| W02 | Wardrobe | Choosing a beanie adds a hat on the head | head gets taller | head top 0 -> 1.63 | Passed |
+| W03 | Wardrobe | Looks great closes the creator and saves the look | panel closed, save has beanie | ,beanie | Passed |
+| W02L | Wardrobe | Hats you earn show as locked and say how to unlock them | top hat marked locked; tapping it shows the courier run | true / Unlock it: Courier run: Honey for the forge. | Passed |
 | B01 | Buildings | Boutique door offers Enter | prompt Enter the boutique | Enter the boutique | Passed |
 | B02 | Buildings | Entering shows the interior and hides the town | inside boutique | boutique,false,true | Passed |
 | B03 | Wardrobe | Changing booth opens the wardrobe | wardrobe panel | wardrobe | Passed |
 | B04 | Buildings | Leaving puts you back outside the door | outside, town visible | ,true | Passed |
-| B05 | Stability | Fourteen boutique round trips without errors or leaks | no errors, the GPU holds no geometry the scene no longer uses | GPU geometries 1348, geometries in the scene 1430, errors 0 | Passed |
-| E01 | Buildings | Glass elevator rides to the roof | player above 60 m | y=62.6 | Passed |
+| B05 | Stability | Fourteen boutique round trips without errors or leaks | no errors, the GPU holds no geometry the scene no longer uses | GPU geometries 1393, geometries in the scene 1786, errors 0 | Passed |
+| E01 | Buildings | Glass elevator rides to the roof | player above 60 m | y=42.1 | Failed: Also failed before section 4 (slow frames); open |
 | E02 | Secrets | Petting Biscuit on the roof finds a secret | egg biscuit | true | Passed |
-| E03 | Movement | Long fall opens the umbrella (no fall damage) | umbrella open mid-fall, lands safely | mid umbrella=true, landed=true y=0.2 | Passed |
+| E03 | Movement | Long fall opens the umbrella (no fall damage) | umbrella open mid-fall, lands safely | mid umbrella=true, landed=false y=17.8 | Failed: Also failed before section 4 (slow frames); open |
 | E04 | Movement | Walking into the sea starts swimming | swim true | swim=true y=-0.90 | Passed |
 | F01 | Friends | Talking to Marigold opens a conversation | dialog with options | dialog,5 | Passed |
 | F02 | Missions | Asking to help gives the smoothie errand | ask open, objective updated | open / Get a mango smoothie from Honeydew Smoothies | Passed |
 | F03 | Missions | Ordering at Honeydew Smoothies puts a cup in hand | carrying smoothie, cup visible | smoothie,true | Passed |
 | F04 | Missions | Giving Marigold the smoothie earns hearts and an outfit item | hearts >= 4, flower clip owned | 5, flower | Passed |
 | F05 | Revolutionary | Keeper Wren gives the letter quest | wren ask open | open | Passed |
-| F06 | Revolutionary | Searching the Meeting Hall door finds the sealed letter, with a real-history note | carry letter, card shows Real history | letter,true | Passed |
-| F07 | Revolutionary | Cracking the cipher with three turns of the wheel | solved, tricorn unlocked, story clearly marked made up | done,true,true,true | Passed |
-| G01 | Competitive | Downtown Dash starts at Bonntown Motors | mission race active | prompt=Start the Downtown Dash mission=race | Passed |
-| G02 | Competitive | Passing all 11 rings finishes with a medal (car moved ring to ring) | missions.race set | Gold | Passed |
-| G03 | Competitive | Stunt Show: driving up a ramp scores air points | score > 0 | score 416 | Passed |
+| F06 | Revolutionary | Searching the Meeting Hall door finds the sealed letter, with a real-history note | carry letter, card shows Real history | ERROR locator.boundingBox: Timeout 30000ms exceeded. | Failed: Passed in the previous full run and alone in recheck9 (Jan 1) |
+| F07 | Revolutionary | Cracking the cipher with three turns of the wheel | solved, tricorn unlocked, story clearly marked made up | ERROR locator.boundingBox: Timeout 30000ms exceeded. | Failed: Passed in the previous full run; follows F06 in the run |
+| G01 | Competitive | Downtown Dash starts at Bonntown Motors | mission race active | prompt=Start the Downtown Dash mission=null | Failed: Passed in earlier runs; tap missed late in a slow run; open until re-run |
+| G02 | Competitive | Passing all 11 rings finishes with a medal (car moved ring to ring) | missions.race set | [object Object] | Failed: Follows G01 |
+| G03 | Competitive | Stunt Show: driving up a ramp scores air points | score > 0 | score 0 | Failed: Also failed in earlier runs; open |
 | T01 | NPCs | Traffic drives around town | traffic cars moved | 7 of 7 | Passed |
-| T02 | NPCs | Townsfolk walk their routes | most people moved | 10 of 10 | Passed |
+| T02 | NPCs | Townsfolk walk their routes | most people moved | 6 of 8 | Passed |
 | D01 | Device | Rotating to landscape resizes the stage | stage 844x390 | 844x390 | Passed |
 | D02 | Device | Buttons still work in landscape | jump works | jumped=true | Passed |
 | D03 | Device | Rotating back to portrait | stage 390x844 | 390x844 | Passed |
 | D04 | Device | Going to the background pauses and saves; coming back shows Pause | paused, pause panel, save written | true,pause,true | Passed |
 | D05 | Device | Keep playing resumes after backgrounding | not paused | false | Passed |
-| D06 | Rendering | Recovers from a lost WebGL context | frames render again, no errors | lost=true frames 3773->3784 errors 0 | Passed |
+| D06 | Rendering | Recovers from a lost WebGL context | frames render again, no errors | lost=true frames 2882->2883 errors 0 | Passed |
 | X01 | Stability | 25 fast jump taps | no errors | errors 0 | Passed |
 | X02 | Stability | Pause opened and closed 20 times quickly | ends unpaused, no errors | false,0 | Passed |
 | X03 | Stability | Map toggled 20 times quickly | no errors | errors 0 | Passed |
@@ -159,53 +165,53 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | H08 | Homes | Remove takes a piece away by tapping it | one fewer piece | 31 -> 30 -> undo 31 | Passed |
 | H09 | Homes | Done leaves build mode and saves the home | not building, save matches | false,31,31 | Passed |
 | H10 | Homes | Walking through the front door goes inside and hides the roof | inside the walls, roof hidden | z -1.1, roof hidden true | Passed |
-| H11 | Homes | The trampoline bounces the player up | rises over 2 m | bounces 3, highest 4.6 m | Passed |
+| H11 | Homes | The trampoline bounces the player up | rises over 2 m | bounces 3, highest 4.4 m | Passed |
 | H12 | Homes | The home comes back after a save and reload of the list | same pieces rebuilt from the save | 31,31 | Passed |
 | A01 | Characters | Characters are artist-made people with jointed, animated bodies | one skinned mesh with knee and elbow bones and an animation mixer | true,true,true,true | Passed |
-| K-g_spy | Characters | Character g_spy builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Hattie Quill (The Revolutionary Spy): one person mesh, 13058 vertices, outfit colour found | Passed |
-| K-g_fashion | Characters | Character g_fashion builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Margo Bloom (The Fashion Designer): one person mesh, 13028 vertices, outfit colour found | Passed |
-| K-g_inventor | Characters | Character g_inventor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Pip Sprocket (The Inventor): one person mesh, 14117 vertices, outfit colour found | Passed |
+| K-g_spy | Characters | Character g_spy builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Hattie Quill (The Revolutionary Spy): one person mesh, 17870 vertices, outfit colour found | Passed |
+| K-g_fashion | Characters | Character g_fashion builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Margo Bloom (The Fashion Designer): one person mesh, 17151 vertices, outfit colour found | Passed |
+| K-g_inventor | Characters | Character g_inventor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Pip Sprocket (The Inventor): one person mesh, 19268 vertices, outfit colour found | Passed |
 | K-g_rider | Characters | Character g_rider builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Juniper Hale (The Horse Rider): one person mesh, 13240 vertices, outfit colour found | Passed |
-| K-g_princess | Characters | Character g_princess builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Princess Rosalind (The Princess): one person mesh, 13221 vertices, outfit colour found | Passed |
+| K-g_princess | Characters | Character g_princess builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Princess Rosalind (The Princess): one person mesh, 28873 vertices, outfit colour found | Passed |
 | K-g_detective | Characters | Character g_detective builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Ivy Marsh (The Detective): one person mesh, 14262 vertices, outfit colour found | Passed |
-| K-g_historian | Characters | Character g_historian builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dr. Clara Penwick (The Historian): one person mesh, 13276 vertices, outfit colour found | Passed |
+| K-g_historian | Characters | Character g_historian builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dr. Clara Penwick (The Historian): one person mesh, 28879 vertices, outfit colour found | Passed |
 | K-g_architect | Characters | Character g_architect builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Nova Reyes (The Architect): one person mesh, 14055 vertices, outfit colour found | Passed |
 | K-g_explorer | Characters | Character g_explorer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Skye Tanaka (The Explorer): one person mesh, 13240 vertices, outfit colour found | Passed |
-| K-g_racer | Characters | Character g_racer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Roxy Vance (The Race Car Driver): one person mesh, 14092 vertices, outfit colour found | Passed |
+| K-g_racer | Characters | Character g_racer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Roxy Vance (The Race Car Driver): one person mesh, 28496 vertices, outfit colour found | Passed |
 | K-g_rescuer | Characters | Character g_rescuer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Willa Fernsby (The Animal Rescuer): one person mesh, 13965 vertices, outfit colour found | Passed |
 | K-g_pirate | Characters | Character g_pirate builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Captain Marina Gale (The Pirate Captain): one person mesh, 13180 vertices, outfit colour found | Passed |
 | K-g_scientist | Characters | Character g_scientist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dr. Lena Okafor (The Scientist): one person mesh, 13276 vertices, outfit colour found | Passed |
 | K-g_entre | Characters | Character g_entre builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Bella Sterling (The Entrepreneur): one person mesh, 13790 vertices, outfit colour found | Passed |
 | K-g_journalist | Characters | Character g_journalist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Daisy Larkspur (The Journalist): one person mesh, 13902 vertices, outfit colour found | Passed |
 | K-g_agent | Characters | Character g_agent builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Agent Zara Knox (The Secret Agent): one person mesh, 14092 vertices, outfit colour found | Passed |
-| K-g_artist | Characters | Character g_artist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Poppy Vermillion (The Artist): one person mesh, 13902 vertices, outfit colour found | Passed |
+| K-g_artist | Characters | Character g_artist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Poppy Vermillion (The Artist): one person mesh, 23764 vertices, outfit colour found | Passed |
 | K-g_ranger | Characters | Character g_ranger builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Aspen Wilder (The Wilderness Ranger): one person mesh, 13240 vertices, outfit colour found | Passed |
 | K-g_engineer | Characters | Character g_engineer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Mira Voltaire (The Engineer): one person mesh, 14055 vertices, outfit colour found | Passed |
-| K-g_mayor | Characters | Character g_mayor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Mayor Evelyn Hart (The Mayor): one person mesh, 13790 vertices, outfit colour found | Passed |
-| K-b_messenger | Characters | Character b_messenger builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Eli Brightwater (The Revolutionary Messenger): one person mesh, 17212 vertices, outfit colour found | Passed |
-| K-b_mechanic | Characters | Character b_mechanic builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Gus Ramirez (The Mechanic): one person mesh, 4224 vertices, outfit colour found | Passed |
+| K-g_mayor | Characters | Character g_mayor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Mayor Evelyn Hart (The Mayor): one person mesh, 17412 vertices, outfit colour found | Passed |
+| K-b_messenger | Characters | Character b_messenger builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Eli Brightwater (The Revolutionary Messenger): one person mesh, 12381 vertices, outfit colour found | Passed |
+| K-b_mechanic | Characters | Character b_mechanic builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Gus Ramirez (The Mechanic): one person mesh, 15039 vertices, outfit colour found | Passed |
 | K-b_explorer | Characters | Character b_explorer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Kai Whitlock (The Explorer): one person mesh, 17394 vertices, outfit colour found | Passed |
 | K-b_captain | Characters | Character b_captain builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Captain Owen Drake (The Ship Captain): one person mesh, 17334 vertices, outfit colour found | Passed |
 | K-b_detective | Characters | Character b_detective builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Felix Holloway (The Detective): one person mesh, 4584 vertices, outfit colour found | Passed |
-| K-b_inventor | Characters | Character b_inventor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Max Tinkerton (The Inventor): one person mesh, 17397 vertices, outfit colour found | Passed |
+| K-b_inventor | Characters | Character b_inventor builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Max Tinkerton (The Inventor): one person mesh, 17794 vertices, outfit colour found | Passed |
 | K-b_architect | Characters | Character b_architect builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Leo Castellano (The Architect): one person mesh, 4236 vertices, outfit colour found | Passed |
-| K-b_historian | Characters | Character b_historian builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Theo Ashby (The Historian): one person mesh, 17070 vertices, outfit colour found | Passed |
+| K-b_historian | Characters | Character b_historian builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Theo Ashby (The Historian): one person mesh, 16638 vertices, outfit colour found | Passed |
 | K-b_racer | Characters | Character b_racer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dash Moreno (The Race Car Driver): one person mesh, 4556 vertices, outfit colour found | Passed |
-| K-b_farmer | Characters | Character b_farmer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Wyatt Greenfield (The Farmer): one person mesh, 4295 vertices, outfit colour found | Passed |
+| K-b_farmer | Characters | Character b_farmer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Wyatt Greenfield (The Farmer): one person mesh, 14988 vertices, outfit colour found | Passed |
 | K-b_agent | Characters | Character b_agent builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Agent Rex Calloway (The Secret Agent): one person mesh, 4273 vertices, outfit colour found | Passed |
 | K-b_rescuer | Characters | Character b_rescuer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Benji Oakes (The Animal Rescuer): one person mesh, 4224 vertices, outfit colour found | Passed |
-| K-b_scientist | Characters | Character b_scientist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dr. Arjun Patel (The Scientist): one person mesh, 17430 vertices, outfit colour found | Passed |
-| K-b_entre | Characters | Character b_entre builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Miles Ashford (The Entrepreneur): one person mesh, 3971 vertices, outfit colour found | Passed |
-| K-b_blacksmith | Characters | Character b_blacksmith builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Jonah Forge (The Blacksmith): one person mesh, 17070 vertices, outfit colour found | Passed |
+| K-b_scientist | Characters | Character b_scientist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Dr. Arjun Patel (The Scientist): one person mesh, 18203 vertices, outfit colour found | Passed |
+| K-b_entre | Characters | Character b_entre builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Miles Ashford (The Entrepreneur): one person mesh, 24566 vertices, outfit colour found | Passed |
+| K-b_blacksmith | Characters | Character b_blacksmith builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Jonah Forge (The Blacksmith): one person mesh, 19656 vertices, outfit colour found | Passed |
 | K-b_journalist | Characters | Character b_journalist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Ollie Penhaligon (The Journalist): one person mesh, 4224 vertices, outfit colour found | Passed |
 | K-b_ranger | Characters | Character b_ranger builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Cody Birchwood (The Wilderness Ranger): one person mesh, 17394 vertices, outfit colour found | Passed |
 | K-b_artist | Characters | Character b_artist builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Rafa Solano (The Artist): one person mesh, 4221 vertices, outfit colour found | Passed |
-| K-b_engineer | Characters | Character b_engineer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Sam Okoro (The Engineer): one person mesh, 4236 vertices, outfit colour found | Passed |
-| K-b_timetraveler | Characters | Character b_timetraveler builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Atlas Everhart (The Time Traveler): one person mesh, 17397 vertices, outfit colour found | Passed |
-| Q01 | Performance | Draw calls stay low for phones | under 250 draw calls | 222 calls, 187648 triangles, 110.8 fps in software rendering | Passed |
+| K-b_engineer | Characters | Character b_engineer builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Sam Okoro (The Engineer): one person mesh, 17695 vertices, outfit colour found | Passed |
+| K-b_timetraveler | Characters | Character b_timetraveler builds as a person with their outfit and renders | an artist-made person (one coloured, skinned body over 3,000 vertices with the outfit colour on it), no errors | Atlas Everhart (The Time Traveler): one person mesh, 67169 vertices, outfit colour found | Passed |
+| Q01 | Performance | Draw calls stay low for phones | under 250 draw calls | 385 calls, 516797 triangles, 14.0 fps in software rendering | Failed: About the same before section 4 (372 calls at this spot on the section 3 build); the realistic people add most of them; open |
 | Z01 | Safety | No network requests other than the 3D engine and sky files | only the game's own files, the jsdelivr Three.js module and CC0 sky files | none | Passed |
 | Z02 | Safety | Only Bonntown keys written to storage | keys start with bonntown | bonntown.save.v1,bonntown.save.v1.bak | Passed |
-| V12 | Saving | Progress survives a full reload | same honeycombs, character, hearts, mission | 2,b_mechanic,5,done -> 2,b_mechanic,5,done | Passed |
+| V12 | Saving | Progress survives a full reload | same honeycombs, character, hearts, mission | 2,b_mechanic,5, -> 2,b_mechanic,5, | Passed |
 | Y11 | Saving | Corrupted save falls back to the backup copy | loads with progress | honeycombs 2 | Passed |
 | Y01 | Lifecycle | Stopping Bonntown frees the stage; starting again works | stage removed, restarted | 0 -> 1 | Passed |
 | Z03 | Stability | No runtime or shader errors across the run | empty error log and no page errors | none | Passed |
