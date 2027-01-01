@@ -19,3 +19,4 @@ Serve the game first: `python3 -m http.server 8765` from the repository root, th
 
 Environment: `PW_PLAYWRIGHT` (path to playwright), `PW_CHROMIUM_DIR` (folder holding @sparticuz/chromium), `FML_URL`. three and cannon-es are served from the devDependencies.
 - `node all-games-open.js`: opens every game in the arcade from its picker and its first level, and fails on any error or blank screen.
+- `node cosmic-maze.js 390 844`: Kat's Cosmic Maze: the menu and its six modes, the story opening, swiping to collect orbs, the camera button, abilities, cooperative escape and leaving.
