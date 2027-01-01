@@ -11,10 +11,10 @@ ok('the table list shows every table and the TriPeaks adventure with readable te
 await tap('.scrow[data-sv="klondike"]');await sleep(4500);let how=false;for(let k=0;k<30&&!how;k++){how=await ev(()=>!!document.getElementById('hwX'));if(!how)await sleep(200)}ok('the first time a game opens, a short how-to explains it',how,how);if(how){await tap('#hwX');await sleep(400)}
 const st=await ev(()=>{const r=document.getElementById('stageWrap').getBoundingClientRect();const stack=[...document.elementsFromPoint(r.left+r.width/2,r.top+r.height*.75)].map(e=>e.id);return {ccvAbove:stack.indexOf('ccv')>=0&&(stack.indexOf('backdrop')<0||stack.indexOf('ccv')<stack.indexOf('backdrop')),A:window.FML.S.arc.solc}});
 ok('the 3D table shows on top of the backdrop',st.ccvAbove,st.ccvAbove);
-ok('an old save keeps its wins, back and plaque and gains the new settings',st.A.wins.klondike===4&&st.A.back==='flamingo'&&st.A.dad.plaque==='Old words'&&st.A.opt&&st.A.opt.autoUp===true&&st.A.dad.room==='none',{wins:st.A.wins,opt:st.A.opt,room:st.A.dad.room});
+ok('an old save keeps its wins and plaque, moves once to the Union Hall back for Kat, and gains the new settings',st.A.wins.klondike===4&&st.A.back==='union'&&st.A.rc1===1&&st.A.dad.back==='union'&&st.A.dad.plaque==='Old words'&&st.A.opt&&st.A.opt.autoUp===true&&st.A.dad.room==='none',{wins:st.A.wins,back:st.A.back,opt:st.A.opt,room:st.A.dad.room});
 await p.screenshot({path:OUT+'/sol_t1.png'});
-const face=await ev(()=>{const e=[...document.querySelectorAll('#scw .ck:not(.dn)')][0];const r=e.getBoundingClientRect();const t=e.querySelector('.tl').getBoundingClientRect();return {w:r.width,tl:t.height,txt:e.querySelector('.tl').textContent}});
-ok('card corners are large enough to read',face.tl>=face.w*.3&&face.txt.length>=2,face);
+const face=await ev(()=>{const e=[...document.querySelectorAll('#scw .ck:not(.dn)')][0];const r=e.getBoundingClientRect();const tx=e.querySelector('svg.rcface text')||e.querySelector('.tl');const t=tx.getBoundingClientRect();return {w:r.width,tl:t.height,txt:tx.textContent,real:!!e.querySelector('svg.rcface')}});
+ok('cards use the printed-card look, and their corners are large enough to read',face.real&&face.tl>=face.w*.25&&face.txt.length>=1,face);
 // sounds are set up for cards
 const snd=await ev(()=>['cardLift','cardSlide','cardPlace','cardFlip','cardUp','shuffle','dealOne'].every(k=>window.FML_SOUND&&typeof window.FML_SOUND.kitSfx==='function')&&typeof scSnd==='undefined');
 const integ=()=>ev(()=>{const P=window.FML.loop.api.P;const ids=[];for(const k in P)for(const c of P[k].cards)ids.push(c.id);return {n:ids.length,u:new Set(ids).size}});

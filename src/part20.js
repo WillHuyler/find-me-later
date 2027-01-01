@@ -23,7 +23,7 @@ function solHint(G){const wt=G.waste[G.waste.length-1];
   if(wt){const mv=solFind(G,'w');if(mv)return {where:'w'}}
   return G.stock.length||G.waste.length?{where:'s'}:null}
 let SOL=null;
-function cardHTML(c){if(!c.up)return '';const col=red(c)?'#e0335c':'#2b1a3d';const f=FACE[c.r];return `<b style="color:${col}">${RK[c.r]}<i>${SUITS[c.s]}</i></b><em style="color:${col}">${f?`<span class="fc">${f}</span>`:''}${SUITS[c.s]}</em>`}
+function cardHTML(c){if(!c.up)return '';if(typeof rcFaceSVG==='function')return rcFaceSVG(c.r,'HDCS'[c.s],{name:FACE[c.r]});const col=red(c)?'#e0335c':'#2b1a3d';const f=FACE[c.r];return `<b style="color:${col}">${RK[c.r]}<i>${SUITS[c.s]}</i></b><em style="color:${col}">${f?`<span class="fc">${f}</span>`:''}${SUITS[c.s]}</em>`}
 function solRender(anim){const w=$('solw');if(!w)return;const W=w.clientWidth||360,H=w.clientHeight||520;const gap=Math.max(3,Math.round(W/90));const cw=Math.floor((W-gap*8)/7),ch=Math.round(cw*1.42);const G=SOL.G;const X=i=>gap+i*(cw+gap),topY=gap+4;
   const pos={};G.stock.forEach((c,i)=>pos[c.id]={x:X(0),y:topY-Math.min(i,6)*.4,z:i,c});
   const ws=G.waste;ws.forEach((c,i)=>{const k=ws.length-1-i,fan=G.draw>1?Math.max(0,2-k):0;pos[c.id]={x:X(1)+fan*cw*.28,y:topY,z:100+i,c}});
@@ -33,7 +33,7 @@ function solRender(anim){const w=$('solw');if(!w)return;const W=w.clientWidth||3
   for(let i=0;i<7;i++)html+=`<div class="slot" data-slot="t${i}" style="left:${X(i)}px;top:${ty}px;width:${cw}px;height:${ch}px"><span>K</span></div>`;
   let layer=w.querySelector('.slots');if(!layer){w.innerHTML=`<div class="slots"></div><div class="cards"></div>`;layer=w.querySelector('.slots')}layer.innerHTML=html;
   const cl=w.querySelector('.cards');const have={};cl.querySelectorAll('.card').forEach(e=>have[e.dataset.id]=e);
-  for(const id in pos){const p=pos[id];let e=have[id];if(!e){e=document.createElement('div');e.className='card';e.dataset.id=id;cl.appendChild(e)}delete have[id];e.className='card'+(p.c.up?' up':' down')+(SOL.hint===+id?' hint':'');const key=p.c.up?'u':'d';if(e.dataset.k!==key){e.dataset.k=key;e.innerHTML=cardHTML(p.c)}
+  for(const id in pos){const p=pos[id];let e=have[id];if(!e){e=document.createElement('div');e.className='card';e.dataset.id=id;cl.appendChild(e)}delete have[id];const rc=typeof rcFaceSVG==='function';if(rc&&!document.documentElement.style.getPropertyValue('--rc-union')){rcCSS();document.documentElement.style.setProperty('--rc-union',rcUnionCSS())}e.className='card'+(p.c.up?' up':' down')+(rc?(p.c.up?' rcpaper':' rcb'):'')+(SOL.hint===+id?' hint':'');const key=p.c.up?'u':'d';if(e.dataset.k!==key){e.dataset.k=key;e.innerHTML=cardHTML(p.c)}
     e.style.cssText=`left:${p.x}px;top:${p.y}px;width:${cw}px;height:${ch}px;z-index:${p.z};font-size:${Math.max(11,cw*.3)}px`}
   for(const id in have)have[id].remove();
   SOL.pos=pos;SOL.cw=cw;SOL.ch=ch;const fd=G.f.reduce((a,f)=>a+f.length,0);const st=$('solst');if(st)st.textContent=`Deal ${SOL.deal} · ${G.draw===1?'Draw 1':'Draw 3'} · ${fd}/52 home · ${G.moves} moves`}
@@ -55,6 +55,7 @@ function solPlay(deal,draw){leave();mode='sol';const dr=draw||S.solDraw||1;setTi
    #solw .slot{position:absolute;border:2px dashed rgba(255,255,255,.28);border-radius:9px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:20px}
    #solw .card{position:absolute;border-radius:9px;transition:left .18s ease,top .18s ease;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
    #solw .card.down{background:radial-gradient(circle at 50% 50%,#ff7cb6 0 18%,transparent 19%) 0 0/50% 33%,linear-gradient(135deg,#7a3fc0,#3a1a63);border:2px solid #ffc23c}
+   #solw .card.down.rcb{background:var(--rc-union)!important;border:1px solid #cfc7b5}#solw .card.up.rcpaper{position:absolute}
    #solw .card.up{background:linear-gradient(#fff,#fbf3ff);border:1.5px solid #d9c8ea}
    #solw .card b{position:absolute;left:5%;top:2%;font-size:1em;line-height:1;font-weight:700;display:flex;flex-direction:column;align-items:center}#solw .card b i{font-style:normal;font-size:.85em}
    #solw .card em{position:absolute;inset:30% 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;font-size:1.5em;line-height:1}
