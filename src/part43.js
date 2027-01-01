@@ -296,7 +296,11 @@ return {G,B,giants,cars,drones,update,render,resize,project,dispose,scene,cam,st
 
 /* ================= CITY CHAOS: host (loads Three.js, phone controls, HUD, modes) ================= */
 let CCLIB=null,CCR=null,CC=null;
-function ccLibs(){if(window.FML_CCLIBS)return window.FML_CCLIBS();if(!CCLIB)CCLIB=Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.min.js'),import('https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js')]).catch(e=>{CCLIB=null;throw e});return CCLIB}
+/* every WebGL renderer a game makes is remembered, so one that a game left behind (its canvas taken off the page) can be released when the game ends; phones allow only a few at a time */
+const CC_RENDERERS=new Set();
+function ccTrackRenderers(T){const R=T.WebGLRenderer;function Tracked(...a){const r=new R(...a);CC_RENDERERS.add(r);return r}Tracked.prototype=R.prototype;return Object.assign({},T,{WebGLRenderer:Tracked})}
+function ccReleaseRenderers(){CC_RENDERERS.forEach(r=>{const c=r.domElement;if(r===CCR||(c&&c.isConnected))return;try{r.dispose();r.forceContextLoss()}catch(e){}CC_RENDERERS.delete(r)})}
+function ccLibs(){if(window.FML_CCLIBS)return window.FML_CCLIBS();if(!CCLIB)CCLIB=Promise.all([import(new URL('vendor/three.module.min.js',document.baseURI).href),import(new URL('vendor/cannon-es.min.js',document.baseURI).href)]).then(([T,C])=>[ccTrackRenderers(T),C]).catch(e=>{CCLIB=null;throw e});return CCLIB}
 const CC_LV=[{n:'Downtown',b:6,t:150,seed:11},{n:'Harbor Row',b:8,t:150,seed:42},{n:'Midtown',b:9,t:140,seed:77},{n:'Uptown',b:10,t:135,seed:5},{n:'The Skyline',b:12,t:140,seed:903}];
 const CC_CSS=`#ccw{position:absolute;inset:0;z-index:6;pointer-events:none;color:#fff;font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none}
 #ccw .hud{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:space-between;align-items:flex-start}

@@ -11,7 +11,7 @@ function m1GoalCell(){if(!M1)return null;const f=M1.flags,r=M1.room,inv=M1.inv,O
 function m1G3Build(THREE){
  const wrap=$('stageWrap');let cv=$('m1g3');if(!cv){cv=document.createElement('canvas');cv.id='m1g3';wrap.insertBefore(cv,$('m1c'))}cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block';
  const R=window.FML_CCRENDER?window.FML_CCRENDER(THREE):new THREE.WebGLRenderer({canvas:cv,antialias:true});if(!window.FML_CCRENDER){R.toneMapping=THREE.ACESFilmicToneMapping;R.outputColorSpace=THREE.SRGBColorSpace}
- R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
  const P=38*Math.PI/180,SP=Math.sin(P),CP=Math.cos(P);
  const scene=new THREE.Scene();const cam=new THREE.OrthographicCamera(0,360,0,-520,1,6000);cam.rotation.x=-P;cam.position.set(0,3000*SP,3000*CP);
  const wg=new THREE.Group();scene.add(wg);

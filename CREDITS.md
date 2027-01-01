@@ -1,0 +1,28 @@
+# Credits and licenses
+
+Everything the game ships with, where it comes from, and its license. Add a line here for every new font, model, texture, sound or track.
+
+## Code libraries (bundled in `vendor/`, rebuilt with `vendor/build-vendor.sh`)
+
+| What | Version | Source | License | File |
+|---|---|---|---|---|
+| three.js (3D engine), with its RoomEnvironment add-on | 0.187.0, pinned (0.188.0 turned the lake water grey) | npm `three` | MIT | `vendor/three.module.min.js`, license in `vendor/LICENSE-three.txt` |
+| cannon-es (physics) | 0.20.0 | npm `cannon-es` | MIT | `vendor/cannon-es.min.js`, license in `vendor/LICENSE-cannon-es.txt` |
+
+## Fonts
+
+| What | Source | License | File |
+|---|---|---|---|
+| Fredoka, weights 500, 600 and 700, Latin | npm `@fontsource/fredoka` (The Fredoka Project Authors) | SIL Open Font License 1.1 | `vendor/fonts/`, license in `vendor/fonts/OFL-Fredoka.txt` |
+
+## Characters, scenes and textures
+
+All characters (the shared cast in `src/part91.js`), rooms, props and textures are made in code by the game itself. No outside models or images are used.
+
+## Music and sound
+
+All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`). No recordings, samples or outside tracks are used.
+
+## Photos
+
+`img/kat.jpg`, `img/will.jpg` and `img/us.jpg` are the owners' own photos.
