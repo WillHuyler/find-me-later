@@ -1,7 +1,7 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync('/home/user/fml/index.html','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Could not load|fonts.googleapis|Not implemented|stylesheet/i.test(e.message))errors.push('jsdomError '+e.message)});vc.on('error',e=>errors.push('console.error '+e));
-const IMG={};for(const n of ['kat','will','us'])IMG[n]='data:image/jpeg;base64,'+fs.readFileSync('/home/user/fml/img/'+n+'.jpg').toString('base64');
+const IMG={};for(const n of ['kat','will','us'])IMG[n]='data:image/jpeg;base64,'+fs.readFileSync((require('path').join(__dirname,'..','img')+'/')+n+'.jpg').toString('base64');
 fs.mkdirSync('snaps',{recursive:true});
 const ALLW=process.argv[2]==='finale'?{culinary:{beat:0,done:true},road:{beat:0,done:true},ridic:{beat:0,done:true},build:{beat:0,done:true},cinema:{beat:0,done:true},voyager:{beat:0,done:true},family:{beat:0,done:true}}:{};
 const MOM=process.argv[2]==='finale'?{eggs:{at:1},couch:{at:2},longdrive:{at:3},laugh:{at:4},table:{at:5},stargaze:{at:6}}:{};

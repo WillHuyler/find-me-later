@@ -1,4 +1,4 @@
-const T=require('/home/user/gltest/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
+const T=require('./gl/tscene.js');T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;
 const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
  .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,null]);w.FML_CCRENDER=()=>T.renderer;w.FML_TESTSPEED=1;");
 eval(src+`(async()=>{await until(()=>W.FML&&W.FML.S);const F=W.FML;F.m3Play(9);await until(()=>F.loop.api.G3()&&F.loop.api.G3().g3,{max:5000});const G=F.loop.api.G3();let f=0;const snap=async n=>{for(let i=0;i<n;i++){await sleep(55);T.save('m3fr/f'+String(f++).padStart(4,'0')+'.png')}};

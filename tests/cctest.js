@@ -1,5 +1,5 @@
 // City Chaos inside the real game page: local Three.js + headless WebGL in place of the CDN and the phone's GPU
-const T=require('/home/user/gltest/tscene.js');const CANNON=require('/home/user/gltest/node_modules/cannon-es');
+const T=require('./gl/tscene.js');const CANNON=require('cannon-es');
 T.renderer.toneMapping=T.THREE.ACESFilmicToneMapping;T.renderer.outputColorSpace=T.THREE.SRGBColorSpace;T.renderer.shadowMap.enabled=true;
 const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0]
  .replace("w.Element.prototype.scrollIntoView=function(){};","w.Element.prototype.scrollIntoView=function(){};for(const k of ['Uint8Array','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','Float32Array','Float64Array','Uint8ClampedArray','ArrayBuffer','DataView'])w[k]=global[k];w.FML_CCLIBS=()=>Promise.resolve([T.THREE,CANNON]);w.FML_CCRENDER=()=>T.renderer;const gb=w.Element.prototype.getBoundingClientRect;w.Element.prototype.getBoundingClientRect=function(){if(this.id==='stageWrap')return {left:0,top:0,width:VW,height:VH};return gb.call(this)};");
