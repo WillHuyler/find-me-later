@@ -1,0 +1,16 @@
+const L=require('./lib.js');const OUT=__dirname+'/out';const W=+process.argv[2]||390,H=+process.argv[3]||844;
+(async()=>{const q=await L.start({url:process.env.FML_URL||'http://127.0.0.1:8765/index.html',w:W,h:H});const {p,tap,ev,waitLoad,res}=q;const shot=n=>p.screenshot({path:OUT+'/'+n+'.png'});
+const waitFor=async(fn,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await ev(fn))return true;await L.sleep(250)}return false};
+try{await L.sleep(2500);try{await tap('text=Skip')}catch(e){}await L.sleep(800);await ev(()=>window.FML.GREG.molly.start());await waitLoad();await q.tapXY(W/2,H/2,900);
+ const tile=await ev(()=>!!document.querySelector('.mwtile[data-g="express"]'));res('the Friendship Express has its own door on the Wonderland home',tile);
+ await tap('.mwtile[data-g="express"]',{wait:800});const nb=await ev(()=>document.querySelectorAll('#mcard [data-t]').length);res('the station board offers the other six lands',nb===6,nb+' lands');
+ await tap('#mcard [data-t="3"]');await waitLoad();await L.sleep(1000);await shot('x00_ready');
+ await tap('#exGo',{wait:600});const st=await ev(()=>window.FML.loop.api.game().G.state);res('All aboard starts the train',st==='ride',st);
+ let stars=0,waves=0,tun=0;const t0=Date.now();while(Date.now()-t0<60000){const s=await ev(()=>{const g=window.FML.loop.api.game();const sr=document.getElementById('stageWrap').getBoundingClientRect();const b=g.G.balloons.filter(b=>!b.got).map(b=>{const r=g.project(b.g);return [r[0]+sr.left,r[1]+sr.top]}).filter(r=>r[0]>20&&r[0]<g.G.VW-20&&r[1]>200&&r[1]<g.G.VH-40);const near=g.G.friends.some(f=>!f.still&&!f.waved&&Math.abs(f.x-g.G.x)<10);return {state:g.G.state,b,near,tun:g.G.tunnels.filter(t=>t.done).length}});tun=s.tun;if(s.state!=='ride')break;if(s.b.length)await q.tapXY(s.b[0][0],s.b[0][1],60);if(s.near){await tap('#exWh',{wait:100})}if(Date.now()-t0>5000&&Date.now()-t0<5600)await shot('x01_ride');await L.sleep(150)}
+ const r=await ev(()=>{const G=window.FML.loop.api.game().G;return {stars:G.stars,waves:G.waves,state:G.state}});
+ res('tapping star balloons from the moving train catches them',r.stars>=3,r.stars+' stars');res('tooting the whistle makes friends by the track wave back',r.waves>=2,r.waves+' friends');res('the train passes through rainbow tunnels between lands',tun>=1,tun+' tunnels');res('the train stops at the chosen land',r.state==='arrived',r.state);
+ await L.sleep(800);await shot('x02_arrive');const cele=await ev(()=>{const c=document.querySelector('.mwcele');return c?c.innerText:''});res('arriving celebrates with the stars, friends and a sticker',/Friendship Village/.test(cele)&&/sticker/i.test(cele),cele.replace(/\n/g,' / ').slice(0,100));
+ await tap('.mwcele [data-b="off"]');await waitLoad();await L.sleep(800);const sub=await ev(()=>document.body.innerText.includes('Friendship Village'));res('Step off and explore opens that land',sub);
+ const from=await ev(()=>{const s=JSON.parse(localStorage.getItem('fml.adventures.v2')||'{}');return ((s.arc||{}).molly||{}).train});res('the next ride starts from where the train stopped',from&&from.from===3,JSON.stringify(from));
+}catch(e){console.log('ERR',e.message);await shot('x_err')}
+const errs=q.logs.filter(l=>!/AudioContext|GPU stall|GL Driver/.test(l));res('no console or WebGL errors',errs.length===0,errs.slice(0,3).join(' | '));await q.b.close()})()

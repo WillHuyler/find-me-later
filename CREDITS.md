@@ -21,7 +21,7 @@ All characters (the shared cast in `src/part91.js`), rooms, props and textures a
 
 ## Music and sound
 
-All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`). No recordings, samples or outside tracks are used.
+All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`, and Molly's Wonderland themes and place sounds in `src/part98.js`). No recordings, samples or outside tracks are used.
 
 ## Photos
 

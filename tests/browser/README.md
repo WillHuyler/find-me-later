@@ -7,6 +7,15 @@ Serve the game first: `python3 -m http.server 8765` from the repository root, th
 - `node molly-wardrobe.js 390 844` (and `844 390` for landscape): the boutique turntable keeps all 13 characters upright, turn and face-me buttons, drag and pinch, nothing over the face, item pictures and the worn-item tick.
 - `node molly-explore.js 390 844`: every land has named places and friend name tags, the arrow points to a friend, the map lists every friend, and Go walks there and opens the chat. `AREAS=village,otter` limits the lands.
 - `node molly-outfit-gallery.js`: renders every character in every outfit into `out/gallery_outfits.png` to look at by eye.
+- `node molly-bake.js`: the bakery: tap the jars, stir, bake, pipe frosting with a finger, toppings and the celebration.
+- `node molly-runway.js 390 844`: the Royal Fashion Show: five themed runways, walk, six poses, the finale and the judges.
+- `node molly-daycare.js`: Baby Otter Daycare: every baby fed, bathed, played with and tucked in.
+- `node molly-palace.js 390 844`: the Mermaid Palace: swim to all twelve pearls, meet both dolphins, decorate the throne room, and it is all still there after leaving.
+- `node molly-hotel.js 390 844` (and `844 390`): the Flamingo Hotel: bell, four check-ins, six wishes, room styles, the pool party and the sticker.
+- `node molly-express.js 390 844`: the Friendship Express: pick a land, catch star balloons, toot to friends, rainbow tunnels, arrive and step off.
+- `node molly-dreamhouse.js 390 844` (and `844 390`): Molly's Dream House: drag from the tray, drag to move, Undo, Turn, and saving.
+- `node molly-sound.js`: each part of Wonderland plays its own theme and place sound, music really makes sound, the four volume sliders and Quiet play.
 - `node molly-repro.js`: the original problems, for comparing before and after.
 
 Environment: `PW_PLAYWRIGHT` (path to playwright), `PW_CHROMIUM_DIR` (folder holding @sparticuz/chromium), `FML_URL`. three and cannon-es are served from the devDependencies.
+- `node all-games-open.js`: opens every game in the arcade from its picker and its first level, and fails on any error or blank screen.
