@@ -70,7 +70,7 @@ let KIT_AMB_NOW=null;
 function kitAmbience(place){const K=kitAudio();if(KIT_AMB_NOW){const A=KIT_AMB_NOW;KIT_AMB_NOW=null;clearTimeout(A.timer);if(A.src&&K){try{A.g.gain.setTargetAtTime(0,K.ctx.currentTime,.4);setTimeout(()=>{try{A.src.stop()}catch(e){}},1500)}catch(e){}}}
  if(!place||!K||TEST)return;const D=KIT_AMB[place];if(!D)return;const A={place};KIT_AMB_NOW=A;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const sr=K.ctx.sampleRate;
  const start=b=>{if(KIT_AMB_NOW!==A)return;const src=K.ctx.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=.25;src.loopEnd=b.duration-.25;const g=K.ctx.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,K.ctx.currentTime,.8);src.connect(g).connect(K.bus.amb);src.start();A.src=src;A.g=g;
-  const ev=()=>{if(KIT_AMB_NOW!==A)return;const [nm,v]=D.events[Math.floor(Math.random()*D.events.length)];kitSfx(nm,{v:v*(.6+Math.random()*.6),pan:Math.random()*1.6-.8,bus:'amb',rate:.9+Math.random()*.2});A.timer=setTimeout(ev,(D.every[0]+Math.random()*(D.every[1]-D.every[0]))*1000)};A.timer=setTimeout(ev,1500)};
+  const ev=()=>{if(KIT_AMB_NOW!==A||!D.events||!D.events.length)return;const [nm,v]=D.events[Math.floor(Math.random()*D.events.length)];kitSfx(nm,{v:v*(.6+Math.random()*.6),pan:Math.random()*1.6-.8,bus:'amb',rate:.9+Math.random()*.2});A.timer=setTimeout(ev,(D.every[0]+Math.random()*(D.every[1]-D.every[0]))*1000)};A.timer=setTimeout(ev,1500)};
  if(K.buf['amb_'+place])return start(K.buf['amb_'+place]);if(!OC)return;const x=new OC(1,Math.ceil(sr*D.len),sr);D.make(x,kitRng(99));x.startRendering().then(b=>{K.buf['amb_'+place]=b;start(b)}).catch(()=>{})}
 /* ---- music: matching layers that fade in and out in time ---- */
 const KIT_THEMES={
@@ -97,9 +97,9 @@ function kitMusic(theme){const K=kitAudio();if(KIT_MUS){const M=KIT_MUS;KIT_MUS=
  const sched=()=>{if(KIT_MUS!==M)return;while(M.next<x.currentTime+.35){const s=M.step,bar=Math.floor(s/8)%T.bars,i=s%8,t=M.next+(i%2?eighth*.16:0)/* a little swing */;const intro=s<16;
    if(i===0||i===4){const ch=T.chords[bar];ch.forEach((c,j)=>ep(T.key+c-12+(j>1?12:0),t+j*.012,beat*1.9,.035,M.layer.keys))}
    if(!intro&&i%2===0)bs(T.key-24+T.bass[bar][i/2],t,eighth*1.8,.16);
-   if(!intro){brush(t,i%2?.025:.04,i===2||i===6);if(i===0)kick(t,.12)}
-   if(s>=32&&i%2===0){const m=T.mel[bar][i/2];if(m){M.layer.lead.gain.value=1;ep(T.key+m,t,beat*.9,.045,M.layer.lead)}}
-   if(i%2===0){const tn=T.tense[bar%2][i/2];pl(T.key+tn,t,.04)}
+   if(!intro&&T.drums!==false){brush(t,i%2?.025:.04,i===2||i===6);if(i===0)kick(t,.12)}
+   if(s>=(T.soft?16:32)&&i%2===0){const m=T.mel[bar][i/2];if(m){M.layer.lead.gain.value=1;ep(T.key+m,t,beat*.9,.045,M.layer.lead)}}
+   if(i%2===0&&T.tense){const tn=T.tense[bar%2][i/2];pl(T.key+tn,t,.04)}
    M.step++;M.next+=eighth}};
  sched();M.iv=setInterval(sched,90)}
 function kitMusicLayer(name,on){const K=kitAudio();if(!K||!KIT_MUS||!KIT_MUS.layer[name])return;KIT_MUS.layer[name].gain.setTargetAtTime(on?1:0,K.ctx.currentTime,.6)}
