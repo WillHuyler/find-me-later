@@ -98,7 +98,7 @@ async function gardenPlay(lv){lv=Math.max(1,Math.min(GD_LV.length,lv||1));const 
  const pops=[];let last=performance.now(),acc=0,raf=0,ended=false,ordKey='';
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}GD=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,step:dt=>{game.update(dt);game.render();ordKey=gdHud(game,w,pops,dt,endless,ordKey)}}};const myLoop=loop;window.addEventListener('resize',sz);
  if(!S.tut.garden){S.tut.garden=1;save();setTimeout(()=>{if(loop===myLoop)gdHowTo(true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   acc+=dt;let n=0;while(acc>=1/60&&n<4){game.update(1/60);acc-=1/60;n++}game.render();ordKey=gdHud(game,w,pops,dt,endless,ordKey);
   for(const ev of game.G.events.splice(0)){gdSnd(ev);if(ev.type==='end'&&!ended){ended=true;setTimeout(()=>gdEnd(lv,game),900)}}};
  raf=requestAnimationFrame(step)}

@@ -47,7 +47,7 @@ function r29G3Build(THREE){const wrap=$('stageWrap');let cv=$('r2g3');if(!cv){cv
  let rain=null,rp=null;if(R2.weather==='rain'){const RN=500;const g=new THREE.BufferGeometry();rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(Math.random()-.5)*20,y=Math.random()*12,z=-Math.random()*40;rp.set([x,y,z,x-.05,y-.5,z],i*6)}g.setAttribute('position',new THREE.BufferAttribute(rp,3));rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#dfe8f2',transparent:true,opacity:.45}));scene.add(rain)}
  const K=.06;let W=0,H=0;const layout=()=>{const r=wrap.getBoundingClientRect();const nW=Math.max(50,r.width),nH=Math.max(50,r.height);if(nW===W&&nH===H)return;W=nW;H=nH;R.setSize(W,H,false);cam.aspect=W/H;cam.fov=H/W>1.5?68:56;cam.updateProjectionMatrix()};
  let last=performance.now(),bump=0,lastHits=R2.hits;
- const api={render:now=>{layout();const dt=Math.min(.05,(now-last)/1000)||.016;last=now;const t=now/1000;const Hh=R2.H||520,cy=Hh-110;const D=R2.dist*10*K;
+ const api={render:now=>{layout();const dt=Math.max(0,Math.min(.05,(now-last)/1000))||.016;last=now;const t=now/1000;const Hh=R2.H||520,cy=Hh-110;const D=R2.dist*10*K;
    roadT.offset.y=(D/10)%1;grassT.offset.y=(D/4)%1;
    const ln=l=>(l-1)*2.2;
    // objects

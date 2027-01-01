@@ -50,7 +50,7 @@ function pourG3Build(THREE){const scene=new THREE.Scene();scene.background=new T
  const ringG=new THREE.RingGeometry(16,22,36);const rings=[];
  function layout(){const W=STAGE.clientWidth||$('stageWrap').clientWidth||360,H=STAGE.clientHeight||$('stageWrap').clientHeight||520;const k=W+'x'+H;if(k===key2)return;key2=k;PRR.setPixelRatio(Math.min(2,window.devicePixelRatio||1));PRR.setSize(W,H,false);const sc=Math.min(W/360,H/480),ox=(W-360*sc)/2,oy=(H-480*sc)/2;cam.left=-ox/sc;cam.right=(W-ox)/sc;cam.top=oy/sc;cam.bottom=-(H-oy)/sc;cam.updateProjectionMatrix()}
  let last=performance.now();
- function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='pour'){stop();return}layout();const dt=Math.min(.05,(now-last)/1000);last=now;const tt=now/1000;
+ function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='pour'){stop();return}layout();const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const tt=now/1000;
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const k=Math.min(1,a.t/.32);const e=1-Math.pow(1-k,3);a.m.position.lerpVectors(a.from,a.to,e);a.m.rotation.z=Math.sin(k*Math.PI)*.15;if(k>=1){a.m.rotation.z=0;if(a.merged){const r=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:'#ffc23c',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));r.position.copy(a.to);r.position.z=40;scene.add(r);rings.push({r,t:0})}anims.splice(i,1)}}
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;r.r.scale.setScalar(1+r.t*4);r.r.material.opacity=Math.max(0,1-r.t*2.5);if(r.t>.4){scene.remove(r.r);r.r.material.dispose();rings.splice(i,1)}}
   if(curM)curM.rotation.y=Math.sin(tt*1.5)*.3;pink.intensity=1.4+Math.sin(tt*2)*.35;

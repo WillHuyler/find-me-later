@@ -40,7 +40,7 @@ function mcG3Build(THREE){const wrap=$('stageWrap');let cv=$('mcg3');if(!cv){cv=
    // fit the hit line to the full width so screen thirds line up with the lanes
    const d=Math.hypot(2.7,4.4);cam.fov=Math.max(40,Math.min(84,2*Math.atan(2.05/(d*cam.aspect))*180/Math.PI));cam.updateProjectionMatrix()};
  let last=performance.now();const seenFb=new WeakSet();
- const api={render:now=>{layout();const dt=Math.min(.05,(now-last)/1000)||.016;last=now;const t=now/1000;
+ const api={render:now=>{layout();const dt=Math.max(0,Math.min(.05,(now-last)/1000))||.016;last=now;const t=now/1000;
    let gi=0;for(const nt of MC.notes){const z=-(nt.t-MC.t)*SPEED;if(nt.h>0){if(!nt._b){nt._b=1;burst(LX[nt.lane])}continue}if(z<-33||z>3)continue;const m=gem(gi++);m.visible=true;m.material=nt.h<0?missM:gemM[nt.lane];m.position.set(LX[nt.lane],.14+(nt.h<0?0:Math.sin(t*6+nt.t)*.03),z);m.rotation.y=t*2}
    for(let i=gi;i<pool.length;i++)pool[i].visible=false;
    const off=((MC.t/MC.beat)%1+1)%1;beats.forEach((b,i)=>{b.position.z=-(i-off)*MC.beat*SPEED;b.visible=b.position.z<0.5&&b.position.z>-33});

@@ -41,7 +41,7 @@ function fixG3Build(THREE,L,tray){const scene=new THREE.Scene();scene.background
   // toolboxes and tray
   boxes.forEach((B,k)=>{const b=s.act[k];B.b.material=b?boxM[b.c]:emptyM;B.slots.forEach((sl,j)=>{sl.material=b&&j<b.n?slotFull:slotEmpty;sl.visible=!!b})});
   traySlots.forEach((sl,j)=>{const c=s.tray[j];sl.material=c?scM[c]:slotEmpty})}
- function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='fix'){stop();return}layout();const dt=Math.min(.05,(now-last)/1000);last=now;const tt=now/1000;
+ function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);if(mode!=='fix'){stop();return}layout();const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const tt=now/1000;
   screws.forEach((o,i)=>{if(o.fly){o.fly.t+=dt;const k=Math.min(1,o.fly.t/.6);const lift=Math.min(1,k*3);o.g.rotation.z+=dt*30*(1-k*.5);const a=o.base,b=o.fly.to;const e=k<.33?0:(k-.33)/.67;o.g.position.set(a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.z+lift*30+Math.sin(e*Math.PI)*60);o.g.scale.setScalar(1-e*.3);if(k>=1){o.fly=null;o.g.visible=false}}else if(!o.gone){const free=st&&!fxCovered(L,st,i);o.g.rotation.z=free?Math.sin(tt*2+i)*.06:0}});
   if(hi>=0&&screws[hi]&&!screws[hi].gone){glow.visible=true;const p=screws[hi].g.position;glow.position.set(p.x,p.y,p.z+8);glowM.opacity=.5+.4*Math.sin(tt*8)}else glow.visible=false;
   plates.forEach((o,pi)=>{if(o.fall>0){o.fall+=dt;const k=o.fall;o.grp.position.y=-k*k*900;o.grp.position.z=pi*16+k*80;o.grp.rotation.z=k*(pi%2?.9:-.9);o.m.material.opacity=Math.max(0,1-k*1.6);o.sh.material.opacity=Math.max(0,.28-k);if(k>1){o.fall=0;o.grp.visible=false}}

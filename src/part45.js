@@ -130,7 +130,7 @@ async function sh3Play(n){n=Math.max(1,Math.min(11,n||1));leave();mode='shoot';c
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});SH3=null;const x=$('s3w');if(x)x.remove();const c=$('s3v');if(c)c.style.display='none'},
   api:{SH:()=>st,clear:()=>{st.foes.forEach(f=>{f.alive=false;f.mesh.visible=false});if(boss)st.bossHP=0},hit:()=>hurt(players[0])}};const myLoop=loop;
  // ---------- render ----------
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   acc+=dt;let k=0;while(acc>=DT&&k<12){stepSim();acc-=DT;k++}
   const tt=now/1000;sky.material.uniforms.t.value=tt;dome.material.uniforms.hit.value=st.hurt;stars.position.y=-(tt*1.2%20);
   players.forEach((p,i)=>{p.ship.position.set(p.x,p.y,0);const lean=(p.x-(p.px==null?p.x:p.px))/Math.max(.001,dt);p.px=p.x;p.ship.rotation.y=THREE.MathUtils.lerp(p.ship.rotation.y,Math.max(-.6,Math.min(.6,-lean*.04)),.2);p.ship.visible=!(p.inv>0&&Math.floor(tt*14)%2===0);const fl=p.ship.userData.flame;fl.scale.setScalar(.85+Math.sin(tt*40+i)*.15);p.ship.userData.shield.material.opacity=st.shield>0?.25+.1*Math.sin(tt*8):0});

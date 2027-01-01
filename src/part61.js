@@ -28,7 +28,7 @@ function terraG3Build(THREE){const wrap=$('stageWrap');let cv=$('tpg3');if(!cv){
  let tx=TP.x,ty=TP.y,face=0,glide=0;terr.position.copy(P(tx,ty));
  let W=0,H=0;const layout=()=>{const r=wrap.getBoundingClientRect();const nW=Math.max(50,r.width),nH=Math.max(50,r.height);if(nW===W&&nH===H)return;W=nW;H=nH;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
  let raf=0,last=performance.now(),dead=false;
- const step=now=>{if(dead)return;if(mode!=='terra'||TP!==me){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;layout();
+ const step=now=>{if(dead)return;if(mode!=='terra'||TP!==me){api.dispose();return}raf=requestAnimationFrame(step);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const t=now/1000;layout();
   // fit the board: pull back far enough for both width and depth
   const need=Math.max(h*.9+1.6,(w+1.4)/cam.aspect*.95);const d=need/2/Math.tan(cam.fov*Math.PI/360)*1.05;cam.position.set(0,d*.82,d*.62);cam.lookAt(0,-.2,.2);
   const k=1-Math.exp(-dt*(TEST?400:22));const dx=TP.x-tx,dy=TP.y-ty;if(Math.abs(dx)+Math.abs(dy)>.001){face=Math.atan2(dx,-dy);glide=1}tx+=dx*k;ty+=dy*k;const p=P(tx,ty);terr.position.set(p.x,.06,p.z);terr.rotation.y+=(((-face-terr.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*Math.min(1,dt*14);

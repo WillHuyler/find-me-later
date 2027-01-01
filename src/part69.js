@@ -145,7 +145,7 @@ async function gulfPlay(lv){lv=Math.max(1,Math.min(GR_LV.length,lv||1));const L=
  const pops=[];let last=performance.now(),acc=0,raf=0,ended=false;
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',kd);window.removeEventListener('resize',sz);try{game.dispose()}catch(e){}GULF=null;const x=$('ccw');if(x)x.remove();const c=$('ccv');if(c)c.style.display='none'},api:{game:()=>game,step:(dt,i1,i2)=>{game.update(dt,[i1||{},i2||{}]);game.render();grHud(game,w,pops,dt,L,endless)}}};const myLoop=loop;
  if(!S.tut.gulf){S.tut.gulf=1;save();setTimeout(()=>{if(loop===myLoop)grHowTo(team,true)},350)}
- const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.min(.05,(now-last)/1000);last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
+ const step=now=>{if(myLoop.stop)return;raf=requestAnimationFrame(step);const dt=TEST?0:Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(document.getElementById('modal')?.classList.contains('on')||document.hidden)return;
   const kx=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),ky=(K.ArrowUp||K.KeyW?1:0)-(K.ArrowDown||K.KeyS?1:0);
   const i1={x:p1.x||kx,y:p1.y||ky,ball:p1.ball,ballHeld:p1.ballHeld,oil:p1.oil,smoke:p1.smoke},i2={ball:p2.ball,ballHeld:p2.ballHeld,oil:p2.oil,smoke:p2.smoke};p1.ball=p1.oil=p1.smoke=p2.ball=p2.oil=p2.smoke=false;
   acc+=dt;let n=0;while(acc>=1/60&&n<4){game.update(1/60,[i1,i2]);i1.ball=i1.oil=i1.smoke=i2.ball=i2.oil=i2.smoke=false;acc-=1/60;n++}game.render();grHud(game,w,pops,dt,L,endless);

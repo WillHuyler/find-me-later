@@ -16,7 +16,7 @@ async function laneGame(o){
   let sx=null;const ts=e=>{sx=e.clientX};const te=e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>24)(d<0?sim.left:sim.right)();else{const r=STAGE.getBoundingClientRect();(e.clientX<r.left+r.width/2?sim.left:sim.right)()}sx=null};
   STAGE.addEventListener('pointerdown',ts);STAGE.addEventListener('pointerup',te);const tok=sceneToken;
   await new Promise(res=>{const L={stop:false,sim,cleanup:()=>{window.removeEventListener('keydown',kh);STAGE.removeEventListener('pointerdown',ts);STAGE.removeEventListener('pointerup',te)}};loop=L;let last=null,lq='';
-    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;const dt=TEST?.05:Math.min(.05,(now-last)/1000);last=now;const fin=sim.tick(dt);draw();const f=$('fr');if(f)f.textContent=got;const q=$('quip');if(q&&quip!==lq){q.textContent=quip;lq=quip}if(fin){res();return}requestAnimationFrame(fr)};requestAnimationFrame(fr)});
+    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;const dt=TEST?.05:Math.max(0,Math.min(.05,(now-last)/1000));last=now;const fin=sim.tick(dt);draw();const f=$('fr');if(f)f.textContent=got;const q=$('quip');if(q&&quip!==lq){q.textContent=quip;lq=quip}if(fin){res();return}requestAnimationFrame(fr)};requestAnimationFrame(fr)});
   loop&&loop.cleanup&&loop.cleanup();loop=null;goal(null);return {got,bumps}}
 // tap the numbered stars in order
 function connectStars(pts,bg,shapeName){return new Promise(done=>{let k=0;

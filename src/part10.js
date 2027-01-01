@@ -37,7 +37,7 @@ async function drive(leg){S.road=S.road||{};
   STAGE.addEventListener('pointerdown',ts);STAGE.addEventListener('pointerup',te);
   const tok=sceneToken;
   await new Promise(res=>{const L={stop:false,sim,cleanup:()=>{window.removeEventListener('keydown',kh);STAGE.removeEventListener('pointerdown',ts);STAGE.removeEventListener('pointerup',te)}};loop=L;let last=null,lq='';
-    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;const dt=TEST?.05:Math.min(.05,(now-last)/1000);last=now;const fin=sim.tick(dt);draw();const f=$('fr');if(f)f.textContent=notes;const q=$('quip');if(q&&quip!==lq){q.textContent=quip;lq=quip}if(fin){res();return}requestAnimationFrame(fr)};requestAnimationFrame(fr)});
+    const fr=now=>{if(L.stop||!alive(tok))return;if(last===null)last=now;const dt=TEST?.05:Math.max(0,Math.min(.05,(now-last)/1000));last=now;const fin=sim.tick(dt);draw();const f=$('fr');if(f)f.textContent=notes;const q=$('quip');if(q&&quip!==lq){q.textContent=quip;lq=quip}if(fin){res();return}requestAnimationFrame(fr)};requestAnimationFrame(fr)});
   loop&&loop.cleanup&&loop.cleanup();loop=null;S.fails.roadbumps=(S.fails.roadbumps||0)+bumps;S.road.notes=(S.road.notes||0)+notes;save();
 }
 async function stopChoice(leg,a,b){S.road=S.road||{};const v=await choose(`Leg ${leg}: where do we stop?`,[{t:a.n,s:a.s,v:a.id,c:'y'},{t:b.n,s:b.s,v:b.id,c:'t'}]);S.road['leg'+leg]=v;save();return v}
@@ -87,7 +87,7 @@ async function roadArrive(){S.road=S.road||{};
   panel(`<div class="hintline">Tap when the car lines up with the yellow spot.</div><button class="btn y" id="land" style="width:100%;min-height:68px">Park it, Will!</button>`);
   const tok=sceneToken;
   const q=await new Promise(res=>{const L={stop:false};loop=L;let last=null;const press=()=>{if(done)return;done=true;const d=Math.abs(x-180),k=S.relaxed?1.8:1;res(d<14*k?'perfect':d<40*k?'good':'rough')};L.press=press;$('land').onclick=press;
-    const fr=now=>{if(L.stop||!alive(tok)||done)return;if(last===null)last=now;const dt=TEST?.05:Math.min(.05,(now-last)/1000);last=now;tm+=dt;x=180+52*Math.sin(tm*sp);draw();requestAnimationFrame(fr)};requestAnimationFrame(fr)});
+    const fr=now=>{if(L.stop||!alive(tok)||done)return;if(last===null)last=now;const dt=TEST?.05:Math.max(0,Math.min(.05,(now-last)/1000));last=now;tm+=dt;x=180+52*Math.sin(tm*sp);draw();requestAnimationFrame(fr)};requestAnimationFrame(fr)});
   loop=null;S.road.park=q;save();sfx.win();
   await talk(q==='perfect'?[['narr','Clean. Perfect. In one go.'],['will','I. Did. It.'],['kat','I am so proud of you. Genuinely. That was beautiful.']]:q==='good'?[['narr','Mostly in the spot.'],['will','That counts. That absolutely counts.'],['kat','It counts.']]:[['narr','The car is in the spot. Somewhat. At an angle.'],['will','This is going on a movie poster.'],['kat','It is already on a movie poster.']]);
   stage(roadBG({sky:'#3a1a63',sunY:-40,hill:'#2b1a3d',ground:'#4b3b5e',extra:`<g transform="translate(290 250)"><rect x="-26" y="-60" width="52" height="60" fill="#ff4f9a"/><text y="-32" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">GAS</text></g>${curatorFig(290,440,.85)}`+carSVG(140,420,1)}));
