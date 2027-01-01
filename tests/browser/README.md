@@ -31,3 +31,4 @@ Environment: `PW_PLAYWRIGHT` (path to playwright), `PW_CHROMIUM_DIR` (folder hol
 - `node solitaire-old-save.js`: makes a save on the live game (serve main on port 8766, or set MAIN_URL), opens this version with it, and checks wins and adventure stars carry over.
 
 - `solitaire.js` also checks that cards use the printed-card look and that an old save moves once to the Union Hall back.
+- `legacy-room.js` opens The Legacy Card Room and checks the Macmillan Legacy Room, the Legacy deck and Continue.
