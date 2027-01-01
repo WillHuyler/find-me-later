@@ -272,7 +272,7 @@ BT.Game.prototype.updateActivities = function (dt) {
     const d = p.d; d.tail.rotation.y = Math.sin(t * 9 + p.i) * 0.6;
     if (p.id === follow && !P.car && !G.inside) {
       const bx = P.x - Math.sin(P.ry) * 1.3, bz = P.z - Math.cos(P.ry) * 1.3, dd = Math.hypot(bx - p.x, bz - p.z);
-      if (dd > 30) { p.x = bx; p.z = bz; } else if (dd > 0.4) { const sp = Math.min(dd * 4, 14) * dt; p.x += (bx - p.x) / dd * sp; p.z += (bz - p.z) / dd * sp; d.root.rotation.y = Math.atan2(bx - p.x, bz - p.z); }
+      if (dd > 30) { p.x = bx; p.z = bz; } else if (dd > 0.4) { const sp = Math.min(dd * 5, 18) * dt; p.x += (bx - p.x) / dd * sp; p.z += (bz - p.z) / dd * sp; d.root.rotation.y = Math.atan2(bx - p.x, bz - p.z); }
       p.y = W.groundAt(p.x, p.z, P.y + 0.5); d.root.visible = true;
     } else if (s.pets.rescued[p.id]) {
       const a = k++ * 1.1; p.x = A.pen.x + Math.cos(a) * 2; p.z = A.pen.z + Math.sin(a) * 1.4; p.y = W.groundAt(p.x, p.z, 2); d.root.rotation.y = a + t * 0.2; d.root.visible = !G.inside;
