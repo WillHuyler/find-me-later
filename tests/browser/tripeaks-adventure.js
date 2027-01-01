@@ -6,7 +6,7 @@ await sleep(2500);await ev(()=>{const e=document.getElementById('obgIntro');if(e
 // every hand in the chapter is proved winnable by the solver, with the same best deck count the goals use
 const proof=await ev(()=>window.FML_SOL.SC_CAMP[0].deals.map(([seed,left])=>{const r=window.FML_SOL.scTPSolve(seed,6e5);return {seed,ok:r.win&&r.complete&&r.left===left,left:r.left}}));
 ok('all 20 hands in chapter one are proved winnable, with the star goals inside what is possible',proof.length===20&&proof.every(x=>x.ok),proof.filter(x=>!x.ok));
-await ev(()=>window.FML.GREG.solc.pick());await sleep(600);await tap('#scCampB');await sleep(700);
+await ev(()=>window.FML.GREG.solc.pick());await sleep(600);await tap('#scCampB');await sleep(700);await tap('[data-chap="0"]');await sleep(700);
 const ch=await ev(()=>({n:document.querySelectorAll('[data-cl]').length,art:!!document.getElementById('sccArt'),next:document.querySelector('[data-cl].next')&&document.querySelector('[data-cl].next').dataset.cl}));
 ok('the chapter screen shows 20 hands, the sunset picture and where to start',ch.n===20&&ch.art&&ch.next==='0',ch);
 await p.screenshot({path:OUT+'/camp_ch.png'});
@@ -21,7 +21,7 @@ const path=await ev(()=>window.FML_SOL.scTPSolve(window.FML_SOL.SC_CAMP[0].deals
 let tapped=0;for(const step of path){if(step<0){const sid=await ev(()=>{const s=window.FML.loop.api.P.stock.cards;return s[s.length-1].id});await tap(`#scw .ck[data-id="${sid}"]`,{wait:60})}else{const cid=await ev(i=>window.FML.loop.api.P.lay.cards[i].id,step);await tap(`#scw .ck[data-id="${cid}"]`,{wait:60})}tapped++}
 await sleep(2600);
 const win=await ev(()=>({h2:document.querySelector('#mcard h2')&&document.querySelector('#mcard h2').textContent,stars:window.FML.S.arc.solc.camp.beach.stars,art:!!document.getElementById('sccArt2')}));
-ok('playing the winning line by tapping cards clears the peaks and earns three stars',win.stars[0]===3&&/perfect sunset/i.test(win.h2||'')&&win.art,{taps:tapped,win});
+ok('playing the winning line by tapping cards clears the peaks and earns three stars',win.stars[0]===3&&/perfect clear/i.test(win.h2||'')&&win.art,{taps:tapped,win});
 await p.screenshot({path:OUT+'/camp_win.png'});
 // next hand, peek at one hidden card
 await tap('#scwN');await sleep(4500);
@@ -34,7 +34,7 @@ const st=await ev(async()=>{const api=window.FML.loop.api;for(let g=0;g<200;g++)
 ok('when the deck is empty and nothing fits, a kind No moves left offers Undo',st.h2==='No moves left',st);
 if(!st.fits){const u0=await ev(()=>window.FML.loop.api.undoLen());await tap('#scfU');await sleep(600);const u=await ev(()=>window.FML.loop.api.undoLen());ok('Undo from that message takes a move back',u===u0-1,{u0,u})}
 // saved progress shows on the chapter screen
-await ev(()=>window.FML_SOL.scCamp());await sleep(600);
+await ev(()=>window.FML_SOL.scCamp(0));await sleep(600);
 const prog=await ev(()=>({t:document.querySelector('#mcard p').textContent,b1:document.querySelector('[data-cl="0"] small').textContent}));
 ok('the chapter screen remembers the three stars',/3 of 60 stars/.test(prog.t)&&prog.b1==='★★★',prog);
 const errs=q.logs.filter(l=>/error|Error/.test(l)&&!/AudioContext|favicon/.test(l));ok('no console or WebGL errors',errs.length===0,errs.slice(0,3).join(' | '));
