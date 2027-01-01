@@ -62,6 +62,17 @@ All six reported bugs are fixed and retested by touch (see BUGS.md): the drive g
 | Cars, buildings and textures | Not started | The free model sites (polyhaven.com, ambientcg.com, quaternius.com, poly.pizza, kenney.nl) are blocked here; the reachable kits are toy-style, so they weren't used. |
 | Real iPhone performance | Not measured | Needs the user's iPhone. |
 
+## A living 40-character world (Jan 1, Apex Production plan, section 3)
+| Item | Status | Notes |
+|---|---|---|
+| A life for every character | Done | All 40 have a personality, a backstory, a favorite spot in town, two best friends among the other characters, their own move (looking around, taking photos, dancing, talking, pointing and more) and three things they say. Real history lines are marked "Real history"; the rest is the made-up Bonntown story. |
+| Character picker | Done | Shows each character's story, favorite spot and best friends, and whether their adventure is done. |
+| Kids around town | Done (test browser) | Your two best friends and six more characters wait at their favorite spots, a different mix for each character you play. They face you when you come close; tap them or use Talk to chat, ask about them, and earn hearts. |
+| Your own adventure | Done (test browser) | Each character's short adventure: visit your favorite spot, then find both best friends. Saved per character, so each of the 40 is a different adventure. |
+| Skills | Done earlier | Each character's perk (super jump, quick feet, speed demon and so on). |
+| Homes | Partly | Favorite spots are set; a home you can walk into exists only on your own beach lot. |
+| Deeper activities per character (their own jobs and missions) | Not started | Next candidates: photography for the journalists, pet rescue for the rescuers, café shifts for the entrepreneurs. |
+
 ## What's in Downtown 2026 now
 - Friends: Marigold Vale (café), Theo Park (stunt plaza), Keeper Wren (lighthouse), each with hearts up to 10 and their own errand.
 - Missions: Marigold's mango smoothie, Wren's sealed letter and cipher, Theo's 1,500-point Stunt Show, the Downtown Dash checkpoint race (gold, silver, bronze; relaxed mode has no timers).

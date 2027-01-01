@@ -11348,6 +11348,59 @@ BT.animateRig = function (rig, dt, s) {
   if (rig.tail) { const target = 0.25 + push + (mode === 'jump' ? -0.4 : 0); st.tailV += ((target - st.tailA) * 40 - st.tailV * 6) * dt; st.tailA += st.tailV * dt; rig.tail.rotation.x = st.tailA + Math.sin(st.phase) * push * 0.15; rig.tail.rotation.z = Math.sin(st.phase * 0.5) * 0.12 * (0.3 + push); }
   if (rig.cape) { const target = 0.1 + push * 0.9; st.capeV += ((target - st.capeA) * 30 - st.capeV * 5) * dt; st.capeA += st.capeV * dt; rig.cape.rotation.x = st.capeA + Math.sin(st.phase * 1.3) * 0.05 * (1 + push); }
 };
+/* ===== BONNTOWN lives: who each of the 40 characters is =====
+   A personality, a backstory, a favorite spot in town, their own move, two best friends and
+   things they say. The stories are made up for Bonntown. Real history stays in the Liberty Letters. */
+BT.SPOTS = {
+  green: 'Liberty Green', hall: 'the Liberty Meeting Hall', plaza: 'the Stunt Plaza', motors: 'Bonntown Motors', lot: 'the beach lots',
+  boutique: 'Bonntown Boutique', cafe: 'Sunny Side Café', smoothie: 'the Honeydew Smoothies hut', lighthouse: 'the lighthouse',
+  pier: 'the pier', tower: 'Honeynewt Tower', beach: 'the beach', portal: 'the time portal', jetty: 'the old jetty'
+};
+/* [id, personality, backstory, move, spot, friend 1, friend 2, line 1, line 2, line 3] */
+BT.LIVES = {};
+[
+  ['g_spy', 'Quiet and clever', 'Hattie found a coded letter in her grandmother\'s attic and has been cracking Bonntown\'s secrets ever since. She can walk across a creaky floor without a sound.', 'look', 'green', 'b_messenger', 'g_historian', 'Shh. I\'m counting the lanterns on the Green. One of them blinks in a pattern.', 'If you ever find a letter with a wax seal, bring it to me first.', 'Best hiding spot in town? Behind the old oak plaque. Don\'t tell anyone.'],
+  ['g_fashion', 'Bold and bubbly', 'Margo sews outfits from old sails and boutique scraps. She once turned a beach towel into a ball gown in one afternoon.', 'talk', 'boutique', 'g_artist', 'g_princess', 'Color tip: pink and orange look amazing together. Trust me.', 'I\'m designing a jacket with 1776 buttons. Well, six buttons. But they\'re from 1776.', 'Come by the boutique! Every outfit looks better on a real person.'],
+  ['g_inventor', 'Curious and fearless', 'Pip builds gadgets out of anything she finds in the Motors scrap bin. Her latest invention is a toaster that also plays music.', 'press', 'motors', 'b_inventor', 'g_engineer', 'If something beeps, it\'s probably mine. If it smokes, it\'s definitely mine.', 'I\'m trying to build a clock that works in both 1776 and 2026.', 'Want to see my gear collection? I have 212 gears. 213 if you count my lucky one.'],
+  ['g_rider', 'Calm and kind', 'Juniper grew up caring for horses at her aunt\'s ranch. She knows every trail from the beach to the ridge.', 'wave', 'beach', 'g_rescuer', 'b_farmer', 'Horses can sleep standing up. I tried it once. Fell right over.', 'The beach at sunrise is the best place to ride. So quiet.', 'Always say hi to a horse before you brush it. It\'s polite.'],
+  ['g_princess', 'Gracious and brave', 'Rosalind is the princess of a tiny made-up island kingdom. She came to Bonntown to learn how a real town runs.', 'wave', 'pier', 'g_fashion', 'g_mayor', 'Being a princess is mostly meetings. But sometimes there\'s cake.', 'The Sunset Wheel is my favorite view in the whole world.', 'A good leader listens first. That\'s what my grandmother says.'],
+  ['g_detective', 'Sharp and patient', 'Ivy solved the Case of the Missing Smoothie Cups when she was nine. Now she notices everything, even the tiny stuff.', 'look', 'tower', 'b_detective', 'g_journalist', 'You have sand on your left shoe. You\'ve been to the beach today.', 'Someone keeps leaving seashells on the Tower steps. I will find out who.', 'Clues are everywhere. You just have to look twice.'],
+  ['g_historian', 'Thoughtful and warm', 'Clara reads old town records for fun and can tell you who built every building on the Green.', 'talk', 'hall', 'b_historian', 'g_spy', 'Real history: the Declaration of Independence was adopted on July 4, 1776.', 'The Meeting Hall floorboards are the oldest wood in town.', 'Every old building has a story. Most of them involve a leaky roof.'],
+  ['g_architect', 'Creative and careful', 'Nova sketches buildings on napkins and dreams of designing a tower taller than Honeynewt Tower.', 'point', 'tower', 'b_architect', 'g_engineer', 'See how the Tower gets thinner at the top? That helps it stand up to wind.', 'I\'m designing a treehouse with an elevator. Big plans.', 'Measure twice, build once. Or measure five times, like me.'],
+  ['g_explorer', 'Adventurous and upbeat', 'Skye has mapped every tide pool along the jetty and keeps a notebook of every crab she meets.', 'crouch', 'jetty', 'b_explorer', 'g_ranger', 'Found a crab with one giant claw! I named him Sir Pinchington.', 'The jetty rocks are slippery at high tide. Watch your step.', 'My map has a blank spot past the lighthouse. Not for long!'],
+  ['g_racer', 'Speedy and determined', 'Roxy built her first go-kart from a wagon and a lawn mower engine. She has the fastest lap at the Stunt Plaza.', 'cheer', 'plaza', 'b_racer', 'b_mechanic', 'Corners are where races are won. Brake before, speed up after.', 'My helmet has lucky stickers. Seven of them.', 'Bet you can\'t beat my time on the Downtown Dash!'],
+  ['g_rescuer', 'Gentle and loyal', 'Willa runs a little shelter for lost pets and once rescued a seagull with a tangled wing.', 'crouch', 'beach', 'b_rescuer', 'g_rider', 'Have you seen a little dog on the Tower roof? I\'m worried about him.', 'Every animal deserves a warm place to sleep.', 'Seagulls are smarter than they look. Keep your sandwich close.'],
+  ['g_pirate', 'Daring and funny', 'Captain Marina sails a little boat called the Giggling Gull. She\'s a kind pirate who only hunts for lost treasure.', 'point', 'pier', 'b_captain', 'g_explorer', 'Ahoy! No, I don\'t steal. I find things people forgot they lost.', 'There\'s treasure under the pier. I\'m almost sure. Maybe.', 'A good captain always shares the snacks.'],
+  ['g_scientist', 'Brilliant and playful', 'Dr. Lena measures the waves and the wind from the lighthouse and wants to know why the clocks in town went funny.', 'look', 'lighthouse', 'b_scientist', 'g_inventor', 'Real science: waves are made by wind pushing on the water.', 'I think the time portal hums at the same note as the foghorn. Fascinating!', 'Every good question leads to a better question.'],
+  ['g_entre', 'Confident and generous', 'Bella started a lemonade stand at seven and now helps run the busiest table at Sunny Side Café.', 'talk', 'cafe', 'b_entre', 'g_mayor', 'Good business means happy customers. And good lemonade.', 'I\'m saving up to open a kite shop on the boardwalk.', 'Always say thank you. It\'s free and it makes people smile.'],
+  ['g_journalist', 'Chatty and curious', 'Daisy writes the Bonntown Buzz, a one-page newspaper she prints every Friday.', 'photo', 'plaza', 'b_journalist', 'g_detective', 'Can I take your picture for the Buzz? Smile!', 'Headline idea: Mystery Dog Spotted on Tower. What do you think?', 'Every person in town has a story worth telling.'],
+  ['g_agent', 'Cool and clever', 'Agent Zara protects Bonntown\'s secrets with gadgets, sunglasses and a very good memory.', 'look', 'tower', 'b_agent', 'g_spy', 'I can\'t tell you my mission. But it involves the glass elevator.', 'Sunglasses aren\'t just for style. Okay, they\'re mostly for style.', 'If you hear a beep, act natural.'],
+  ['g_artist', 'Dreamy and cheerful', 'Poppy paints murals on the boardwalk fences and never goes anywhere without a paintbrush in her pocket.', 'dance', 'smoothie', 'g_fashion', 'b_artist', 'The sunset here has every color. I\'m trying to paint all of them.', 'Art is just having fun on purpose.', 'Want to help paint the smoothie hut? We need more stripes.'],
+  ['g_ranger', 'Steady and wise', 'Aspen knows every bird, bush and animal track from the jetty to Revolution Ridge.', 'look', 'jetty', 'b_ranger', 'g_explorer', 'That\'s a brown pelican. They dive straight into the water for fish!', 'Leave nature the way you found it. Or better.', 'Listen. You can hear the sea and the wind at the same time.'],
+  ['g_engineer', 'Practical and bright', 'Mira fixes the Ferris wheel, the elevator and anything else that squeaks in Bonntown.', 'press', 'motors', 'g_inventor', 'b_engineer', 'The Sunset Wheel has 16 cars. I\'ve oiled every single bolt.', 'If it squeaks, grease it. If it sparks, call me.', 'Engineering is solving puzzles with real stuff.'],
+  ['g_mayor', 'Proud and fair', 'Evelyn is Bonntown\'s kid mayor, chosen to help the grown-ups make the town a better place for everyone.', 'clap', 'green', 'b_messenger', 'g_entre', 'Welcome to Bonntown! How can I make your day better?', 'My big plan: a new park with a splash pad next to the Green.', 'A town is only as good as how it treats its neighbors.'],
+  ['b_messenger', 'Fast and trusty', 'Eli carries messages across town faster than anyone, on foot or by horse. He knows every shortcut in Old Bonntown.', 'wave', 'green', 'g_spy', 'b_blacksmith', 'Real history: Paul Revere rode to warn that British troops were coming in April 1775.', 'I can get a letter from the Green to the pier in two minutes flat.', 'A message is a promise. You always deliver it.'],
+  ['b_mechanic', 'Handy and easygoing', 'Gus works at Bonntown Motors and can tell what\'s wrong with a car just by listening to it.', 'press', 'motors', 'g_racer', 'b_engineer', 'Hear that? That engine is happy. Purring like a cat.', 'Check your tires before a long drive. Always.', 'Come by Motors anytime. Every car there is free to drive.'],
+  ['b_explorer', 'Bold and cheerful', 'Kai once camped on the jetty to watch a meteor shower and counted 48 shooting stars.', 'look', 'jetty', 'g_explorer', 'b_ranger', 'Adventure is just a walk where you don\'t know the ending.', 'I found a glass bottle on the jetty. No message inside. Yet.', 'Bring water, a snack and a friend. That\'s the explorer\'s rule.'],
+  ['b_captain', 'Steady and proud', 'Captain Owen steers the harbor ferry and can tie 30 different knots with his eyes closed.', 'point', 'pier', 'g_pirate', 'b_historian', 'Red on the left, green on the right. That\'s how boats know which way to go.', 'Never turn your back on the sea. She likes surprises.', 'Want to learn a knot? The bowline is my favorite.'],
+  ['b_detective', 'Serious and kind', 'Felix solves mysteries for the Meeting Hall and keeps his clues in a very organized notebook.', 'look', 'hall', 'g_detective', 'b_agent', 'The case of the ticking floorboard. Still open. Very suspicious.', 'Good detectives ask good questions. Bad ones just guess.', 'Have you noticed anything strange near the portal lately?'],
+  ['b_inventor', 'Excited and messy', 'Max keeps blowing fuses trying to build a robot dog named Sprocket. Sprocket now barks. Sometimes.', 'press', 'portal', 'g_inventor', 'b_scientist', 'The portal\'s glow is exactly the color of my robot dog\'s eyes. Coincidence?', 'Invention tip: if it doesn\'t work, add a spring.', 'My goggles are on my head. I\'ve been looking for them for an hour.'],
+  ['b_architect', 'Dreamy and precise', 'Leo designs beach houses and wants every family in town to have a porch with an ocean view.', 'point', 'lot', 'g_architect', 'b_farmer', 'A good house has big windows and a comfy porch.', 'Build mode on your lot is my happy place.', 'Try putting a window facing the sunset. You\'ll thank me.'],
+  ['b_historian', 'Wise and friendly', 'Theo volunteers at the Meeting Hall and can tell a story about every painting on its walls.', 'talk', 'hall', 'g_historian', 'b_captain', 'Real history: thirteen colonies became the first thirteen states.', 'I\'m writing a book about the week the clocks went funny. Chapter one is done!', 'History is just stories that really happened.'],
+  ['b_racer', 'Competitive and loyal', 'Dash races at the Stunt Plaza every weekend and gives his trophies to whoever cheered loudest.', 'cheer', 'plaza', 'g_racer', 'b_mechanic', 'Three, two, one, go! Just kidding. But you flinched.', 'Turbo before the ramp. Trust me.', 'The best part of racing is the high fives at the end.'],
+  ['b_farmer', 'Warm and hardworking', 'Wyatt grows tomatoes and sunflowers on the beach lots and wakes up before the roosters.', 'wave', 'lot', 'g_rider', 'b_architect', 'Sunflowers turn to follow the sun. Pretty clever for a plant.', 'Want a tomato? I have about three hundred.', 'Plants need sun, water and a little patience.'],
+  ['b_agent', 'Cool and calm', 'Agent Rex guards the top floor of Honeynewt Tower. Nobody knows what\'s up there. Not even Rex.', 'look', 'tower', 'g_agent', 'b_detective', 'I could tell you what\'s on the top floor. But then I\'d have to tell everyone.', 'The glass elevator is the fastest way up. And the coolest.', 'Stay alert. Also, stay hydrated.'],
+  ['b_rescuer', 'Caring and brave', 'Benji helps the lifeguards and once guided a lost dolphin back out to sea.', 'crouch', 'beach', 'g_rescuer', 'b_ranger', 'The dolphins come close to the pier at sunset. Have you seen them?', 'Always swim near a lifeguard.', 'Animals can tell when you\'re kind. They just know.'],
+  ['b_scientist', 'Focused and funny', 'Dr. Arjun studies the stars from the lighthouse and wants to be the first kid to name a comet.', 'look', 'lighthouse', 'g_scientist', 'b_inventor', 'Real science: the Sun is a star, and it\'s about 93 million miles away.', 'The lighthouse lens makes the light reach ships far out at sea.', 'I named a crater on the moon after my cat. Unofficially.'],
+  ['b_entre', 'Smart and friendly', 'Miles runs a tiny kite business from a table at Sunny Side Café.', 'talk', 'cafe', 'g_entre', 'b_journalist', 'Kites are 50% off when it\'s not windy. Which is never.', 'My business plan: make people happy, then make kites.', 'Want to be partners? I need someone to test kites.'],
+  ['b_blacksmith', 'Strong and gentle', 'Jonah learned metalwork from his grandfather and makes horseshoes, gates and wind chimes on Liberty Green.', 'press', 'green', 'b_messenger', 'b_engineer', 'Real history: colonial blacksmiths made tools, nails and horseshoes by hand.', 'Metal has to be hot to bend. Just like cookies have to be warm to be good.', 'I made the wind chimes by the Meeting Hall. Hear them?'],
+  ['b_journalist', 'Lively and honest', 'Ollie reports for the Bonntown Buzz and always checks his facts twice.', 'photo', 'cafe', 'g_journalist', 'b_entre', 'Breaking news: the café smoothie machine is fixed! Again!', 'A good reporter tells the truth, even when it\'s boring.', 'Got a story for me? I\'m all ears.'],
+  ['b_ranger', 'Patient and steady', 'Cody guides nature walks and can whistle like six different birds.', 'look', 'jetty', 'g_ranger', 'b_explorer', 'Hear that? That\'s a mockingbird copying a car alarm.', 'Take pictures, leave footprints. That\'s the ranger way.', 'The best time to spot wildlife is early morning.'],
+  ['b_artist', 'Laid-back and creative', 'Rafa makes music with headphones on and draws comics about a superhero seagull.', 'dance', 'smoothie', 'g_artist', 'b_journalist', 'My comic hero is Captain Gull. His power is stealing fries. For good.', 'I\'m making a song for The Honeydew. It\'s mostly drums.', 'Everyone\'s an artist. Some people just haven\'t noticed yet.'],
+  ['b_engineer', 'Brainy and reliable', 'Sam keeps the streetlights and the time portal\'s power cables running safely.', 'press', 'portal', 'g_engineer', 'b_mechanic', 'The portal uses a lot of power. I check the cables every morning.', 'Safety first. Then fun. Then more safety.', 'Want to see the wiring diagram? It\'s beautiful. Seriously.'],
+  ['b_timetraveler', 'Mysterious and kind', 'Atlas stepped out of the time portal one morning and isn\'t sure which year he belongs in.', 'look', 'portal', 'b_inventor', 'g_historian', 'In my other year, smoothies don\'t exist yet. This is the best year.', 'The portal hums louder at night. I think it\'s trying to tell us something.', 'I keep my watch set to two times at once. Very confusing.']
+].forEach((a) => { BT.LIVES[a[0]] = { pers: a[1], story: a[2], move: a[3], spot: a[4], friends: [a[5], a[6]], lines: [a[7], a[8], a[9]] }; });
+BT.lifeOf = (id) => BT.LIVES[id] || null;
 /* ===== BONNTOWN people: artist-made, animated characters =====
    The people are Quaternius's CC0 low-poly humans (via the CC0 @netforge/asset-library-files
    package), unpacked to plain GLB files in assets/people/. Three of them share one skeleton,
@@ -11599,7 +11652,7 @@ BT.araPart = function (n) {
 };
 /* recolour a clothing texture to a new colour, keeping its folds and print as shading */
 BT.araTint = function (mat, hex) {
-  const c = mat.clone(); c.userData = Object.assign({}, mat.userData, { own: true });
+  const c = mat.clone(); c.userData = Object.assign({}, mat.userData, { own: true, tint: hex });
   const col = new THREE.Color(hex);
   if (!c.map) { c.color.copy(col); return c; }
   c.color.set(0xffffff);
@@ -11684,6 +11737,7 @@ BT.buildAra = function (look, opts) {
     else if (mode === 'swim') play(sp > 0.5 ? 'swim' : 'tread', 1);
     else if (mode === 'sit') play('sit', 1);
     else if (mode === 'dance') play('dance', 1);
+    else if (mode !== 'idle' && acts[mode]) play(mode, 1); // a character's own move: talking, taking photos, looking around
     else play('idle', 1);
     mixer.update(dt || 0);
     model.position.y = 0; model.rotation.x = 0;
@@ -13359,7 +13413,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.cars.push(new BT.Car(W, 'ridgeback', '#ff8a3d', W.plaza.cx - 18, W.plaza.cz + 18, 0, { id: 'plazaridge' }));
   G.cars.push(new BT.Car(W, 'sundance', '#2fb6d8', -60, -67.5, Math.PI / 2, { id: 'towersun' }));
   G.traffic = new BT.Traffic(W, E.q.cars);
-  G.people = new BT.People(W, E, E.q.npc);
+  G.people = new BT.People(W, E, BT.ARA.ready ? Math.min(E.q.npc, 8) : E.q.npc); // fewer townspeople when they are the detailed ones: eight kids live around town too
   G.allCars = () => G.cars.concat(G.traffic.cars);
 
   /* ---------- honeycombs ---------- */
@@ -13381,6 +13435,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.raceGates = BT.buildRaceGates(E.scene);
   G.setupMissions();
   G.setupLiberty();
+  G.setupKids();
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
@@ -13640,6 +13695,7 @@ BT.Game.prototype.updateObjective = function () {
   else if (!s.tutorial.drove) o = 'Hop in the orange off-roader and go for a drive';
   else if (f.wren && f.wren.ask === 'open' && !s.missions.letter) { o = 'Search the Liberty Meeting Hall door for a letter'; wp = { x: G.W.libertyGreen.hallDoor.x, z: G.W.libertyGreen.hallDoor.z, label: 'Meeting Hall' }; }
   else if (!s.friends.marigold || !s.friends.marigold.met) { o = 'Say hi to Marigold at Sunny Side Café'; }
+  else if (G.lifeObjective && (lo = G.lifeObjective())) { o = lo.o; wp = lo.wp || null; }
   G.objective = o;
   if (!G.mission) G.waypoint = G.userWaypoint || wp;
   BT.bus.emit('objective', o);
@@ -13693,6 +13749,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   G.updateFinger(dt);
   if (P.car) G.updateDriving(dt); else G.updateWalking(dt);
   G.updateLiberty(dt);
+  G.updateKids(dt);
   G.rig.anim(dt, P.car ? { mode: 'sit', turn: P.car.steer * 2 } : { speed: P.speed, mode: P.swim ? 'swim' : !P.grounded ? (P.vy > 0 ? 'jump' : 'fall') : P.speed > 4.5 ? 'run' : P.speed > 0.3 ? 'walk' : P.dance ? 'dance' : 'idle', vy: P.vy });
 
   /* ----- other cars ----- */
@@ -14066,6 +14123,7 @@ BT.Game.prototype.arrive = function () {
   const G = this, D = G.dest; G.clearDest(); if (!D || !D.act) return;
   if (D.act === 'car' && D.car && !G.player.car) G.enterCar(D.car);
   else if (D.act === 'talk' && D.friend) G.talk(D.friend);
+  else if (D.act === 'kid' && D.kid) G.talkKid(D.kid);
 };
 BT.Game.prototype.updateFinger = function (dt) {
   const G = this, I = G.input, P = G.player, s = G.save;
@@ -14092,6 +14150,7 @@ BT.Game.prototype.updateFinger = function (dt) {
       }
       if (bc) { D.act = 'car'; D.car = bc; D.x = bc.x; D.z = bc.z; }
       else for (const id in G.people.friends) { const fr = G.people.friends[id]; if (dist2(fr.x, fr.z, p.x, p.z) < 6.25) { D.act = 'talk'; D.friend = id; D.x = fr.x; D.z = fr.z; break; } }
+      if (!D.act && G.kids) for (const k of G.kids) { if (k.rig && dist2(k.x, k.z, p.x, p.z) < 6.25) { D.act = 'kid'; D.kid = k.id; D.x = k.x; D.z = k.z; break; } }
       G.audio.sfx('click');
     }
     G.dest = D; G.destMark.position.set(D.x, p.y + 0.06, D.z); G.destMark.visible = !follow;
@@ -14486,6 +14545,98 @@ BT.Game.prototype.updateLiberty = function (dt) {
       }
     }
   }
+};
+/* ===== BONNTOWN kids around town =====
+   The other characters live in Bonntown too. Your two best friends and six more kids wait at their
+   favorite spots, each doing their own thing. Talk to them, make friends, and follow your own
+   character's little adventure: visit your favorite spot, then find your two best friends. */
+BT.shortName = (n) => n.replace(/^(Dr\.|Agent|Captain|Princess|Mayor)\s+/, '').split(' ')[0];
+BT.spotPos = function (W, key, i) {
+  const LG = W.libertyGreen, PR = BT.WORLD.PIER, J = BT.WORLD.JETTY, T = W.tower;
+  const base = {
+    green: [LG.cx + 6, LG.cz - 4], hall: [LG.hallDoor.x + 3, LG.hallDoor.z + 2.5], plaza: [W.plaza.cx - 12, W.plaza.cz + 12], motors: [W.motors.slots[0].x - 3, W.motors.slots[0].z + 7],
+    lot: [W.homeLot.gate.x + 4, W.homeLot.gate.z + 2], boutique: [W.boutiqueDoor.x + 3.5, W.boutiqueDoor.z + 2.5], cafe: [W.cafe.x + 3, W.cafe.z + 3.5], smoothie: [W.smoothie.x + 4, W.smoothie.z - 1.5],
+    lighthouse: [W.lighthouse.x - 3, W.lighthouse.z - 7], pier: [PR.x + 2.5, PR.z0 + 40], tower: [T.x0 - 3, (T.z0 + T.z1) / 2], beach: [W.spawn.x - 30, 128], portal: [W.portal.x + 4, W.portal.z + 3], jetty: [J.x, J.z0 + 30]
+  }[key] || [W.spawn.x, W.spawn.z];
+  const a = (i || 0) * 2.1; // friends who share a spot stand a little apart
+  return { x: base[0] + Math.cos(a) * (i ? 2.2 : 0), z: base[1] + Math.sin(a) * (i ? 2.2 : 0) };
+};
+BT.Game.prototype.setupKids = function () {
+  const G = this, s = G.save;
+  s.kids = s.kids || {}; s.lives = s.lives || {};
+  G.kids = []; G.kidsFor = null;
+  G.placeKids();
+  BT.bus.on('araLoaded', (id) => { const k = G.kids.find((q) => q.id === id); if (k) G.buildKid(k); });
+  const P = G.player, near = (x, z, r, y) => !P.car && dist2(P.x, P.z, x, z) < r * r && Math.abs(P.y - y) < 2.5;
+  G.addTrigger({ key: 'kid', labelFn: () => 'Talk to ' + BT.shortName(BT.charById(G.kidNear.id).name), icon: 'talk', can: () => { G.kidNear = G.kids.find((k) => k.rig && near(k.x, k.z, 2.4, k.y)); return !!G.kidNear; }, fn: () => G.talkKid(G.kidNear.id) });
+};
+/* who is in town: your two best friends, then six more, a different mix for each character */
+BT.Game.prototype.placeKids = function () {
+  const G = this, me = G.save.char.preset;
+  if (G.kidsFor === me) return; G.kidsFor = me;
+  for (const k of G.kids) if (k.rig) { k.rig.root.removeFromParent(); k.rig.dispose(); }
+  const life = BT.lifeOf(me), rnd = BT.RNG(me.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) & 0xffff);
+  const ids = (life ? life.friends.slice() : []).filter((id) => id !== me);
+  const rest = BT.CHARS.map((c) => c.id).filter((id) => id !== me && !ids.includes(id));
+  while (ids.length < 8 && rest.length) ids.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
+  const used = {};
+  G.kids = ids.map((id) => { const L = BT.lifeOf(id), n = (used[L.spot] = (used[L.spot] || 0) + 1) - 1; const p = BT.spotPos(G.W, L.spot, n + (['cafe', 'plaza', 'lighthouse'].includes(L.spot) ? 1 : 0)); return { id, life: L, x: p.x, z: p.z, y: G.W.groundAt(p.x, p.z, 3), ry: rnd() * 6.28, rig: null }; });
+  for (const k of G.kids) { G.buildKid(k); BT.araLoad(k.id); }
+};
+BT.Game.prototype.buildKid = function (k) {
+  const G = this, c = BT.charById(k.id);
+  if (k.rig) { k.rig.root.removeFromParent(); k.rig.dispose(); }
+  k.rig = BT.buildCharacter(Object.assign({}, c.look), { lod: 0.5 });
+  k.rig.root.position.set(k.x, k.y, k.z); k.rig.root.rotation.y = k.ry;
+  G.E.scene.add(k.rig.root);
+};
+BT.Game.prototype.updateKids = function (dt) {
+  const G = this, P = G.player, cam = G.cam;
+  if (G.kidsFor !== G.save.char.preset) G.placeKids();
+  for (const k of G.kids) {
+    if (!k.rig) continue;
+    const md = Math.abs(k.x - cam.x) + Math.abs(k.z - cam.z), far = md > 80 || !!G.inside;
+    k.rig.root.visible = !far; if (far) continue;
+    const d2 = P.car ? 1e9 : dist2(P.x, P.z, k.x, k.z);
+    if (d2 < 30) k.rig.root.rotation.y = dampAng(k.rig.root.rotation.y, Math.atan2(P.x - k.x, P.z - k.z), 5, dt);
+    k.t = (k.t || 0) + dt;
+    if (md < 40 || k.t > 0.066) { k.rig.anim(k.t, { mode: d2 < 12 ? (k.rig.ara ? 'talk' : 'idle') : (k.rig.ara ? k.life.move : 'idle') }); k.t = 0; }
+  }
+  // your own adventure: reaching your favorite spot
+  const me = G.save.char.preset, life = BT.lifeOf(me), L = G.save.lives[me] || (G.save.lives[me] = { stage: 0, met: [] });
+  if (life && L.stage === 0 && !P.car) { const p = BT.spotPos(G.W, life.spot, 0); if (dist2(P.x, P.z, p.x, p.z) < 64) { L.stage = 1; G.audio.sfx('collect'); BT.bus.emit('toast', { text: 'You made it to ' + BT.SPOTS[life.spot] + '! Now find your best friends.' }); G.updateObjective(); G.saveNow(); } }
+};
+BT.Game.prototype.talkKid = function (id) {
+  const G = this, c = BT.charById(id), L = BT.lifeOf(id), k = G.kids.find((q) => q.id === id);
+  const h = (G.save.kids[id] = G.save.kids[id] || { hearts: 0, met: false, last: 0, line: 0 });
+  if (k && k.rig) k.rig.state.wave = 1.2; G.rig.state.wave = 1.2;
+  const first = !h.met; h.met = true;
+  const now = Date.now(); if (now - (h.last || 0) > 90000) { h.last = now; h.hearts = Math.min(10, h.hearts + 1 + (G.perk === 'friend' ? 1 : 0)); G.audio.sfx('heart'); }
+  // your own adventure: finding your best friends
+  const me = G.save.char.preset, mine = BT.lifeOf(me), A = G.save.lives[me] || (G.save.lives[me] = { stage: 0, met: [] });
+  let extra = '';
+  if (mine && mine.friends.includes(id) && A.stage >= 1 && !A.met.includes(id)) {
+    A.met.push(id);
+    if (A.met.length >= 2 && A.stage < 2) { A.stage = 2; extra = ' You found both of your best friends!'; setTimeout(() => { G.audio.sfx('win'); BT.ui.card('Best friends!', 'You visited ' + BT.SPOTS[mine.spot] + ' and found ' + mine.friends.map((f) => BT.charById(f).name).join(' and ') + '. Your own adventure is done, and there are 39 other lives to try in the character picker.', 'win'); }, 700); }
+    else extra = ' One best friend found, one to go.';
+    G.updateObjective(); G.saveNow();
+  }
+  const opts = [
+    { text: 'What do you like to do?', fn: () => L.story },
+    { text: 'Where do you hang out?', fn: () => 'You can always find me at ' + BT.SPOTS[L.spot] + '. ' + L.lines[(h.line + 1) % 3] },
+    { text: 'Who are your best friends?', fn: () => L.friends.map((f) => BT.charById(f).name).join(' and ') + '. They\'re the best.' }
+  ];
+  const hello = (first ? 'Hi! I\'m ' + c.name + ', ' + c.role.replace('The ', 'the ') + '. ' : '') + L.lines[h.line % 3] + extra;
+  h.line++;
+  BT.ui.dialog({ name: c.name, hearts: h.hearts, text: hello, options: opts });
+};
+/* objective for your own adventure, when nothing else is going on */
+BT.Game.prototype.lifeObjective = function () {
+  const G = this, me = G.save.char.preset, life = BT.lifeOf(me); if (!life) return null;
+  const A = G.save.lives[me] || { stage: 0, met: [] };
+  if (A.stage === 0) { const p = BT.spotPos(G.W, life.spot, 0); return { o: 'Visit your favorite spot: ' + BT.SPOTS[life.spot], wp: { x: p.x, z: p.z, label: BT.SPOTS[life.spot] } }; }
+  if (A.stage === 1) { const f = life.friends.find((id) => !A.met.includes(id)); const k = G.kids.find((q) => q.id === f); const n = BT.charById(f).name; return { o: 'Find your best friend ' + n, wp: k ? { x: k.x, z: k.z, label: BT.shortName(n) } : null }; }
+  return null;
 };
 /* ===== BONNTOWN interface: title, characters and creator, HUD, map, The Honeydew,
    friends, cipher, cards, settings and pause. Built for thumbs first.
@@ -14930,8 +15081,8 @@ BT.UI = function (app) {
     const c = BT.charById(cur), perk = BT.PERKS[c.perk];
     p.innerHTML = '<div class="bt-sheet on" style="position:absolute"><div class="bt-head"><h2>Choose your character</h2><button class="bt-btn bt-x" data-a="close" aria-label="Close">' + ic('close') + '</button></div><div class="bt-body">' +
       '<div class="bt-row" style="margin-bottom:10px"><button class="bt-chip' + (U.charFilter === 'g' ? ' sel' : '') + '" data-a="fg">20 girls</button><button class="bt-chip' + (U.charFilter === 'b' ? ' sel' : '') + '" data-a="fb">20 boys</button></div>' +
-      '<div style="background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:10px"><b style="font-size:17px">' + esc(c.name) + '</b><br><span style="color:#6a4ad8;font-weight:800">' + esc(c.role) + '</span><p style="margin:6px 0;font-style:italic">"' + esc(c.line) + '"</p><span style="font-size:14px"><b>' + perk.n + ':</b> ' + perk.d + '</span></div>' +
-      '<div class="bt-row" style="margin-bottom:12px"><button class="bt-go" data-a="pick">Play as ' + esc(c.name.split(' ')[0]) + '</button><button class="bt-go alt" data-a="edit">Customize</button></div>' +
+      '<div style="background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:10px"><b style="font-size:17px">' + esc(c.name) + '</b><br><span style="color:#6a4ad8;font-weight:800">' + esc(c.role) + '</span><p style="margin:6px 0;font-style:italic">"' + esc(c.line) + '"</p><span style="font-size:14px"><b>' + perk.n + ':</b> ' + perk.d + '</span>' + (BT.lifeOf(c.id) ? (() => { const L = BT.lifeOf(c.id), A = (s.lives || {})[c.id]; return '<p style="margin:6px 0 2px;font-size:13px;line-height:1.35"><b>' + esc(L.pers) + '.</b> ' + esc(L.story) + '</p><span style="font-size:13px;line-height:1.35"><b>Favorite spot:</b> ' + esc(BT.SPOTS[L.spot]) + ' · <b>Best friends:</b> ' + esc(L.friends.map((f) => BT.charById(f).name).join(' and ')) + (A && A.stage >= 2 ? ' · <b>Adventure:</b> done' : '') + '</span>'; })() : '') + '</div>' +
+      '<div class="bt-row" style="margin-bottom:12px"><button class="bt-go" data-a="pick">Play as ' + esc(BT.shortName(c.name)) + '</button><button class="bt-go alt" data-a="edit">Customize</button></div>' +
       '<div class="bt-grid">' + list.map((q) => '<button class="bt-cc' + (q.id === cur ? ' sel' : '') + '" data-a="c" data-id="' + q.id + '"><b>' + esc(q.name) + '</b><span>' + esc(q.role.replace('The ', '')) + '</span></button>').join('') + '</div><p style="font-size:13px;color:#6a5a8a;margin-top:12px">Every character can try every job in Bonntown, whoever you pick.</p></div></div>';
     app.showStudio(c.look);
     U.wire(p, { fg: () => { U.charFilter = 'g'; U.renderChars(); }, fb: () => { U.charFilter = 'b'; U.renderChars(); }, c: (el) => { U.pending = el.dataset.id; U.renderChars(); app.audio.sfx('click'); }, pick: () => { app.setCharacter(U.pending || s.char.preset, null); U.pending = null; U.close(); if (U.title.classList.contains('on')) app.play(); }, edit: () => { app.setCharacter(U.pending || s.char.preset, null, true); U.pending = null; U.open('creator'); } });

@@ -49,7 +49,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.cars.push(new BT.Car(W, 'ridgeback', '#ff8a3d', W.plaza.cx - 18, W.plaza.cz + 18, 0, { id: 'plazaridge' }));
   G.cars.push(new BT.Car(W, 'sundance', '#2fb6d8', -60, -67.5, Math.PI / 2, { id: 'towersun' }));
   G.traffic = new BT.Traffic(W, E.q.cars);
-  G.people = new BT.People(W, E, E.q.npc);
+  G.people = new BT.People(W, E, BT.ARA.ready ? Math.min(E.q.npc, 8) : E.q.npc); // fewer townspeople when they are the detailed ones: eight kids live around town too
   G.allCars = () => G.cars.concat(G.traffic.cars);
 
   /* ---------- honeycombs ---------- */
@@ -71,6 +71,7 @@ BT.Game = function (E, W, save, input, audio, radio) {
   G.raceGates = BT.buildRaceGates(E.scene);
   G.setupMissions();
   G.setupLiberty();
+  G.setupKids();
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
@@ -330,6 +331,7 @@ BT.Game.prototype.updateObjective = function () {
   else if (!s.tutorial.drove) o = 'Hop in the orange off-roader and go for a drive';
   else if (f.wren && f.wren.ask === 'open' && !s.missions.letter) { o = 'Search the Liberty Meeting Hall door for a letter'; wp = { x: G.W.libertyGreen.hallDoor.x, z: G.W.libertyGreen.hallDoor.z, label: 'Meeting Hall' }; }
   else if (!s.friends.marigold || !s.friends.marigold.met) { o = 'Say hi to Marigold at Sunny Side Café'; }
+  else if (G.lifeObjective && (lo = G.lifeObjective())) { o = lo.o; wp = lo.wp || null; }
   G.objective = o;
   if (!G.mission) G.waypoint = G.userWaypoint || wp;
   BT.bus.emit('objective', o);
@@ -383,6 +385,7 @@ BT.Game.prototype.update = function (dt, rawDt) {
   G.updateFinger(dt);
   if (P.car) G.updateDriving(dt); else G.updateWalking(dt);
   G.updateLiberty(dt);
+  G.updateKids(dt);
   G.rig.anim(dt, P.car ? { mode: 'sit', turn: P.car.steer * 2 } : { speed: P.speed, mode: P.swim ? 'swim' : !P.grounded ? (P.vy > 0 ? 'jump' : 'fall') : P.speed > 4.5 ? 'run' : P.speed > 0.3 ? 'walk' : P.dance ? 'dance' : 'idle', vy: P.vy });
 
   /* ----- other cars ----- */
@@ -756,6 +759,7 @@ BT.Game.prototype.arrive = function () {
   const G = this, D = G.dest; G.clearDest(); if (!D || !D.act) return;
   if (D.act === 'car' && D.car && !G.player.car) G.enterCar(D.car);
   else if (D.act === 'talk' && D.friend) G.talk(D.friend);
+  else if (D.act === 'kid' && D.kid) G.talkKid(D.kid);
 };
 BT.Game.prototype.updateFinger = function (dt) {
   const G = this, I = G.input, P = G.player, s = G.save;
@@ -782,6 +786,7 @@ BT.Game.prototype.updateFinger = function (dt) {
       }
       if (bc) { D.act = 'car'; D.car = bc; D.x = bc.x; D.z = bc.z; }
       else for (const id in G.people.friends) { const fr = G.people.friends[id]; if (dist2(fr.x, fr.z, p.x, p.z) < 6.25) { D.act = 'talk'; D.friend = id; D.x = fr.x; D.z = fr.z; break; } }
+      if (!D.act && G.kids) for (const k of G.kids) { if (k.rig && dist2(k.x, k.z, p.x, p.z) < 6.25) { D.act = 'kid'; D.kid = k.id; D.x = k.x; D.z = k.z; break; } }
       G.audio.sfx('click');
     }
     G.dest = D; G.destMark.position.set(D.x, p.y + 0.06, D.z); G.destMark.visible = !follow;

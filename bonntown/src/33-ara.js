@@ -59,7 +59,7 @@ BT.araPart = function (n) {
 };
 /* recolour a clothing texture to a new colour, keeping its folds and print as shading */
 BT.araTint = function (mat, hex) {
-  const c = mat.clone(); c.userData = Object.assign({}, mat.userData, { own: true });
+  const c = mat.clone(); c.userData = Object.assign({}, mat.userData, { own: true, tint: hex });
   const col = new THREE.Color(hex);
   if (!c.map) { c.color.copy(col); return c; }
   c.color.set(0xffffff);
@@ -144,6 +144,7 @@ BT.buildAra = function (look, opts) {
     else if (mode === 'swim') play(sp > 0.5 ? 'swim' : 'tread', 1);
     else if (mode === 'sit') play('sit', 1);
     else if (mode === 'dance') play('dance', 1);
+    else if (mode !== 'idle' && acts[mode]) play(mode, 1); // a character's own move: talking, taking photos, looking around
     else play('idle', 1);
     mixer.update(dt || 0);
     model.position.y = 0; model.rotation.x = 0;
