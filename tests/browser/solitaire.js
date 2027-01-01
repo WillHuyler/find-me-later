@@ -6,9 +6,9 @@ await sleep(2500);await ev(()=>{const e=document.getElementById('obgIntro');if(e
 // an old save from before this change: wins, card back and a plaque, none of the new options
 await ev(()=>{const S=window.FML.S;S.arc=S.arc||{};S.arc.solc={wins:{klondike:4,spider:1},total:5,back:'flamingo',draw:1,suits:1,dad:{felt:'#1f4a6a',plaque:'Old words',back:'otter'},best:0,stars:{}};S.tut=S.tut||{};S.tut.solc=1});
 await ev(()=>window.FML.GREG.solc.pick());await sleep(700);
-const pick=await ev(()=>{const b=[...document.querySelectorAll('.scrow')];const lum=c=>{const m=c.match(/\d+(\.\d+)?/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*m[0]+.7152*m[1]+.0722*m[2]};const cr=e=>{const s=getComputedStyle(e);const a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};return {n:b.length,minContrast:Math.min(...b.map(cr)),wins:b[0]&&b[0].textContent.includes('4 won')}});
-ok('the table list shows all ten tables and the TriPeaks adventure with readable text',pick.n===11&&pick.minContrast>=7&&pick.wins,pick);
-await tap('.scrow[data-sv="klondike"]');await sleep(4500);
+const pick=await ev(()=>{const b=[...document.querySelectorAll('.scrow')];const lum=c=>{const m=c.match(/\d+(\.\d+)?/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*m[0]+.7152*m[1]+.0722*m[2]};const cr=e=>{const s=getComputedStyle(e);const a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};return {n:b.length,minContrast:Math.min(...b.map(cr)),wins:!!b.find(x=>x.dataset.sv==='klondike'&&x.textContent.includes('4 won'))}});
+ok('the table list shows every table and the TriPeaks adventure with readable text',pick.n>=27&&pick.minContrast>=7&&pick.wins,pick);
+await tap('.scrow[data-sv="klondike"]');await sleep(4500);let how=false;for(let k=0;k<30&&!how;k++){how=await ev(()=>!!document.getElementById('hwX'));if(!how)await sleep(200)}ok('the first time a game opens, a short how-to explains it',how,how);if(how){await tap('#hwX');await sleep(400)}
 const st=await ev(()=>{const r=document.getElementById('stageWrap').getBoundingClientRect();const stack=[...document.elementsFromPoint(r.left+r.width/2,r.top+r.height*.75)].map(e=>e.id);return {ccvAbove:stack.indexOf('ccv')>=0&&(stack.indexOf('backdrop')<0||stack.indexOf('ccv')<stack.indexOf('backdrop')),A:window.FML.S.arc.solc}});
 ok('the 3D table shows on top of the backdrop',st.ccvAbove,st.ccvAbove);
 ok('an old save keeps its wins, back and plaque and gains the new settings',st.A.wins.klondike===4&&st.A.back==='flamingo'&&st.A.dad.plaque==='Old words'&&st.A.opt&&st.A.opt.autoUp===true&&st.A.dad.room==='none',{wins:st.A.wins,opt:st.A.opt,room:st.A.dad.room});
@@ -42,7 +42,7 @@ const au=await ev(async()=>{const api=window.FML.loop.api;const P=api.P;let ace=
 ok('with Safe cards on, an ace goes up to the aces by itself',au.skip||au.inF,au);
 const ig2=await integ();ok('still 52 cards after the ace went up',ig2.n===52&&ig2.u===52,ig2);
 // Dad's Favorite Table
-await ev(()=>window.FML.solcPlay('dad'));await sleep(4500);
+await ev(()=>window.FML.solcPlay('dad'));await sleep(4500);await ev(()=>{const b=document.getElementById('hwX');if(b)b.click()});
 const dd=await ev(()=>({hud:document.getElementById('schud').textContent.trim(),hint:!!document.getElementById('scH'),bar:[...document.querySelectorAll('#scbar button')].map(b=>b.textContent)}));
 ok("Dad's Favorite Table has no clock, no score and no hint nagging",dd.hud===''&&!dd.hint,dd);
 await tap('#scDad');await sleep(500);await tap('#dpSug');await tap('[data-dm="1"]');await tap('[data-dr="fireside"]');await tap('#dpSave');await sleep(4500);

@@ -1,0 +1,17 @@
+// every solitaire game: opens, deals the right cards, and survives many random legal moves with no card lost or doubled
+const L=require('./lib.js');const W=+process.argv[2]||390,H=+process.argv[3]||844;const OUT=__dirname+'/out';const STEPS=+process.argv[4]||160;
+const res=[];const ok=(n,c,d)=>{res.push([c,n,d]);console.log((c?'PASS ':'FAIL ')+n+(d!=null?' :: '+(typeof d==='string'?d:JSON.stringify(d)):''))};
+(async()=>{const q=await L.start({url:process.env.FML_URL||'http://127.0.0.1:8765/index.html',w:W,h:H});const {p,ev}=q;const sleep=L.sleep;const errs=[];p.on('pageerror',e=>errs.push((e.stack||e.message).split('\n').slice(0,3).join(' / ')));
+await sleep(2500);await ev(()=>{const e=document.getElementById('obgIntro');if(e)e.remove();const S=window.FML.S;S.tut.solc=1;S.arc=S.arc||{};S.arc.solc=S.arc.solc||{wins:{},total:0,back:'otter',draw:1,suits:1,dad:{felt:'#3a5a3a',plaque:'',back:'otter'},best:0,stars:{}};S.arc.solc.opt={anim:'instant',autoUp:true,lp:false,left:false,snd:'off'};S.arc.solc.seen={};for(const v of window.FML_SOL.SC_V)S.arc.solc.seen[v.id]=1});
+const ids=await ev(()=>window.FML_SOL.SC_V.map(v=>v.id));ok('the collection lists 26 tables (25 games and Dad\'s)',ids.length===26,ids.length);
+for(const id of ids){errs.length=0;await ev(w=>{window.__want=w},/spider|forty|dklondike/.test(id)?104:52);await ev(id=>window.FML.solcPlay(id,{fresh:true}),id);await sleep(2600);
+ const cnt=()=>ev(()=>{const api=window.FML.loop.api;const P=api.P;const all=[];for(const k in P)for(const c of P[k].cards){if(c.gone&&(P[k].type==='lay'||P[k].type==='pyr'))continue;all.push(c.id);if(c.under)for(const u of c.under)all.push(u.id)}return {n:all.length,u:new Set(all).size}});
+ const c0=await cnt();const want=/spider|forty|dklondike/.test(id)?104:52;const vis=await ev(()=>document.querySelectorAll('#scw .ck').length);
+ await p.screenshot({path:`${OUT}/all_${id}.png`});
+ const r=await ev(async([steps])=>{const api=window.FML.loop.api;const R=api.R,P=api.P;const rnd=n=>Math.floor(Math.random()*n);let acted=0,lastErr=null;const count=()=>{const all=[];for(const k in P)for(const c of P[k].cards){if(c.gone&&(P[k].type==='lay'||P[k].type==='pyr'))continue;all.push(c.id);if(c.under)for(const u of c.under)all.push(u.id)}return [all.length,new Set(all).size]};let bad=null;
+  for(let s=0;s<steps&&!api.won();s++){try{const opts=[];if(R.moves&&R.pick){const ms=R.moves();ms.slice(0,12).forEach(m=>opts.push(()=>api.move(m.from,m.i,m.to)))}if(R.click){for(const k in P){const pp=P[k];pp.cards.forEach((c,i)=>{if(pp.type==='lay'||pp.type==='pyr'||pp.type==='line'||pp.type==='grid'||pp.type==='clock')opts.push(()=>api.click(k,i))})}if(P.waste&&P.waste.cards.length)opts.push(()=>api.click('waste',P.waste.cards.length-1))}if(P.stock)opts.push(()=>api.stock());if(!opts.length)break;opts[rnd(opts.length)]();acted++;if(s%5===0){const [n,u]=count();if(n!==u||n!==window.__want){bad={s,n,u};break}}if(s%23===0)api.undo()}catch(e){lastErr=e.message;break}}
+  const [n,u]=count();return {acted,n,u,won:api.won(),err:lastErr,bad}},[STEPS]);
+ await ev(w=>{window.__want=w},want);
+ ok(`${id}: deals ${want} cards, shows them, and keeps all ${want} through ${r.acted} random moves and undos`,c0.n===want&&c0.u===want&&vis>0&&!r.err&&!r.bad&&r.n===want&&r.u===want&&errs.length===0,{start:c0,vis,end:{n:r.n,u:r.u},won:r.won,err:r.err,bad:r.bad,page:errs[0]});
+}
+console.log(res.filter(r=>!r[0]).length?'SOME FAILED':'ALL PASS');await q.b.close()})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
