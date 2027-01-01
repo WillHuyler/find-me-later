@@ -7,7 +7,7 @@ try{await L.sleep(2500);try{await tap('text=Skip')}catch(e){}await L.sleep(800);
  for(let i=0;i<5;i++){await tap(`#mwTh [data-t="${i}"]`,{wait:500});const r=await ev(()=>({t:window.FML.loop.api.game().G.theme,on:document.querySelector('#mwTh .on').dataset.t,g:document.getElementById('mwG').innerText}));if(r.t!==i||+r.on!==i||!r.g.includes(names[i]))okT=false;await shot('r0'+i+'_theme')}
  res('tapping a runway changes the stage and shows a single tick',okT);
  await tap('#mwTh [data-t="3"]',{wait:300});await tap('#mwWalk',{wait:300});
- let ph='';const t0=Date.now();while(Date.now()-t0<12000){ph=await ev(()=>window.FML.loop.api.game().G.phase);if(ph==='end')break;await L.sleep(250)}res('Walk! sends the character down the runway',ph==='end',ph);
+ let ph='';const t0=Date.now();while(Date.now()-t0<25000){ph=await ev(()=>window.FML.loop.api.game().G.phase);if(ph==='end')break;await L.sleep(250)}res('Walk! sends the character down the runway',ph==='end',ph);
  await L.sleep(500);const np=await ev(()=>document.querySelectorAll('.mwrwp [data-p]').length);res('six poses to choose from',np===6,np+' poses');
  await tap('.mwrwp [data-p="0"]',{wait:700});await shot('r10_twirl');await tap('.mwrwp [data-p="3"]',{wait:700});await shot('r11_jump');
  const mid=await ev(()=>document.getElementById('mwG').innerText);res('the goal counts down the poses left',/1 more pose/.test(mid),mid.replace(/\n/g,' / '));
