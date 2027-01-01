@@ -151,6 +151,7 @@ svg text{font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
 .spin{animation:spin 40s linear infinite}@keyframes spin{to{rotate:360deg}}
 .sway{animation:sway 5s ease-in-out infinite}@keyframes sway{50%{rotate:3deg}}
 .flick{animation:flick 5s infinite}@keyframes flick{0%,92%,96%,100%{opacity:1}94%{opacity:.4}}
+#ccv{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none}
 #backdrop{position:absolute;inset:-20px;background:var(--bd,linear-gradient(#2a1150,#4b2178));filter:blur(18px) saturate(1.2);opacity:.9;transition:background .6s}
 #stage{transition:filter .5s}
 #stage.enter{animation:sceneIn .7s cubic-bezier(.2,.8,.2,1)}

@@ -21,7 +21,11 @@ All characters (the shared cast in `src/part91.js`), rooms, props and textures a
 
 ## Music and sound
 
-All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`, and Molly's Wonderland themes and place sounds in `src/part98.js`). No recordings, samples or outside tracks are used.
+All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`, Molly's Wonderland themes and place sounds in `src/part98.js`, and the solitaire card sounds, table music, fireplace and rain in `src/part99.js`). No recordings, samples or outside tracks are used.
+
+## Card art
+
+The solitaire card faces, the king, queen and jack pictures, the table props and the TriPeaks adventure's sunset picture are drawn by the game's own code (`src/part74.js`, `src/part100.js`). They are original to this game.
 
 ## Photos
 
