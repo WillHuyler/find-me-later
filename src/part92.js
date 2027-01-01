@@ -85,9 +85,11 @@ const KIT_THEMES={
  parlour:{bpm:104,bars:4,key:65,/* F major, bouncy */chords:[[0,4,7,9],[5,9,12,14],[2,5,9,12],[7,11,14,17]],bass:[[0,7,9,7],[5,12,14,12],[2,9,12,9],[7,2,5,7]],mel:[[16,0,19,16],[17,0,21,0],[14,12,14,16],[19,0,16,0]],tense:[[24,26,24,28],[29,28,26,24]]},
  lake:{bpm:100,bars:4,key:64,/* E major, an outdoor folk tune */chords:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],bass:[[0,7,0,7],[-3,4,-3,4],[5,12,5,12],[7,2,7,2]],mel:[[12,11,9,7],[9,0,7,4],[9,11,12,14],[11,0,7,0]],tense:[[24,24,26,28],[26,24,23,21]]}};
 let KIT_MUS=null;
-function kitMusic(theme){const K=kitAudio();if(KIT_MUS){const M=KIT_MUS;KIT_MUS=null;clearInterval(M.iv);if(K)Object.values(M.layer).forEach(g=>{try{g.gain.setTargetAtTime(0,K.ctx.currentTime,.3)}catch(e){}})}
+/* a soft plucked string: a bright attack that darkens as it rings */
+function kitPluck(x,f,t,d,v,bus){const o=x.createOscillator(),o2=x.createOscillator(),lp=x.createBiquadFilter(),g=x.createGain();o.type='triangle';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.002;const g2=x.createGain();g2.gain.value=.25;lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(6000,f*8),t);lp.frequency.exponentialRampToValueAtTime(Math.max(200,f*1.5),t+d*.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(v*.3,t+.18);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(bus);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function kitMusic(theme,opt){const K=kitAudio();if(KIT_MUS){const M=KIT_MUS;KIT_MUS=null;clearInterval(M.iv);if(K)Object.values(M.layer).forEach(g=>{try{g.gain.setTargetAtTime(0,K.ctx.currentTime,.3)}catch(e){}})}
  if(!theme||!K||TEST)return;const T=KIT_THEMES[theme];if(!T)return;const x=K.ctx;const M={theme,step:0,next:x.currentTime+.1,layer:{},tense:false};KIT_MUS=M;
- ['keys','bass','drums','lead','tense'].forEach(k=>{const g=x.createGain();g.gain.value=k==='tense'?0:k==='lead'?0:1;g.connect(K.bus.music);M.layer[k]=g});
+ ['keys','bass','drums','lead','tense'].forEach(k=>{const g=x.createGain();g.gain.value=k==='tense'?0:k==='lead'?0:1;g.connect(opt&&opt.bus||K.bus.music);M.layer[k]=g});
  const beat=60/T.bpm,eighth=beat/2,mf=n=>440*Math.pow(2,(n-69)/12);
  const ep=(n,t,d,v,bus)=>{const f=mf(n);const o=x.createOscillator(),m=x.createOscillator(),mg=x.createGain(),g=x.createGain();o.frequency.value=f;m.frequency.value=f*2.001;mg.gain.value=f*.9;m.connect(mg).connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(v*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);mg.gain.setTargetAtTime(f*.15,t,.12);o.connect(g).connect(bus);o.start(t);m.start(t);o.stop(t+d+.05);m.stop(t+d+.05)};
  const bs=(n,t,d,v)=>{const o=x.createOscillator(),f=x.createBiquadFilter(),g=x.createGain();o.type='triangle';o.frequency.value=mf(n);f.type='lowpass';f.frequency.value=600;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f).connect(g).connect(M.layer.bass);o.start(t);o.stop(t+d+.02)};
@@ -95,7 +97,8 @@ function kitMusic(theme){const K=kitAudio();if(KIT_MUS){const M=KIT_MUS;KIT_MUS=
  const kick=(t,v)=>{const o=x.createOscillator(),g=x.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(M.layer.drums);o.start(t);o.stop(t+.22)};
  const pl=(n,t,v)=>{const o=x.createOscillator(),f=x.createBiquadFilter(),g=x.createGain();o.type='sawtooth';o.frequency.value=mf(n);f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(400,t+.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(f).connect(g).connect(M.layer.tense);o.start(t);o.stop(t+.22)};
  const sched=()=>{if(KIT_MUS!==M)return;while(M.next<x.currentTime+.35){const s=M.step,bar=Math.floor(s/8)%T.bars,i=s%8,t=M.next+(i%2?eighth*.16:0)/* a little swing */;const intro=s<16;
-   if(i===0||i===4){const ch=T.chords[bar];ch.forEach((c,j)=>ep(T.key+c-12+(j>1?12:0),t+j*.012,beat*1.9,.035,M.layer.keys))}
+   if(T.arp){const ch=T.chords[bar];const pat=[0,1,2,1,3,2,1,2];const n=ch[pat[i]%ch.length];kitPluck(x,mf(T.key+n-12),t,beat*1.6,.05,M.layer.keys)}
+   else if(i===0||i===4){const ch=T.chords[bar];ch.forEach((c,j)=>ep(T.key+c-12+(j>1?12:0),t+j*.012,beat*1.9,.035,M.layer.keys))}
    if(!intro&&i%2===0)bs(T.key-24+T.bass[bar][i/2],t,eighth*1.8,.16);
    if(!intro&&T.drums!==false){brush(t,i%2?.025:.04,i===2||i===6);if(i===0)kick(t,.12)}
    if(s>=(T.soft?16:32)&&i%2===0){const m=T.mel[bar][i/2];if(m){M.layer.lead.gain.value=1;ep(T.key+m,t,beat*.9,.045,M.layer.lead)}}

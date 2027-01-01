@@ -137,7 +137,7 @@ function createHoofCare(THREE,opt){
   toeL[1]=cs.toe*(cs.cond==='shape'?1.1:.75);toeL[2]=cs.toe*(cs.cond==='shape'?.55:1);if(cond==='follow'){toeL[1]=toeL[2]=.03}OUT[1]=outline(1);OUT[2]=outline(2);inC.fill(0);rebuildMask(1,-9);rebuildMask(2,-9);buildClaw(1);buildClaw(2);
   const rough0=cs.rough;G.rough=[0,rough0*(.8+rnd()*.3),rough0*(.8+rnd()*.3)];
   const s2=sick===2?1:-1;const lx=s2*(.25+cs.lu*.5),ly=-.7+cs.lv*1.4;
-  for(let i=0;i<NC;i++){const k=inC[i];les[i]=0;lesT[i]=0;core[i]=0;wet[i]=0;dust[i]=0;paste[i]=0;rinsed[i]=0;reserve[i]=1;gm[i]=0;if(!k){horn[i]=0;dirt[i]=0;continue}const x=nx(i),y=ny(i);const zone=y>.35?1:y>-.5?.8:.42;const n=smooth((x+2)/4,(y+2)/4,7)*.6+noiseA[i]*.4;horn[i]=Math.min(1,cs.horn*(.5+.6*n)*zone*(k===2?1.12:.95)+(y>.9?.25:0));if(cond==='follow')horn[i]*=.3;
+  for(let i=0;i<NC;i++){const k=inC[i];les[i]=0;lesT[i]=0;core[i]=0;wet[i]=0;dust[i]=0;paste[i]=0;rinsed[i]=0;reserve[i]=1;gm[i]=0;if(!k){horn[i]=0;dirt[i]=0;continue}const x=nx(i),y=ny(i);const zq=Math.max(0,Math.min(1,(y+.9)/1.4)),zone=.42+.58*zq*zq*(3-2*zq);const n=smooth((x+2)/4,(y+2)/4,7)*.6+noiseA[i]*.4;horn[i]=Math.min(1,cs.horn*(.5+.6*n)*zone*(k===2?1.12:.95)+Math.max(0,Math.min(1,(y-.62)/.5))*.25);if(cond==='follow')horn[i]*=.3;
    const dn=smooth((x+5)/9,(y+5)/9,9);dirt[i]=Math.min(1,Math.max(0,cs.dirt*(.55+dn*.9)+.12+(y<-.5?.3:0)+(Math.abs(x)<.2?.25:0)-(noiseA[i]<.08?.35:0)));
    const dd=dist[i];
    if(k===sick){
@@ -227,7 +227,7 @@ function createHoofCare(THREE,opt){
  const each=(x,y,r,f)=>{const i0=Math.max(0,Math.floor((x-r-X0)/CW)),i1=Math.min(GW-1,Math.ceil((x+r-X0)/CW)),j0=Math.max(0,Math.floor((y-r-Y0)/CH)),j1=Math.min(GHt-1,Math.ceil((y+r-Y0)/CH));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const id=j*GW+i;if(!inC[id])continue;const dx=X0+(i+.5)*CW-x,dy=Y0+(j+.5)*CH-y;const d2=(dx*dx+dy*dy)/(r*r);if(d2<1)f(id,1-d2)}};
  const toast=(t,kind)=>{const now=G.t;if(G.lastToast===t&&now-G.lastToastT<2.5)return;G.lastToast=t;G.lastToastT=now;G.toasts.push({text:t,kind:kind||'info'})};
  const penal=(key,t,c)=>{const now=G.t;G.penD=G.penD||{};if(G.pen[key]&&now-G.pen[key]<1.6){if(now-(G.penD[key]||0)>.6){G.penD[key]=now;G.comfort=Math.max(0,G.comfort-c*.3)}return}G.penD[key]=now;G.pen[key]=now;G.comfort=Math.max(0,G.comfort-c);G.flinch=.5;toast(t,'warn');G.events.push({type:'flinch'})};
- let ptr=null;const TOOLW={grind:[.12+(UP.grind||0)*.015,2.4+(UP.grind||0)*.4],knife:[.05,1+(UP.knife||0)*.25],brush:[.17,2.4],air:[.3,3],rinse:[.26,2],salic:[.09,2],rasp:[.11,.9]};
+ let ptr=null;const TOOLW={grind:[.12+(UP.grind||0)*.015,2.4+(UP.grind||0)*.4],knife:[.05,1+(UP.knife||0)*.25],brush:[.22,3.4],air:[.3,3],rinse:[.26,2],salic:[.09,2],rasp:[.11,.9]};
  const st=G.stats;
  function work(h,dt,mv){const tool=G.tool;const x=h.p.x,y=h.p.y;const kind=h.kind;G.snd.touch=true;G.used=G.used||{};if(kind==='sole'||kind==='wall'||kind==='dd'||kind==='hair'||kind==='leg')G.used[tool]=(G.used[tool]||0)+(mv?Math.max(dt,mv*.5):dt);
   if(tool==='light'){return}
@@ -264,7 +264,7 @@ function createHoofCare(THREE,opt){
  const clGs=[0,1,2].map(v=>{const g=new THREE.IcosahedronGeometry(.07,2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=1+.28*Math.sin(x*61+v*2)*Math.cos(y*53-v)+.18*Math.sin(z*77+x*31+v*5);p.setXYZ(i,x*n,y*n,z*n*.8)}g.computeVertexNormals();return g});const clG=clGs[0];const strawM=mat('#d9b85a',{roughness:.8});const strawG=new THREE.CylinderGeometry(.004,.004,.16,4);
  function makeClumps(){clumps.forEach(c=>H.remove(c.m));clumps.length=0;const want=Math.round(cs.dirt*44);let tries=0;while(clumps.length<want&&tries++<4000){const i=Math.floor(rnd()*NC);if(!inC[i]||dirt[i]<.55||dist[i]<.05)continue;const m=new THREE.Mesh(clGs[clumps.length%3],mudM[clumps.length%3]);if(rnd()<.25){const st=new THREE.Mesh(strawG,strawM);st.rotation.set(rnd()*3,rnd()*3,rnd()*3);st.position.set(0,0,.03);m.add(st)}const sc=.6+rnd()*1.1;m.scale.set(sc*(1+rnd()*.6),sc*(1+rnd()*.5),sc*.45);m.position.set(nx(i),ny(i),.02);m.rotation.set(rnd(),rnd(),rnd()*6);m.castShadow=true;H.add(m);clumps.push({m,i,on:true})}}
  makeClumps();
- function checkClumps(){for(const c of clumps){if(!c.on)continue;if(dirt[c.i]<.3){c.on=false;G.chunks.push({m:c.m,vy:.4+rnd()*.5,vx:(rnd()-.5)*.8,vz:.9+rnd()*.6,r:0,l:2.5,keep:true});G.events.push({type:'clump'})}}}
+ function checkClumps(){for(const c of clumps){if(!c.on)continue;if(dirt[c.i]<.45){c.on=false;G.chunks.push({m:c.m,vy:.4+rnd()*.5,vx:(rnd()-.5)*.8,vz:.9+rnd()*.6,r:0,l:2.5,keep:true});G.events.push({type:'clump'})}}}
  const api={G,H,project,_hit:(x,y)=>hitAt(x,y),_g:{horn,inC,les,lesT,core,dirt,dust,wet,dist,reserve,nx,ny,NC,OUT,toeL,stone:()=>stoneAt,nail:()=>nailAt,sick,well,legCurve,bulbs,ddPatch,block:()=>block},
   resize(w,h){VW=w;VH=h;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
   begin(){if(G.phase==='intro'){G.phase='lift';G.camK=0;rig.visible=true;legs[2].visible=false;G.events.push({type:'lift'})}},
@@ -278,7 +278,9 @@ function createHoofCare(THREE,opt){
    if(G.tool==='hand'&&ptr.grab){ptr.mv=(ptr.mv||0)+Math.hypot(dxs,dys)/Math.max(VW,VH)*4;return}if(G.tool==='hand'&&!first){const h=hitAt(sx,sy);if(h&&(h.kind==='nail'||h.kind==='stone'||h.kind==='wrap')){ptr.h=h;ptr.mv=Math.hypot(dxs,dys)/Math.max(VW,VH)*4;return}api.orbit(dxs,dys);return}
    if(G.tool==='nip'){const p=planeAt(sx,sy);if(p)ptr.pts.push(p);ptr.h=p?{p,n:new THREE.Vector3(0,0,1),kind:'plane'}:null;return}
    if(G.tool==='wrap'){const c=project(0,-.1,0,H);const a=Math.atan2(sy-c[1],sx-c[0]);if(ptr.ang!==null){let d=a-ptr.ang;if(d>Math.PI)d-=6.283;if(d<-Math.PI)d+=6.283;G.wrapIn=(G.wrapIn||0)+Math.abs(d)}ptr.ang=a;ptr.h=null;return}
-   const h=hitAt(sx,sy);if(h&&ptr.last){ptr.mv=h.p.distanceTo(ptr.last)}else ptr.mv=0;ptr.h=h;if(h)ptr.last=h.p.clone()},
+   // the brush works along the whole stroke, so a quick sweep cleans a full band even when frames are slow
+   if(G.tool==='brush'&&!first){const px=sx-dxs,py=sy-dys;const n=Math.max(1,Math.min(24,Math.ceil(Math.hypot(dxs,dys)/10)));for(let k=1;k<=n;k++){const qx=px+dxs*k/n,qy=py+dys*k/n;const h=hitAt(qx,qy);if(h&&ptr.last){const d=Math.min(.3,h.p.distanceTo(ptr.last));if(d>0)work(h,0,d)}ptr.last=h?h.p.clone():null;ptr.h=h}return}
+   const h=hitAt(sx,sy);if(h&&ptr.last){ptr.mv=(ptr.mv||0)+Math.min(.3,h.p.distanceTo(ptr.last))}ptr.h=h;ptr.last=h?h.p.clone():null},
   up(){if(!ptr)return;const p=ptr;ptr=null;if(G.phase!=='work')return;if(G.tool==='nip'&&p.pts.length>2)snip(p.pts);if(G.tool==='block'||(G.tool==='hand'&&p.pts.length===0)){}},
   tap(sx,sy){if(G.phase==='intro'){api.begin();return}if(G.phase!=='work')return;const h=hitAt(sx,sy);
    if(G.tool==='block'){if(!h||(h.kind!=='sole'&&h.kind!=='wall')){toast('Tap the claw you want the block on','info');return}if(!T.find(t=>t.id==='block')){if(!G.ex_block){G.ex_block=1;G.extras+=1}toast('She doesn\u2019t need a block today','info');return}if(G.blockSet||block){toast('The block is already on','info');return}if(h.k===sick){toast('That\u2019s the sore claw. The block goes on the healthy one','warn');G.events.push({type:'nope'});return}const [m,hi]=clawHorn(well);if(m>.15||hi>.08){toast('Level the healthy claw first so the block sits flat','info');return}if(st.dirt>.08){toast('Clean the sole first so the glue holds','info');return}if(st.wellWet>.15){toast('Dry the claw with the air first so the glue holds','info');return}placeBlock(well);G.blockT=opt.fast?.2:1.6;G.events.push({type:'glue'});toast('Glue on, block pressed in. Hold still\u2026','info');return}
@@ -290,7 +292,7 @@ function createHoofCare(THREE,opt){
    if(G.phase==='lift'){G.camK=Math.min(1,G.camK+dt*(opt.fast?3:.8));const k=G.camK*G.camK*(3-2*G.camK);rig.position.lerpVectors(groundP,liftP,k);rig.rotation.x=(1-k)*-1.1;if(G.camK>=1){G.phase='work';chute.visible=false;lamp2.visible=true;fillL.visible=true;G.events.push({type:'work'});G.before=api.snapshot()}}
    if(G.phase==='work'){G.time+=dt;
     // the active tool works where the finger is
-    if(ptr&&ptr.h&&G.tool!=='nip'&&G.tool!=='wrap'){work(ptr.h,dt,ptr.mv||0);ptr.mv=0}
+    if(ptr&&ptr.h&&G.tool!=='nip'&&G.tool!=='wrap'){work(ptr.h,dt,G.tool==='brush'?0:ptr.mv||0);ptr.mv=0}
     if(G.tool==='wrap'&&G.wrapIn){const need=T.find(t=>t.id==='wrap');if(!need){if(G.wrapIn>2&&!G.ex_wrap){G.ex_wrap=1;G.extras+=1;toast('No wrap needed today','info')}G.wrapIn=0}else{const ready=cond==='dd'?G.dd.paste>=1:G.rinseAfter&&(cond!=='foreign'||G.nailOut);if(!ready){if(G.wrapIn>1.5){toast(cond==='dd'?'Put the paste on first':'Rinse it first','info');G.wrapIn=0}}else{const before=Math.floor(G.wrap);G.wrap=Math.min(3,G.wrap+G.wrapIn/6.283);G.wrapIn=0;if(Math.floor(G.wrap)>before||(wraps.length<Math.ceil(G.wrap)&&wraps.length<3)){while(wraps.length<Math.min(3,Math.ceil(G.wrap)))addWrapRing(wraps.length);G.events.push({type:'wrap',v:1})}else G.events.push({type:'wrapq'})}}}
     // the inspection light reveals hidden trouble
     G.lightOn=G.tool==='light'&&!!ptr;if(G.lightOn&&ptr&&ptr.h){const p=ptr.h.p;const tgt=H.localToWorld(p.clone());const src=H.localToWorld(p.clone().add(new THREE.Vector3(0,.3,1.4)));insp.position.copy(src);insp.target.position.copy(tgt);insp.intensity=3+(UP.light||0)*1.2;insp.angle=.18+(UP.light||0)*.04;
