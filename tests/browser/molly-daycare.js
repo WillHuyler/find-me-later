@@ -1,4 +1,4 @@
-const L=require('./lib.js');const fs=require('fs');const OUT=process.env.OUT||'/home/user/qa3/apex';const W=+(process.argv[2]||390),H=+(process.argv[3]||844);
+const L=require('./lib.js');const fs=require('fs');const OUT=process.env.OUT||__dirname+'/out';const W=+(process.argv[2]||390),H=+(process.argv[3]||844);
 (async()=>{const q=await L.start({url:process.env.FML_URL||'http://127.0.0.1:8765/index.html',w:W,h:H});const {p,tap,ev,waitLoad,res}=q;const shot=n=>p.screenshot({path:OUT+'/'+n+'_'+W+'x'+H+'.png'});
 try{await L.sleep(2500);try{await tap('text=Skip')}catch(e){}await L.sleep(800);await ev(()=>window.FML.GREG.molly.start());await waitLoad();await q.tapXY(W/2,H/2,900);
  const tiles=await ev(()=>[...document.querySelectorAll('.mwtile')].map(t=>t.dataset.g));let bad=[];for(const g of tiles){const c=await q.covered('.mwtile[data-g="'+g+'"]');if(c)bad.push(g+':'+c)}res('hub shows all tiles including Otter Daycare, all tappable',tiles.includes('daycare')&&!bad.length,tiles.length+' tiles '+bad.join(','));await shot('d00_hub');
