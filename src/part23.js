@@ -71,7 +71,7 @@ function tapBind(el,fn){let sx=0,sy=0,down=false,fired=0;el.style.touchAction='m
   el.addEventListener('pointercancel',()=>{down=false});
   el.addEventListener('click',e=>{if(Date.now()-fired<700)return;fn()})}
 const SOON=[
- ['arrow','The 1662 Arrow Cube','Clear a cube of crossing arrow paths',0],['cosmic',"Kat's Cosmic Maze: Find Me Later",'Surreal 3D maze chase through dream worlds, like Pac-Man',1]];
+ ['arrow','The 1662 Arrow Cube','Clear a cube of crossing arrow paths',0]];
 const ODDLY=['farm','garden','eggs','hoof','pearls','fishing','aquarium','twist','arrow','fix'];
 const STATUS={molly:'Beta',pirates:'Beta',resort:'Beta',goose:'Beta',pearls:'Beta',hoof:'Beta',aquarium:'Beta',fishing:'Beta',solc:'Beta',uprising:'Beta',park:'Beta',otterdoku:'Beta',hole:'Beta',gulf:'Beta',f2f:'Beta',town:'Beta',garden:'Beta',eggs:'Beta',otterquest:'Beta',farm:'Beta',city:'Beta',arrow:'Beta',shoot:'Beta',twist:'Beta'};const statusOf=id=>GREG[id]?(STATUS[id]||'Playable'):'In development';
 

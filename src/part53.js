@@ -81,7 +81,7 @@ async function twistPlay(lv,endless){lv=Math.max(1,Math.min(TW_LV.length,lv||1))
  let cv=$('twv');if(!cv){cv=document.createElement('canvas');cv.id='twv';$('stageWrap').appendChild(cv)}cv.style.display='block';
  const w=document.createElement('div');w.id='tww';$('stageWrap').appendChild(w);w.innerHTML=`<div class="msg">Setting out the puzzle…</div>`;
  S.arc=S.arc||{};S.arc.twist=S.arc.twist||{stars:{},best:0,endless:0,relax:0};const relax=!!S.arc.twist.relax&&!vsTurn;
- panel(`<div class="row"><button class="btn n" id="twQuit">Leave</button><button class="btn w" id="twHow">How to play</button><button class="btn ${relax?'g':'w'}" id="twRelax">Relaxed: ${relax?'on':'off'}</button></div>`);$('twQuit').onclick=()=>{ac();arcadeHome()};$('twHow').onclick=()=>twHowTo();$('twRelax').onclick=()=>{S.arc.twist.relax=relax?0:1;save();twistPlay(lv,endless)};
+ panel(`<div class="row"><button class="btn n" id="twQuit">Leave</button><button class="btn w" id="twHow">How to play</button><button class="btn ${relax?'g':'w'}" id="twRelax">Relaxed: ${relax?'on':'off'}</button></div>`);$('twQuit').onclick=()=>{ac();arcadeHome()};$('twHow').onclick=()=>twistHowTo();$('twRelax').onclick=()=>{S.arc.twist.relax=relax?0:1;save();twistPlay(lv,endless)};
  let THREE;try{[THREE]=await ccLibs()}catch(e){if(tok!==sceneToken)return;w.innerHTML=`<div class="msg" style="pointer-events:auto">The 3D puzzle couldn't load. <button class="btn g" id="twRetry">Try again</button></div>`;$('twRetry').onclick=()=>twistPlay(lv,endless);return}
  if(tok!==sceneToken)return;
  if(!TWR&&window.FML_CCRENDER)TWR=window.FML_CCRENDER(THREE);if(!TWR){TWR=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});TWR.toneMapping=THREE.ACESFilmicToneMapping;TWR.outputColorSpace=THREE.SRGBColorSpace}
@@ -144,7 +144,7 @@ async function twistPlay(lv,endless){lv=Math.max(1,Math.min(TW_LV.length,lv||1))
  const sz=()=>{const r=$('stageWrap').getBoundingClientRect();const W=Math.max(50,r.width),Hh=Math.max(50,r.height);TWR.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix()};sz();window.addEventListener('resize',sz);
  const RM=!!(S.access&&S.access.motion);let raf=0,last=performance.now();
  loop={stop:false,cleanup:()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',sz);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});Object.values(geoCache).forEach(g=>g.dispose());atlas.dispose();TWG=null;const x=$('tww');if(x)x.remove();const c=$('twv');if(c)c.style.display='none'}};const myLoop=loop;TWG={P,removed,pieces,tapPiece,G,cam,relax};
- if(!S.tut.twist){S.tut.twist=1;save();setTimeout(()=>{if(loop===myLoop)twHowTo(true)},300)}
+ if(!S.tut.twist){S.tut.twist=1;save();setTimeout(()=>{if(loop===myLoop)twistHowTo(true)},300)}
  function twWin(){if(done)return;done=true;const secs=Math.round((performance.now()-t0)/1000);const score=relax?1000:Math.max(100,10000-secs*12-bumps*80);const stars=bumps<=1?3:bumps<=4?2:1;
   const A=S.arc.twist;if(!endless&&!relax&&stars>(A.stars[lv]||0))A.stars[lv]=stars;if(!endless&&relax&&!A.stars[lv])A.stars[lv]=1;if(endless)A.endless++;save();try{sfx.win()}catch(e){}
   arcEnd('twist',lv,score,true);if(VS&&VS.id==='twist')return;
@@ -164,7 +164,7 @@ async function twistPlay(lv,endless){lv=Math.max(1,Math.min(TW_LV.length,lv||1))
   if(!RM&&!dragId&&!done&&moves===0)G.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),dt*.12));
   cam.position.set(0,dist*.12,dist);cam.lookAt(0,0,0);TWR.render(scene,cam)};
  raf=requestAnimationFrame(step)}
-function twHowTo(first){modal(`<div class="kick">Twist & Tumble</div><h2>Take it apart, one block at a time</h2>
+function twistHowTo(first){modal(`<div class="kick">Twist & Tumble</div><h2>Take it apart, one block at a time</h2>
  <div style="display:grid;grid-template-columns:44px 1fr;gap:8px 10px;align-items:center;text-align:left;font-size:15px;margin:6px 0 10px">
  <b style="font-size:26px;text-align:center">👆</b><span>Drag to turn the sculpture. Pinch to zoom.</span>
  <b style="font-size:26px;text-align:center">➡️</b><span>Each block slides the way its arrow points. A circle means it slides toward you.</span>

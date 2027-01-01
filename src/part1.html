@@ -33,15 +33,16 @@ svg text{font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
 @media (min-width:700px){#app{border-left:3px solid #ffffff22;border-right:3px solid #ffffff22}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
 .hide{display:none!important}
+#panel{position:relative}.psheet{display:none;position:absolute;left:10px;right:10px;bottom:calc(100% - 4px);z-index:40;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(30,10,50,.35);flex-direction:column;gap:6px}.psheet.on{display:flex}.psheet .btn{width:100%;flex:none;min-height:46px}.pmore{flex:.9;min-width:0}.row>.btn{min-width:0;padding-left:5px;padding-right:5px}.row:has(>.btn:nth-child(4))>.btn{font-size:14px;letter-spacing:-.2px}
 
 /* top bar */
 .bar{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;color:#fff;z-index:5}
 .ib{width:46px;height:46px;border-radius:16px;background:#ffffff1f;display:grid;place-items:center;flex:none}
 .ib svg{width:26px;height:26px}
 .ib:active{transform:scale(.94)}
-.ttl{flex:1;text-align:center;line-height:1.1}
-.ttl b{display:block;font-size:19px;letter-spacing:.3px}
-.ttl small{font-size:14px;color:#e7d8ff;font-weight:500}
+.ttl{flex:1;min-width:0;text-align:center;line-height:1.1}
+.ttl b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:19px;letter-spacing:.3px}body.ingame .ttl b{font-size:17px}
+.ttl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#e7d8ff;font-weight:500}
 
 /* stage */
 #stageWrap{position:relative;flex:1;min-height:0;overflow:hidden}
