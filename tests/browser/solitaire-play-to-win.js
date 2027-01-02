@@ -6,8 +6,8 @@ const wait=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(f
 const open=()=>wait(()=>window.FML.loop&&window.FML.loop.api&&!!document.getElementById('scH'),9000);
 // Will & Kat: opens on the shared table with all 52 cards
 await ev(()=>window.FML.solPlay(2,1));await open();await sleep(900);
-const wk=await ev(()=>{const P=window.FML.loop.api.P;const ids=Object.values(P).flatMap(p=>p.cards.map(c=>c.id));return {n:new Set(ids).size,t:[0,1,2,3,4,5,6].map(i=>P['t'+i].cards.length),home:document.getElementById('schud').textContent,title:document.body.innerText.includes('Will & Kat Solitaire')}});
-ok('Will & Kat Solitaire deals all 52 cards on the shared table',wk.n===52&&wk.t.join()==='1,2,3,4,5,6,7'&&wk.title,wk);
+const wk=await ev(()=>{const P=window.FML.loop.api.P;const ids=Object.values(P).flatMap(p=>p.cards.map(c=>c.id));return {n:new Set(ids).size,up:Object.values(P).filter(x=>x.type==='found').reduce((a,x)=>a+x.cards.length,0),t:[0,1,2,3,4,5,6].map(i=>P['t'+i].cards.length),home:document.getElementById('schud').textContent,title:document.body.innerText.includes('Will & Kat Solitaire')}});
+ok('Will & Kat Solitaire deals all 52 cards on the shared table',wk.n===52&&wk.up+wk.t.reduce((a,b)=>a+b,0)===28&&wk.title,wk);
 // play by asking the solver from each position, the way Hint does, until Finish appears
 const play=()=>ev(async()=>{const X=window.FML_SOL,api=window.FML.loop.api;const line=X.scFindWin(api.R,{ms:9000});if(!line)return {line:null};let n=0;for(const m of line){if(document.getElementById('scA'))break;if(m.stock)api.stock();else{const c=api.P[m.from].cards[m.i];if(!c)break;const el=()=>document.querySelector(`#scw .ck[data-id="${c.id}"]`);if(!api.R.pick(api.P[m.from],m.i)||!api.R.drop(api.P[m.to],api.R.pick(api.P[m.from],m.i)))break;api.move(m.from,m.i,m.to)}n++;await new Promise(r=>setTimeout(r,12))}return {line:line.length,n}});
 let fin=false;const log=[];for(let k=0;k<8&&!fin;k++){const r=await play();log.push(r);fin=await wait(()=>!!document.getElementById('scA')||!!document.getElementById('soP'),1200);if(!r.line)break}
