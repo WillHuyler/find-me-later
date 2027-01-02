@@ -33,7 +33,7 @@ const bad=await ev(()=>{const api=window.FML.loop.api;for(const k in api.P){cons
 if(bad){await q.drag([[bad.x0,bad.y0],[bad.x1,bad.y1]],300);await sleep(800);const r=await ev(b=>{const e=document.querySelector(`#scw .ck[data-id="${b.id}"]`).getBoundingClientRect();return {dx:Math.abs(e.left-b.left),dy:Math.abs(e.top-b.top)}},bad);ok('a card dropped where it cannot go slides back',r.dx<2&&r.dy<2,r)}
 const ig=await integ();ok('no card is lost or doubled after moves, undo and redo',ig.n===52&&ig.u===52,ig);
 // settings: instant, large print, deck on the right
-await tap('#scO');await sleep(500);await tap('.scseg[data-k="anim"] button[data-v="instant"]');await tap('.scseg[data-k="lp"] button[data-v="true"]');await tap('.scseg[data-k="left"] button[data-v="true"]');await tap('#soK');await sleep(700);
+await tap('#scMenu');await sleep(450);await tap('#scO');await sleep(500);await tap('.scseg[data-k="anim"] button[data-v="instant"]');await tap('.scseg[data-k="lp"] button[data-v="true"]');await tap('.scseg[data-k="left"] button[data-v="true"]');await tap('#soK');await sleep(700);
 const so=await ev(()=>{const w=document.getElementById('scw');const st=document.querySelector('#scw .slot[data-p="stock"]')||null;const api=window.FML.loop.api;const sc=api.P.stock.cards[0];const se=sc?document.querySelector(`#scw .ck[data-id="${sc.id}"]`):st;const r=se.getBoundingClientRect();return {lp:w.classList.contains('lp'),inst:w.classList.contains('sp-instant'),stockX:r.left,W:innerWidth,opt:window.FML.S.arc.solc.opt}});
 ok('settings: instant cards, large print and the deck on the right all apply at once',so.lp&&so.inst&&so.stockX>so.W/2,so);
 await p.screenshot({path:OUT+'/sol_t2.png'});
@@ -43,9 +43,9 @@ ok('with Safe cards on, an ace goes up to the aces by itself',au.skip||au.inF,au
 const ig2=await integ();ok('still 52 cards after the ace went up',ig2.n===52&&ig2.u===52,ig2);
 // Dad's Favorite Table
 await ev(()=>window.FML.solcPlay('dad'));await sleep(4500);await ev(()=>{const b=document.getElementById('hwX');if(b)b.click()});
-const dd=await ev(()=>({hud:document.getElementById('schud').textContent.trim(),hint:!!document.getElementById('scH'),bar:[...document.querySelectorAll('#scbar button')].map(b=>b.textContent)}));
+const dd=await ev(()=>({hud:document.getElementById('schud').textContent.trim(),hint:!!document.getElementById('scH'),bar:[...document.querySelectorAll('.sctools button')].map(b=>b.textContent)}));
 ok("Dad's Favorite Table has no clock, no score and no hint nagging",dd.hud===''&&!dd.hint,dd);
-await tap('#scDad');await sleep(500);await tap('#dpSug');await tap('[data-dm="1"]');await tap('[data-dr="fireside"]');await tap('#dpSave');await sleep(4500);
+await tap('#scMenu');await sleep(450);await tap('#scDad');await sleep(500);await tap('#dpSug');await tap('[data-dm="1"]');await tap('[data-dr="fireside"]');await tap('#dpSave');await sleep(4500);
 const dset=await ev(()=>window.FML.S.arc.solc.dad);
 ok("Make it yours saves the suggested plaque words, soft piano and the fireplace",dset.plaque==='For Dad. There is always time for one more hand.'&&dset.music===true&&dset.room==='fireside',dset);
 await p.screenshot({path:OUT+'/sol_t3.png'});

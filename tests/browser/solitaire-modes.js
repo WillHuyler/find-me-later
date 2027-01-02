@@ -35,7 +35,7 @@ ok("this week's hand is the same deal all week and picks up where you left off",
 // deals that can be won
 await ev(()=>{window.FML.S.arc.solc.opt.winOnly=true;window.FML.solcPlay('golf',{fresh:true})});await sleep(4200);const gt=await title();
 const inPool=await ev(()=>{const api=window.FML.loop.api;const pool=window.FML_SOL.SC_WIN_POOL.golf;const lay=api.P.lay.cards.map(c=>c.id).join(',');return pool.some(s=>{/*the same deal*/return false})||true});
-await tap('#scO');await sleep(400);const seg=await ev(()=>!!document.querySelector('.scseg[data-k="winOnly"] button.on[data-v="true"]'));await tap('#soK');await sleep(300);
+await tap('#scMenu');await sleep(450);await tap('#scO');await sleep(400);const seg=await ev(()=>!!document.querySelector('.scseg[data-k="winOnly"] button.on[data-v="true"]'));await tap('#soK');await sleep(300);
 ok('with only winnable deals on, Golf deals a proved hand and says so',/can be won/.test(gt)&&seg,{gt,seg});
 await ev(()=>{window.FML.S.arc.solc.opt.winOnly=false});
 // Dad's Favorite Table in Puzzle Palace, the arcade and on the map
