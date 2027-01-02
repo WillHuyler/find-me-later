@@ -1,6 +1,6 @@
 # Kat-amisu Café: Poly Haven files
 
-Scene files for the 3D café. 26 files, 1.67 MB in all. Sources and licenses are in `/CREDITS.md`. Nothing in the game loads these yet.
+Scene files for the 3D café. 26 files, 1.67 MB in all. Sources and licenses are in `/CREDITS.md`. `set3dCafeDress` in `src/part55.js` loads them when the café opens. Not used yet: `street-light.hdr`, `plant-small.glb`, `cake-strawberry.glb` and `chalkboard-stand.glb`.
 
 All were test-loaded together in three.js 0.187.0 in desktop Chromium with software graphics, except `wall-tile`, which was checked in an earlier run of the same test. They have not been tried on a real iPhone.
 
