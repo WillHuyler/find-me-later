@@ -83,3 +83,20 @@ The solitaire card faces, the twelve card art sets and their backs, the king, qu
 ## Bonntown
 
 Bonntown (created by Chloe) keeps its own asset and music register in `bonntown/docs/LICENSES.md`. The arcade only adds a launcher for it (`src/part106.js`).
+
+## Union Deck Museum (in Kat's Solitaire Collection)
+
+- The 14 deck pictures, the "next deck" picture, the signs, plates and wall text are original drawings made in code (`src/part107.js`). They are not copies of real cards. They name the unions so people know whose deck is described, and use no union's logo or artwork.
+- The history comes from library and museum records and the unions' own history pages, found through web search on January 2, 2027. Decks known only from sellers' listings are marked that way in the museum. Each deck links to where to learn more.
+- The hall also uses these café files, credited above: Herringbone Parquet, Painted Plaster Wall and Potted Plant 02.
+
+Poly Haven files in `assets/museum/`, license [CC0](https://polyhaven.com/license), downloaded January 2, 2027:
+
+| What | Made by | Source | License | Files | Changes |
+|---|---|---|---|---|---|
+| Dark Wood | Dario Barresi, Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/dark_wood | CC0 | `textures/wood-*.webp` | Shrunk |
+| Ballroom | Sergej Majboroda | https://polyhaven.com/a/ballroom | CC0 | `textures/hall-light.webp` | Shrunk, used only for reflections |
+| Fancy Picture Frame 01 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 | `props/frame.glb` | Painting removed, textures shrunk, compressed |
+| Chandelier 01 | Kirill Sannikov | https://polyhaven.com/a/Chandelier_01 | CC0 | `props/chandelier.glb` | Simplified, textures shrunk, compressed |
+| Ottoman 01 | Caspian Fortune | https://polyhaven.com/a/Ottoman_01 | CC0 | `props/ottoman.glb` | Simplified, textures shrunk, compressed |
+| Vintage Grandfather Clock 01 | Yann Kervran, James Ray Cock | https://polyhaven.com/a/vintage_grandfather_clock_01 | CC0 | `props/clock.glb` | Simplified, textures shrunk, compressed |
