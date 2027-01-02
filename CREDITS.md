@@ -7,6 +7,7 @@ Everything the game ships with, where it comes from, and its license. Add a line
 | What | Version | Source | License | File |
 |---|---|---|---|---|
 | three.js (3D engine), with its RoomEnvironment add-on | 0.187.0, pinned (0.188.0 turned the lake water grey) | npm `three` | MIT | `vendor/three.module.min.js`, license in `vendor/LICENSE-three.txt` |
+| three.js GLTFLoader and MeshoptDecoder add-ons | 0.187.0, same as above | npm `three` (`examples/jsm`) | MIT | `vendor/three-extras.min.js`, loaded only when the café opens; license in `vendor/LICENSE-three.txt` |
 | cannon-es (physics) | 0.20.0 | npm `cannon-es` | MIT | `vendor/cannon-es.min.js`, license in `vendor/LICENSE-cannon-es.txt` |
 
 ## Fonts
