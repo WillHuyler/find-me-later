@@ -1,5 +1,6 @@
 // shared Playwright helpers for real-browser QA of Find Me Later
-const chromium=(m=>m.default||m)(require(require.resolve('@sparticuz/chromium',{paths:[process.env.PW_CHROMIUM_DIR||require('path').join(__dirname,'node_modules')]})));const {chromium:pw,devices}=require(process.env.PW_PLAYWRIGHT||'playwright');
+const chromium=(()=>{try{const m=require(require.resolve('@sparticuz/chromium',{paths:[process.env.PW_CHROMIUM_DIR||require('path').join(__dirname,'node_modules')]}));return m.default||m}catch(e){return {args:[],executablePath:async()=>undefined}}})();// falls back to Playwright's own browser
+const {chromium:pw,devices}=require(process.env.PW_PLAYWRIGHT||'playwright');
 exports.open=async(o={})=>{const exe=await chromium.executablePath();const px=process.env.HTTPS_PROXY||process.env.https_proxy;
  const b=await pw.launch({executablePath:exe,headless:true,args:[...chromium.args.filter(a=>!a.startsWith('--single-process')),'--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--ignore-certificate-errors','--js-flags=--expose-gc','--enable-precise-memory-info'],proxy:px?{server:px,bypass:'127.0.0.1,localhost'}:undefined});
  const ctx=await b.newContext({viewport:{width:o.w||402,height:o.h||742},deviceScaleFactor:o.dpr||1,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261223.19',ignoreHTTPSErrors:true});

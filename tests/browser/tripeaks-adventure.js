@@ -19,7 +19,7 @@ ok('Trust Me points at a card you can play',hint>=1,hint);
 // play the solver's line with real taps on the cards and the deck
 const path=await ev(()=>window.FML_SOL.scTPSolve(window.FML_SOL.SC_CAMP[0].deals[0][0],6e5).path);
 let tapped=0;for(const step of path){if(step<0){const sid=await ev(()=>{const s=window.FML.loop.api.P.stock.cards;return s[s.length-1].id});await tap(`#scw .ck[data-id="${sid}"]`,{wait:60})}else{const cid=await ev(i=>window.FML.loop.api.P.lay.cards[i].id,step);await tap(`#scw .ck[data-id="${cid}"]`,{wait:60})}tapped++}
-await sleep(2600);
+for(let k=0;k<70&&!(await ev(()=>!!document.getElementById('scwR')));k++)await sleep(120);await sleep(500);
 const win=await ev(()=>({h2:document.querySelector('#mcard h2')&&document.querySelector('#mcard h2').textContent,stars:window.FML.S.arc.solc.camp.beach.stars,art:!!document.getElementById('sccArt2')}));
 ok('playing the winning line by tapping cards clears the peaks and earns three stars',win.stars[0]===3&&/perfect clear/i.test(win.h2||'')&&win.art,{taps:tapped,win});
 await p.screenshot({path:OUT+'/camp_win.png'});
