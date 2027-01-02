@@ -32,3 +32,4 @@ Environment: `PW_PLAYWRIGHT` (path to playwright), `PW_CHROMIUM_DIR` (folder hol
 
 - `solitaire.js` also checks that cards use the printed-card look and that an old save moves once to the Union Hall back.
 - `legacy-room.js` opens The Legacy Card Room and checks the Macmillan Legacy Room, the Legacy deck and Continue.
+- `node cafe-look.js out 1,15,8`: Kat-amisu Café: takes a picture of each listed shift at phone size, prints draw calls and triangles per frame, and fails on any page error or if opening the café downloads 5 MB or more. Uses the normal `playwright` package.
