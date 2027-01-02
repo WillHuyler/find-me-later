@@ -48,7 +48,7 @@ BT.Game.prototype.setupActivities = function () {
 
   /* ---- café: a chalkboard by the door ---- */
   A.cafe = { x: W.cafe.x + 5, z: W.cafe.z + 2.2 };
-  { const g = new THREE.Group(); const bd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.06), std(0x24302a, 0.9)); bd.position.y = 0.9; bd.rotation.x = -0.18; g.add(bd); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.3, 0.06), std(0x8a6a4a)); l.position.set(sx * 0.42, 0.62, 0.08); g.add(l); } const t = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff })); t.position.set(0, 1.1, 0.045); t.rotation.x = -0.18; g.add(t); g.position.set(A.cafe.x, gy(A.cafe.x, A.cafe.z), A.cafe.z); W.group.add(g); }
+  { const g = new THREE.Group(); const bd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.06), std(0x24302a, 0.9)); bd.position.y = 0.9; bd.rotation.x = -0.18; g.add(bd); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.3, 0.06), std(0x8a6a4a)); l.position.set(sx * 0.42, 0.62, 0.08); g.add(l); } const t = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff })); t.position.set(0, 1.1, 0.045); t.rotation.x = -0.18; g.add(t); g.position.set(A.cafe.x, gy(A.cafe.x, A.cafe.z), A.cafe.z); W.group.add(g); A.cafeBoard = g; }
   G.addTrigger({ key: 'cafe_shift', label: 'Work a café shift', icon: 'cup', can: () => !G.mission && !G.carry && near(A.cafe.x, A.cafe.z, 2.4), fn: () => G.openCafe() });
 
   /* ---- puppies and the shelter ---- */
@@ -68,7 +68,11 @@ BT.Game.prototype.setupActivities = function () {
   { const fy = W.fort.y, z0 = W.fort.z; A.run = { posts: [], start: { x: 14, z: z0 }, end: null };
     let x = 18; const hs = [0.6, 1.0, 1.4, 1.0, 1.6, 2.0, 1.5, 2.2, 2.6, 2.0, 2.8, 3.2];
     const mat = std(0x8a6a4a), top = std(0xffc83d, 0.5);
-    hs.forEach((h, i) => { const zz = z0 + (i % 2 ? 1.4 : -1.4), m = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, h, 12), mat); m.position.set(x, fy + h / 2, zz); m.castShadow = true; W.group.add(m); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 12), top); cap.position.set(x, fy + h + 0.03, zz); W.group.add(cap); W.addSolid(x - 0.5, x + 0.5, zz - 0.5, zz + 0.5, fy + h); A.run.posts.push({ x, z: zz, y: fy + h }); x += 2.9; });
+    // the posts and their yellow caps are drawn as two instanced meshes: 2 draw calls for the whole course
+    const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.62, 0.7, 1, 12).translate(0, 0.5, 0), mat, hs.length), capI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 12), top, hs.length); postI.castShadow = true;
+    const M4 = new THREE.Matrix4();
+    hs.forEach((h, i) => { const zz = z0 + (i % 2 ? 1.4 : -1.4); postI.setMatrixAt(i, M4.makeScale(1, h, 1).setPosition(x, fy, zz)); capI.setMatrixAt(i, M4.makeTranslation(x, fy + h + 0.03, zz)); W.addSolid(x - 0.5, x + 0.5, zz - 0.5, zz + 0.5, fy + h); A.run.posts.push({ x, z: zz, y: fy + h }); x += 2.9; });
+    postI.computeBoundingSphere(); capI.computeBoundingSphere(); W.group.add(postI, capI);
     // a balance beam up to the finish platform
     const bx0 = x, bx1 = x + 7, py = fy + 3.2; const beam = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, 0.25, 0.45), mat); beam.position.set((bx0 + bx1) / 2, py, z0); W.group.add(beam); W.addSolid(bx0, bx1, z0 - 0.25, z0 + 0.25, py + 0.12);
     const pf = new THREE.Mesh(new THREE.BoxGeometry(5, 0.4, 5), std(0x5a3a22)); pf.position.set(bx1 + 2.5, py - 0.08, z0); W.group.add(pf); W.addSolid(bx1, bx1 + 5, z0 - 2.5, z0 + 2.5, py + 0.12, { bottom: py - 0.3 });
@@ -102,7 +106,11 @@ BT.Game.prototype.setupActivities = function () {
     // photo wall
     { const g = grp(cx - 17, cz + 5); for (let i = 0; i < 5; i++) { const fr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.08), std([0xff6fae, 0x7ad04a, 0x2f6ad8, 0xffc83d, 0xc04ad8][i])); fr.position.set(-2.4 + i * 1.2, 1.6 + (i % 2) * 0.5, 0); g.add(fr); } const bd = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.6, 0.12), std(0x8a6a4a)); bd.position.set(0, 1.8, -0.1); g.add(bd); g.rotation.y = Math.PI / 2; A.fair.gallery = g; }
     // bunting and lanterns across the green
-    { const g = grp(cx, cz + 14); const cols = [0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a, 0xff6fae]; for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 3), new THREE.MeshStandardMaterial({ color: cols[i % 5], side: THREE.DoubleSide })); const t = i / 23; f.position.set(-22 + t * 44, 5.2 - Math.sin(t * Math.PI) * 0.9, (k ? 6 : -6)); f.rotation.x = Math.PI; g.add(f); }
+    { const g = grp(cx, cz + 14); const cols = [0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a, 0xff6fae];
+      // 48 little flags as one instanced mesh with a colour each
+      const fl = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.45, 3).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 48); const M4 = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) { const t = i / 23; fl.setMatrixAt(n, M4.makeTranslation(-22 + t * 44, 5.2 - Math.sin(t * Math.PI) * 0.9, (k ? 6 : -6))); fl.setColorAt(n, col.set(cols[i % 5])); n++; }
+      fl.computeBoundingSphere(); g.add(fl);
       A.fair.lanterns = []; for (let i = 0; i < 8; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffe0a0, emissive: 0xffb040, emissiveIntensity: 0.2 })); l.position.set(-19 + i * 5.4, 4.4, 0); g.add(l); A.fair.lanterns.push(l); } A.fair.bunting = g; }
     // inventors' corner: a little windmill and a balloon
     { const g = grp(cx + 18, cz + 6); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 4, 8), std(0xf2efe8)); p.position.y = 2; g.add(p); const hub = new THREE.Group(); hub.position.set(0, 4, 0.2); g.add(hub); for (let i = 0; i < 4; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 0.04), std([0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a][i])); bl.position.y = 0.8; const a = new THREE.Group(); a.rotation.z = i * Math.PI / 2; a.add(bl); hub.add(a); } const bal = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), std(0xff6fae, 0.4)); bal.position.set(2.5, 5.5, 0); g.add(bal); A.fair.rides = g; A.fair.hub = hub; A.fair.balloon = bal; }

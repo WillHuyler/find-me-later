@@ -261,3 +261,36 @@ BT.M4 = function (x, y, z, ry, sx, sy, sz, rx, rz) {
   m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx || 1, sy || 1, sz || 1));
   return m;
 };
+
+/* Join the still meshes directly inside a group that share a material into one mesh each, so a car or a
+   prop costs a few draw calls instead of dozens. Only plain meshes with no children are joined; anything
+   that moves on its own (wheels, a rider) lives in its own group and is left alone. */
+BT.mergeStatic = function (group) {
+  const by = new Map();
+  for (const o of group.children.slice()) {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || Array.isArray(o.material) || o.userData.keep) continue;
+    const k = o.material.uuid + (o.castShadow ? 's' : '') + (o.receiveShadow ? 'r' : '');
+    if (!by.has(k)) by.set(k, []); by.get(k).push(o);
+  }
+  let saved = 0;
+  for (const list of by.values()) {
+    if (list.length < 2) continue;
+    let nv = 0, ni = 0;
+    const geos = list.map((o) => { o.updateMatrix(); const g = (o.geometry.index ? o.geometry : o.geometry).clone(); g.applyMatrix4(o.matrix); return g; });
+    for (const g of geos) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let ov = 0, oi = 0;
+    for (const g of geos) {
+      const n = g.attributes.position.count; pos.set(g.attributes.position.array.subarray(0, n * 3), ov * 3);
+      if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, n * 3), ov * 3);
+      if (g.attributes.uv) uv.set(g.attributes.uv.array.subarray(0, n * 2), ov * 2);
+      if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[oi++] = a[i] + ov; } else for (let i = 0; i < n; i++) idx[oi++] = i + ov;
+      ov += n; g.dispose();
+    }
+    const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mg.setIndex(new THREE.BufferAttribute(idx, 1)); mg.computeBoundingSphere();
+    const m = new THREE.Mesh(mg, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow; m.name = 'merged';
+    for (const o of list) { group.remove(o); o.geometry.dispose(); }
+    group.add(m); saved += list.length - 1;
+  }
+  return saved;
+};

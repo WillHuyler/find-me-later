@@ -25,8 +25,9 @@ exports.launch = async function (opts) {
   await page.route('https://bonntown.test/**', (r) => {
     const u = new URL(r.request().url()); const f = require('path').resolve(__dirname, '..') + '/dist' + decodeURIComponent(u.pathname);
     if (opts.noAra && /\/assets\/kids\//.test(u.pathname)) return r.fulfill({ status: 404, body: 'not found' });
+    if (opts.noPolyHaven && /\/assets\/polyhaven\//.test(u.pathname)) return r.fulfill({ status: 404, body: 'not found' });
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'not found' });
-    const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.glb') ? 'model/gltf-binary' : f.endsWith('.js') ? 'application/javascript' : 'application/octet-stream';
+    const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.glb') ? 'model/gltf-binary' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.js') ? 'application/javascript' : 'application/octet-stream';
     return r.fulfill({ status: 200, contentType: type, body: fs.readFileSync(f) });
   });
   await page.goto('https://bonntown.test/index.html');

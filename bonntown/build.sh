@@ -25,3 +25,4 @@ print('dist/index.html', len(html)//1024, 'KB')
 PY
 mkdir -p dist/assets/people && cp assets/people/*.glb dist/assets/people/
 mkdir -p dist/assets/kids && cp assets/kids/*.glb dist/assets/kids/
+mkdir -p dist/assets/polyhaven/props dist/assets/polyhaven/textures && cp assets/polyhaven/props/* dist/assets/polyhaven/props/ && cp assets/polyhaven/textures/* dist/assets/polyhaven/textures/

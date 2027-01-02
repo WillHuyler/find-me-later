@@ -121,3 +121,19 @@ All six reported bugs are fixed and retested by touch (see BUGS.md): the drive g
 
 ## Scorecard
 No score is claimed yet. Chloe's 9.5/10 target needs her playing it on a real device first.
+
+## Poly Haven graphics upgrade (Jan 2, 2027), branch bonntown/polyhaven
+
+Same upgrade as the Kat-amisu Café (pull request 18): real Poly Haven models and textures from local files, drawn look kept if a file fails.
+
+| Part | Status |
+|---|---|
+| Café patio: real round tables, chairs, tea set, plants, chalkboard menu | Done, tested |
+| Boutique: parquet floor, plaster walls, wood and marble counter, plants | Done, tested |
+| Beach house: parquet floor and plaster walls (builder paint too) | Done, tested |
+| Pet Rescue plants, Town Fair bake stall (tables, chairs, cakes, croissants) | Done, tested |
+| Fallback: every Poly Haven file blocked, drawn look stays, play works | Done, 12 of 12 checks |
+| Draw calls: cars 50 to 20 parts, Ridge Run posts and fair flags instanced; downtown 376 to 331 | Done, measured in test browser |
+| Outdoor textures (asphalt, brick, grass, cobble) | Not done: not in the café's Poly Haven set, and Poly Haven is blocked from the build computer |
+| Realistic people still about 17 draw calls each | Not done: needs a texture atlas per character |
+| Real iPhone test | Not done |

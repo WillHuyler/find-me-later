@@ -210,3 +210,11 @@ Not tested here, and needed before anyone calls Bonntown mobile-ready:
 | Y11 | Saving | Corrupted save falls back to the backup copy | loads with progress | honeycombs 2 | Passed |
 | Y01 | Lifecycle | Stopping Bonntown frees the stage; starting again works | stage removed, restarted | 0 -> 1 | Passed |
 | Z03 | Stability | No runtime or shader errors across the run | empty error log and no page errors | none | Passed |
+
+## Poly Haven upgrade checks (Jan 2, 2027), test browser 390x844 and 844x390, real taps
+
+- phtest.js: 12 / 12 (all 9 parts load; café props placed; drawn tables hidden; car parts 16 to 20 each; café shift opens by tap; no errors; with every Poly Haven file blocked, all 9 parts keep the drawn look, café shift still opens, no errors). Downtown draw calls 331 (was 376).
+- edgetest.js: 18 / 18 (play screen, café, album, workbench, fair, adopt, map, pause, wardrobe: every button inside the screen, portrait and landscape).
+- bugtest.js: 12 / 12.
+- validate-assets.js: all checks passed (14 Poly Haven files credited in LICENSES.md).
+- Before and after pictures: screens/ph_cafe_before_after.png, ph_home_before_after.png, ph_boutique_before_after.png, ph_fair_before_after.png.

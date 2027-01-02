@@ -125,6 +125,8 @@ BT.buildCarMesh = function (kind, color) {
     root.add(pivot);
     wheels.push({ pivot, spin, front: !!front });
   }
+  // join still parts that share a paint, trim, chrome or glass material: far fewer draw calls per car
+  BT.mergeStatic(body); for (const w of wheels) BT.mergeStatic(w.spin);
   // contact shadow
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(Wd * 1.5, L * 1.25), BT.mats.blob); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.04; root.add(blob);
   return { root, body, wheels, head, tail, paint, floor: base, seatY: base + (cab === 'roadster' || cab === 'sedan' ? 0.22 : 0.35), seatX: cab === 'buggy' || cab === 'cart' ? 0.3 : 0.42, seatZ: cab === 'cart' ? -0.2 : cab === 'boxy' || cab === 'scout' ? 0.0 : -L * 0.08 };

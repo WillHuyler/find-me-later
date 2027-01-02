@@ -22,6 +22,29 @@ Bonntown costs $0. Nothing was bought, subscribed to or signed up for.
 
 External links inside the game: one "Your own music" section opens https://music.apple.com/ or https://open.spotify.com/ in a new tab. The game sends nothing to those sites and asks for no sign-in.
 
+
+### Poly Haven props and textures (`assets/polyhaven/`)
+
+From [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.com/license) (public domain, commercial use allowed, no credit required; credited here anyway). Downloaded January 2, 2027 and shrunk for the Kat-amisu Café, then reused in Bonntown unchanged. Used for the café patio, boutique, beach house, Pet Rescue and the Town Fair bake stall. If a file fails to load, the game keeps its drawn look.
+
+| What | Made by | Source | License | Files | Changes |
+|---|---|---|---|---|---|
+| Herringbone Parquet | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/herringbone_parquet | CC0 | `floor-parquet-color.webp`, `floor-parquet-normal.webp`, `floor-parquet-arm.webp` in `assets/polyhaven/textures/` | Shrunk |
+| Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | CC0 | `wall-plaster-color.webp`, `wall-plaster-normal.webp`, `wall-plaster-arm.webp` in `assets/polyhaven/textures/` | Shrunk, color lightened |
+| Long White Tiles | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/long_white_tiles | CC0 | `wall-tile-color.webp`, `wall-tile-normal.webp`, `wall-tile-arm.webp` in `assets/polyhaven/textures/` | Shrunk, color lightened |
+| Marble 01 | Rob Tuytel | https://polyhaven.com/a/marble_01 | CC0 | `counter-marble-color.webp`, `counter-marble-normal.webp`, `counter-marble-arm.webp` in `assets/polyhaven/textures/` | Shrunk, color lightened |
+| Wooden Panels | Dimitrios Savva | https://polyhaven.com/a/wooden_panels | CC0 | `counter-wood-color.webp`, `counter-wood-normal.webp`, `counter-wood-arm.webp` in `assets/polyhaven/textures/` | Shrunk, color lightened and made less red |
+| Round Wooden Table 01 | Ulan Cabanilla | https://polyhaven.com/a/round_wooden_table_01 | CC0 | `assets/polyhaven/props/table-round.glb` | Simplified, textures shrunk, compressed |
+| Painted Wooden Chair 01 | Kuutti Siitonen | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | `assets/polyhaven/props/chair.glb` | Textures shrunk, compressed |
+| Potted Plant 02 | Rico Cilliers | https://polyhaven.com/a/potted_plant_02 | CC0 | `assets/polyhaven/props/plant-large.glb` | Simplified, textures shrunk, compressed |
+| Potted Plant 04 | James Ray Cock | https://polyhaven.com/a/potted_plant_04 | CC0 | `assets/polyhaven/props/plant-small.glb` | Simplified, textures shrunk, compressed |
+| Croissant | Greg Zaal, Dario Barresi | https://polyhaven.com/a/croissant | CC0 | `assets/polyhaven/props/croissant.glb` | Simplified, textures shrunk, compressed |
+| Carrot Cake | Greg Zaal, James Ray Cock | https://polyhaven.com/a/carrot_cake | CC0 | `assets/polyhaven/props/cake-carrot.glb` | Simplified, textures shrunk, compressed |
+| Strawberry Chocolate Cake | Kuutti Siitonen | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 | `assets/polyhaven/props/cake-strawberry.glb` | Simplified, textures shrunk, compressed |
+| Tea Set 01 | James Ray Cock, Rico Cilliers, Jurita Burger | https://polyhaven.com/a/tea_set_01 | CC0 | `assets/polyhaven/props/tea-cup-and-pot.glb` | Simplified, textures shrunk, compressed, one cup and the teapot kept |
+| Standing Chalkboard 01 | ParzivalCG | https://polyhaven.com/a/standing_chalkboard_01 | CC0 | `assets/polyhaven/props/chalkboard-stand.glb` | Simplified, textures shrunk, compressed |
+
+
 ## Used only for testing (not shipped)
 
 | Item | License |
