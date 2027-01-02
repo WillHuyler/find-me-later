@@ -10795,6 +10795,39 @@ BT.M4 = function (x, y, z, ry, sx, sy, sz, rx, rz) {
   m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx || 1, sy || 1, sz || 1));
   return m;
 };
+
+/* Join the still meshes directly inside a group that share a material into one mesh each, so a car or a
+   prop costs a few draw calls instead of dozens. Only plain meshes with no children are joined; anything
+   that moves on its own (wheels, a rider) lives in its own group and is left alone. */
+BT.mergeStatic = function (group) {
+  const by = new Map();
+  for (const o of group.children.slice()) {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || Array.isArray(o.material) || o.userData.keep) continue;
+    const k = o.material.uuid + (o.castShadow ? 's' : '') + (o.receiveShadow ? 'r' : '');
+    if (!by.has(k)) by.set(k, []); by.get(k).push(o);
+  }
+  let saved = 0;
+  for (const list of by.values()) {
+    if (list.length < 2) continue;
+    let nv = 0, ni = 0;
+    const geos = list.map((o) => { o.updateMatrix(); const g = (o.geometry.index ? o.geometry : o.geometry).clone(); g.applyMatrix4(o.matrix); return g; });
+    for (const g of geos) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let ov = 0, oi = 0;
+    for (const g of geos) {
+      const n = g.attributes.position.count; pos.set(g.attributes.position.array.subarray(0, n * 3), ov * 3);
+      if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, n * 3), ov * 3);
+      if (g.attributes.uv) uv.set(g.attributes.uv.array.subarray(0, n * 2), ov * 2);
+      if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[oi++] = a[i] + ov; } else for (let i = 0; i < n; i++) idx[oi++] = i + ov;
+      ov += n; g.dispose();
+    }
+    const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mg.setIndex(new THREE.BufferAttribute(idx, 1)); mg.computeBoundingSphere();
+    const m = new THREE.Mesh(mg, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow; m.name = 'merged';
+    for (const o of list) { group.remove(o); o.geometry.dispose(); }
+    group.add(m); saved += list.length - 1;
+  }
+  return saved;
+};
 /* ===== BONNTOWN realistic lighting: image-based lighting from real CC0 skies =====
    The sky photos are Poly Haven HDRIs (CC0), packed by the @pmndrs/assets npm package (CC0)
    as small base64 modules, which load from the same CDN as Three.js. They light every
@@ -12337,10 +12370,10 @@ BT.World.prototype.cafeTable = function (x, z) {
   const g = new THREE.Group(); const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 16), white); top.position.y = 0.75; g.add(top);
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 8), white); leg.position.y = 0.37; g.add(leg);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), white); pole.position.y = 1.5; g.add(pole);
-  const um = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.7 })); um.position.y = 2.6; g.add(um);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), white); pole.position.y = 1.5; g.add(pole); pole.userData.umbrella = true;
+  const um = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.7 })); um.position.y = 2.6; um.userData.umbrella = true; g.add(um);
   for (const a of [0, Math.PI]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.45), white); ch.position.set(Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.95); g.add(ch); const cb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.45), white); cb.position.set(Math.cos(a) * 1.18, 0.7, Math.sin(a) * 0.95); g.add(cb); }
-  g.position.set(x, 0.16, z); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.group.add(g);
+  g.position.set(x, 0.16, z); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.group.add(g); (this.cafeTables = this.cafeTables || []).push(g);
   this.addSolid(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0.9, { noWalk: true });
 };
 BT.World.prototype.barrier = function (x, z, ry) {
@@ -12761,7 +12794,7 @@ BT.buildHomeItem = function (it) {
   const RB = (w, h, d, r) => BT.roundBox(w, h, d, r === undefined ? Math.min(w, h, d) * 0.2 : r, 2);
   const H = 3.0; // wall height
   switch (it.t) {
-    case 'floor': add(BT.boxUV(4, 0.12, 4, 2, 2), M.planks, 0, 0.06); g.children[0].material = pm(c, 0.7); if (c === def.c) g.children[0].material = M.planks; break;
+    case 'floor': add(BT.boxUV(4, 0.12, 4, 2, 2), M.planks, 0, 0.06); g.children[0].material = pm(c, 0.7); if (c === def.c) g.children[0].material = M.phFloor || M.planks; break;
     case 'wall': add(new THREE.BoxGeometry(4, H, 0.2), pm(c), 0, H / 2); add(new THREE.BoxGeometry(4.02, 0.12, 0.24), pm('#ffffff'), 0, 0.06); break;
     case 'window': {
       add(new THREE.BoxGeometry(4, 0.9, 0.2), pm(c), 0, 0.45); add(new THREE.BoxGeometry(4, 0.8, 0.2), pm(c), 0, H - 0.4);
@@ -13021,6 +13054,8 @@ BT.buildCarMesh = function (kind, color) {
     root.add(pivot);
     wheels.push({ pivot, spin, front: !!front });
   }
+  // join still parts that share a paint, trim, chrome or glass material: far fewer draw calls per car
+  BT.mergeStatic(body); for (const w of wheels) BT.mergeStatic(w.spin);
   // contact shadow
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(Wd * 1.5, L * 1.25), BT.mats.blob); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.04; root.add(blob);
   return { root, body, wheels, head, tail, paint, floor: base, seatY: base + (cab === 'roadster' || cab === 'sedan' ? 0.22 : 0.35), seatX: cab === 'buggy' || cab === 'cart' ? 0.3 : 0.42, seatZ: cab === 'cart' ? -0.2 : cab === 'boxy' || cab === 'scout' ? 0.0 : -L * 0.08 };
@@ -13667,6 +13702,8 @@ BT.Game = function (E, W, save, input, audio, radio) {
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
+  // real Poly Haven textures and models, loaded in the background; each part keeps its drawn look if a file fails
+  G.applyPolyHaven();
 
   if (save.inCar && save.inCar.id) { const c = G.cars.find((q) => q.id === save.inCar.id); if (c && save.pos) { c.x = save.pos.x; c.z = save.pos.z; c.ry = save.pos.ry || 0; c.y = W.groundAt(c.x, c.z, 3); c.update(0, null); G.enterCar(c, true); } }
   if (save.pos && save.pos.inside) { /* always come back outside the boutique door */ P.x = W.boutiqueDoor.x; P.z = W.boutiqueDoor.z + 2; P.ry = 0; }
@@ -13696,7 +13733,7 @@ BT.buildBoutique = function (scene) {
   const g = new THREE.Group(); g.position.set(2000, 0, 0); g.visible = false; g.name = 'boutique';
   const floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0xf7e9f0, roughness: 0.3, metalness: 0.05 })); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
   const wallM = new THREE.MeshStandardMaterial({ color: 0xffd6e8, roughness: 0.8, side: THREE.DoubleSide });
-  for (const [x, z, w, d] of [[0, -7, 18, 0.2], [0, 7, 18, 0.2], [-9, 0, 0.2, 14], [9, 0, 0.2, 14]]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 5, d), wallM); wl.position.set(x, 2.5, z); g.add(wl); }
+  const walls = []; for (const [x, z, w, d] of [[0, -7, 18, 0.2], [0, 7, 18, 0.2], [-9, 0, 0.2, 14], [9, 0, 0.2, 14]]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 5, d), wallM); wl.position.set(x, 2.5, z); g.add(wl); walls.push(wl); }
   const ceil = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0xffffff })); ceil.position.y = 5; g.add(ceil);
   // racks of clothes in rainbow colours
   const cols = BT.PALETTE.slice(0, 10);
@@ -13715,7 +13752,7 @@ BT.buildBoutique = function (scene) {
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   scene.add(g);
   const doorSign = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 0.1), new THREE.MeshStandardMaterial({ color: 0xff6fae, emissive: 0xff6fae, emissiveIntensity: 0.3 })); doorSign.position.set(0, 1.5, 6.9); g.add(doorSign);
-  return { g, x: 2000, z: 0, bx: 9, bz: 7, ceil: 5, solids: [[-9, 9, -7.2, -6.8], [-9, 9, 6.8, 7.2], [-9.2, -8.8, -7, 7], [8.8, 9.2, -7, 7], [-7.5, -4.5, 2.5, 3.5], [5.3, 7.7, 2.3, 4.7], [-6, 6, -4.2, -3.8]], mannequins: [mq, mq2] };
+  return { g, x: 2000, z: 0, bx: 9, bz: 7, ceil: 5, solids: [[-9, 9, -7.2, -6.8], [-9, 9, 6.8, 7.2], [-9.2, -8.8, -7, 7], [8.8, 9.2, -7, 7], [-7.5, -4.5, 2.5, 3.5], [5.3, 7.7, 2.3, 4.7], [-6, 6, -4.2, -3.8]], mannequins: [mq, mq2], parts: { floor, walls, counter } };
 };
 
 /* ---------- honeycombs ---------- */
@@ -15069,7 +15106,7 @@ BT.Game.prototype.setupActivities = function () {
 
   /* ---- café: a chalkboard by the door ---- */
   A.cafe = { x: W.cafe.x + 5, z: W.cafe.z + 2.2 };
-  { const g = new THREE.Group(); const bd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.06), std(0x24302a, 0.9)); bd.position.y = 0.9; bd.rotation.x = -0.18; g.add(bd); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.3, 0.06), std(0x8a6a4a)); l.position.set(sx * 0.42, 0.62, 0.08); g.add(l); } const t = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff })); t.position.set(0, 1.1, 0.045); t.rotation.x = -0.18; g.add(t); g.position.set(A.cafe.x, gy(A.cafe.x, A.cafe.z), A.cafe.z); W.group.add(g); }
+  { const g = new THREE.Group(); const bd = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.06), std(0x24302a, 0.9)); bd.position.y = 0.9; bd.rotation.x = -0.18; g.add(bd); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.3, 0.06), std(0x8a6a4a)); l.position.set(sx * 0.42, 0.62, 0.08); g.add(l); } const t = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2), new THREE.MeshBasicMaterial({ color: 0xffffff })); t.position.set(0, 1.1, 0.045); t.rotation.x = -0.18; g.add(t); g.position.set(A.cafe.x, gy(A.cafe.x, A.cafe.z), A.cafe.z); W.group.add(g); A.cafeBoard = g; }
   G.addTrigger({ key: 'cafe_shift', label: 'Work a café shift', icon: 'cup', can: () => !G.mission && !G.carry && near(A.cafe.x, A.cafe.z, 2.4), fn: () => G.openCafe() });
 
   /* ---- puppies and the shelter ---- */
@@ -15089,7 +15126,11 @@ BT.Game.prototype.setupActivities = function () {
   { const fy = W.fort.y, z0 = W.fort.z; A.run = { posts: [], start: { x: 14, z: z0 }, end: null };
     let x = 18; const hs = [0.6, 1.0, 1.4, 1.0, 1.6, 2.0, 1.5, 2.2, 2.6, 2.0, 2.8, 3.2];
     const mat = std(0x8a6a4a), top = std(0xffc83d, 0.5);
-    hs.forEach((h, i) => { const zz = z0 + (i % 2 ? 1.4 : -1.4), m = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, h, 12), mat); m.position.set(x, fy + h / 2, zz); m.castShadow = true; W.group.add(m); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 12), top); cap.position.set(x, fy + h + 0.03, zz); W.group.add(cap); W.addSolid(x - 0.5, x + 0.5, zz - 0.5, zz + 0.5, fy + h); A.run.posts.push({ x, z: zz, y: fy + h }); x += 2.9; });
+    // the posts and their yellow caps are drawn as two instanced meshes: 2 draw calls for the whole course
+    const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.62, 0.7, 1, 12).translate(0, 0.5, 0), mat, hs.length), capI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 12), top, hs.length); postI.castShadow = true;
+    const M4 = new THREE.Matrix4();
+    hs.forEach((h, i) => { const zz = z0 + (i % 2 ? 1.4 : -1.4); postI.setMatrixAt(i, M4.makeScale(1, h, 1).setPosition(x, fy, zz)); capI.setMatrixAt(i, M4.makeTranslation(x, fy + h + 0.03, zz)); W.addSolid(x - 0.5, x + 0.5, zz - 0.5, zz + 0.5, fy + h); A.run.posts.push({ x, z: zz, y: fy + h }); x += 2.9; });
+    postI.computeBoundingSphere(); capI.computeBoundingSphere(); W.group.add(postI, capI);
     // a balance beam up to the finish platform
     const bx0 = x, bx1 = x + 7, py = fy + 3.2; const beam = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, 0.25, 0.45), mat); beam.position.set((bx0 + bx1) / 2, py, z0); W.group.add(beam); W.addSolid(bx0, bx1, z0 - 0.25, z0 + 0.25, py + 0.12);
     const pf = new THREE.Mesh(new THREE.BoxGeometry(5, 0.4, 5), std(0x5a3a22)); pf.position.set(bx1 + 2.5, py - 0.08, z0); W.group.add(pf); W.addSolid(bx1, bx1 + 5, z0 - 2.5, z0 + 2.5, py + 0.12, { bottom: py - 0.3 });
@@ -15123,7 +15164,11 @@ BT.Game.prototype.setupActivities = function () {
     // photo wall
     { const g = grp(cx - 17, cz + 5); for (let i = 0; i < 5; i++) { const fr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.08), std([0xff6fae, 0x7ad04a, 0x2f6ad8, 0xffc83d, 0xc04ad8][i])); fr.position.set(-2.4 + i * 1.2, 1.6 + (i % 2) * 0.5, 0); g.add(fr); } const bd = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.6, 0.12), std(0x8a6a4a)); bd.position.set(0, 1.8, -0.1); g.add(bd); g.rotation.y = Math.PI / 2; A.fair.gallery = g; }
     // bunting and lanterns across the green
-    { const g = grp(cx, cz + 14); const cols = [0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a, 0xff6fae]; for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 3), new THREE.MeshStandardMaterial({ color: cols[i % 5], side: THREE.DoubleSide })); const t = i / 23; f.position.set(-22 + t * 44, 5.2 - Math.sin(t * Math.PI) * 0.9, (k ? 6 : -6)); f.rotation.x = Math.PI; g.add(f); }
+    { const g = grp(cx, cz + 14); const cols = [0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a, 0xff6fae];
+      // 48 little flags as one instanced mesh with a colour each
+      const fl = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.45, 3).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 48); const M4 = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) { const t = i / 23; fl.setMatrixAt(n, M4.makeTranslation(-22 + t * 44, 5.2 - Math.sin(t * Math.PI) * 0.9, (k ? 6 : -6))); fl.setColorAt(n, col.set(cols[i % 5])); n++; }
+      fl.computeBoundingSphere(); g.add(fl);
       A.fair.lanterns = []; for (let i = 0; i < 8; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffe0a0, emissive: 0xffb040, emissiveIntensity: 0.2 })); l.position.set(-19 + i * 5.4, 4.4, 0); g.add(l); A.fair.lanterns.push(l); } A.fair.bunting = g; }
     // inventors' corner: a little windmill and a balloon
     { const g = grp(cx + 18, cz + 6); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 4, 8), std(0xf2efe8)); p.position.y = 2; g.add(p); const hub = new THREE.Group(); hub.position.set(0, 4, 0.2); g.add(hub); for (let i = 0; i < 4; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.6, 0.04), std([0xe84a4a, 0xffc83d, 0x2f6ad8, 0x7ad04a][i])); bl.position.y = 0.8; const a = new THREE.Group(); a.rotation.z = i * Math.PI / 2; a.add(bl); hub.add(a); } const bal = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), std(0xff6fae, 0.4)); bal.position.set(2.5, 5.5, 0); g.add(bal); A.fair.rides = g; A.fair.hub = hub; A.fair.balloon = bal; }
@@ -15328,6 +15373,108 @@ BT.Game.prototype.updateActivities = function (dt) {
     if (A.fwT <= 0 && A.fireworks.length < 4) { A.fwT = 1.2 + Math.random(); const n = 40, pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { const th = Math.random() * 6.28, ph = Math.acos(2 * Math.random() - 1); vel.push([Math.sin(ph) * Math.cos(th) * 9, Math.cos(ph) * 9, Math.sin(ph) * Math.sin(th) * 9]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: [0xff6fae, 0xffc83d, 0x6af0ff, 0x7ad04a][Math.floor(Math.random() * 4)], size: 0.7, transparent: true })); const c = new THREE.Vector3(W.libertyGreen.cx + (Math.random() - 0.5) * 30, 30 + Math.random() * 10, W.libertyGreen.cz + 10 + (Math.random() - 0.5) * 20); pts.position.copy(c); pts.frustumCulled = false; G.E.scene.add(pts); A.fireworks.push({ pts, vel, age: 0 }); G.audio.sfx('stunt'); }
   }
   for (let i = A.fireworks.length - 1; i >= 0; i--) { const f = A.fireworks[i]; f.age += dt; const a = f.pts.geometry.attributes.position; for (let j = 0; j < f.vel.length; j++) { a.setXYZ(j, f.vel[j][0] * f.age, f.vel[j][1] * f.age - 4 * f.age * f.age, f.vel[j][2] * f.age); } a.needsUpdate = true; f.pts.material.opacity = Math.max(0, 1 - f.age / 1.8); if (f.age > 1.8) { G.E.scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); A.fireworks.splice(i, 1); } }
+};
+/* ===== BONNTOWN Poly Haven dressing =====
+   Real textures and models from Poly Haven (CC0), the same shrunk files the Kat-amisu Café uses, loaded from
+   assets/polyhaven/ next to the game. Each part loads on its own; if a file fails, that part keeps the look
+   the game draws in code. Nothing here is needed to play.
+   Used for: the Sunny Side Café patio (tables, chairs, tea sets, plants, the menu board), the Bonntown Boutique
+   and beach-house interiors (parquet floor, plaster walls, marble and wood counter), plants at the Pet Rescue,
+   and a bake stall by the Town Fair bandstand (cakes and croissants). */
+BT.phBase = () => (window.BT_ASSET_BASE || (BT.app && BT.app.opts && BT.app.opts.assetBase) || '') + 'assets/polyhaven/';
+BT.phCache = {};
+BT.phTexLoader = null;
+/* a texture set: -color (sRGB), -normal, -arm (AO and roughness). Resolves to material settings, or rejects. */
+BT.phTexSet = function (set, rx, ry) {
+  const key = set + ':' + rx + ':' + ry; if (BT.phCache[key]) return BT.phCache[key];
+  const L = BT.phTexLoader || (BT.phTexLoader = new THREE.TextureLoader());
+  const one = (suffix, srgb) => new Promise((res, rej) => L.load(BT.phBase() + 'textures/' + set + '-' + suffix + '.webp', (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => rej(new Error(set + '-' + suffix))));
+  return (BT.phCache[key] = Promise.all([one('color', true), one('normal'), one('arm')]).then(([map, normalMap, arm]) => ({ map, normalMap, aoMap: arm, roughnessMap: arm, roughness: 1, metalness: 0 })));
+};
+BT.phMat = function (set, rx, ry, extra) { return BT.phTexSet(set, rx, ry).then((p) => new THREE.MeshStandardMaterial(Object.assign({}, p, extra || {}))); };
+/* a prop: the glTF scene, loaded once and cloned for each use */
+BT.phProp = function (name) {
+  if (BT.phCache['p:' + name]) return BT.phCache['p:' + name];
+  const V = BT._GLTF || (BT._GLTF = BT.vendorGLTF(THREE)); const l = new V.GLTFLoader(); if (BT.MeshoptDecoder) l.setMeshoptDecoder(BT.MeshoptDecoder);
+  return (BT.phCache['p:' + name] = new Promise((res, rej) => l.load(BT.phBase() + 'props/' + name + '.glb', (g) => res(g.scene), undefined, () => rej(new Error(name)))));
+};
+/* many copies of a prop as instanced meshes: one draw call per part, however many copies */
+BT.phInstances = function (scene, placements, opts) {
+  const out = new THREE.Group(); const meshes = []; scene.updateMatrixWorld(true);
+  scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const M = new THREE.Matrix4(), P = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const m of meshes) {
+    const im = new THREE.InstancedMesh(m.geometry, m.material, placements.length);
+    placements.forEach((p, i) => { q.setFromEuler(e.set(0, p.ry || 0, 0)); P.compose(new THREE.Vector3(p.x, p.y, p.z), q, new THREE.Vector3(p.s || 1, p.s || 1, p.s || 1)); M.multiplyMatrices(P, m.matrixWorld); im.setMatrixAt(i, M); });
+    im.castShadow = !!(opts && opts.shadow); im.receiveShadow = true; im.computeBoundingSphere(); out.add(im);
+  }
+  return out;
+};
+BT.Game.prototype.applyPolyHaven = function () {
+  const G = this, W = G.W, E = G.E; G.ph = { ok: [], failed: [] };
+  const done = (name) => G.ph.ok.push(name), fail = (name, e) => { G.ph.failed.push(name); BT.logInfo && BT.logInfo('polyhaven ' + name + ' kept its drawn look: ' + (e && e.message)); };
+  const part = (name, p) => p.then(() => done(name)).catch((e) => fail(name, e));
+  const gy = (x, z) => W.groundAt(x, z, 20);
+  const jobs = [];
+
+  /* Sunny Side Café patio: real tables and chairs under the existing umbrellas, a tea set on each table,
+     plants by the door and the Poly Haven menu board in place of the drawn chalkboard */
+  const tables = W.cafeTables || [];
+  if (tables.length) jobs.push(part('cafe patio', Promise.all([BT.phProp('table-round'), BT.phProp('chair'), BT.phProp('tea-cup-and-pot')]).then(([tb, ch, tea]) => {
+    const tp = [], cp = [], cups = [], pots = [];
+    for (const t of tables) {
+      const x = t.position.x, z = t.position.z, y = t.position.y;
+      tp.push({ x, y, z, s: 0.75 });
+      cp.push({ x: x + 0.95, y, z, ry: -Math.PI / 2 }, { x: x - 0.95, y, z, ry: Math.PI / 2 });
+      cups.push({ x: x + 0.22, y: y + 0.76, z: z + 0.1 }, { x: x - 0.22, y: y + 0.76, z: z - 0.1, ry: Math.PI }); pots.push({ x, y: y + 0.76, z: z - 0.05 });
+      for (const o of t.children) if (!o.userData.umbrella) o.visible = false; // keep the umbrella, swap the drawn table and chairs
+    }
+    const g = new THREE.Group(); g.name = 'ph_cafe';
+    g.add(BT.phInstances(tb, tp, { shadow: true }), BT.phInstances(ch, cp, { shadow: true }));
+    const cup = tea.getObjectByName('cup'), pot = tea.getObjectByName('teapot');
+    if (cup) g.add(BT.phInstances(cup, cups)); if (pot) g.add(BT.phInstances(pot, pots));
+    W.group.add(g);
+  })));
+  jobs.push(part('cafe plants', BT.phProp('plant-large').then((pl) => {
+    const c = W.cafe, pts = [{ x: c.x + 3.6, z: c.z - 2.4 }, { x: c.x - 11.5, z: c.z - 2.4 }, { x: W.boutiqueDoor.x - 2, z: W.boutiqueDoor.z - 0.6 }, { x: W.boutiqueDoor.x + 2, z: W.boutiqueDoor.z - 0.6 }, { x: W.shelter.x - 3, z: W.shelter.door + 0.6 }, { x: W.shelter.x + 3, z: W.shelter.door + 0.6 }];
+    W.group.add(BT.phInstances(pl, pts.map((p) => ({ x: p.x, y: gy(p.x, p.z), z: p.z, s: 1.2 })), { shadow: true }));
+  })));
+  if (G.act && G.act.cafe) jobs.push(part('menu board', BT.phProp('chalkboard-stand').then((cb) => {
+    const a = G.act.cafe, g = cb.clone(true); g.position.set(a.x, gy(a.x, a.z), a.z); g.rotation.y = Math.PI; g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    W.group.add(g);
+    if (G.act.cafeBoard) G.act.cafeBoard.visible = false;
+  })));
+
+  /* the boutique inside: parquet floor, pink plaster walls, a marble and wood counter, plants */
+  const bq = G.interior && G.interior.parts;
+  if (bq) {
+    jobs.push(part('boutique floor', BT.phMat('floor-parquet', 18 / 3.4, 14 / 3.4).then((m) => { bq.floor.material = m; })));
+    jobs.push(part('boutique walls', BT.phMat('wall-plaster', 9, 2.5, { color: 0xffd6e8, side: THREE.DoubleSide }).then((m) => { for (const w of bq.walls) w.material = m; })));
+    jobs.push(part('boutique counter', Promise.all([BT.phMat('counter-marble', 2, 0.7), BT.phMat('counter-wood', 1.4, 0.5)]).then(([mt, wd]) => { bq.counter.material = wd; const top = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.06, 1.1), mt); top.position.set(bq.counter.position.x, 1.13, bq.counter.position.z); G.interior.g.add(top); })));
+    jobs.push(part('boutique plants', Promise.all([BT.phProp('plant-large'), BT.phProp('plant-small')]).then(([pl, ps]) => {
+      G.interior.g.add(BT.phInstances(pl, [{ x: -8.2, y: 0, z: -6.2, s: 1.3 }, { x: 8.2, y: 0, z: -6.2, s: 1.3 }, { x: -8.2, y: 0, z: 6.2, s: 1.3 }]));
+      G.interior.g.add(BT.phInstances(ps, [{ x: bq.counter.position.x + 1, y: 1.16, z: bq.counter.position.z }]));
+    })));
+  }
+
+  /* the beach house and anything built on the home lot: parquet floors and plaster walls where the player
+     kept the default colours (a painted floor or wall keeps its paint) */
+  if (G.home) jobs.push(part('home floor and walls', Promise.all([BT.phMat('floor-parquet', 4 / 3.4, 4 / 3.4), BT.phMat('wall-plaster', 2, 1.5, { color: 0xf4efe6 })]).then(([fl, wl]) => {
+    const M = BT.mats, paint = BT._homePaint || (BT._homePaint = {}); const oldWall = paint['#f4efe6'];
+    BT.mats.phFloor = fl; paint['#f4efe6'] = wl;
+    G.home.root.traverse((o) => { if (!o.isMesh) return; if (o.material === M.planks) o.material = fl; else if (oldWall && o.material === oldWall) o.material = wl; });
+  })));
+
+  /* a bake stall beside the Town Fair bandstand: it shows with the bandstand */
+  if (G.act && G.act.fair && G.act.fair.stage) jobs.push(part('fair bake stall', Promise.all([BT.phProp('table-round'), BT.phProp('chair'), BT.phProp('cake-carrot'), BT.phProp('cake-strawberry'), BT.phProp('croissant')]).then(([tb, ch, c1, c2, cr]) => {
+    const st = G.act.fair.stage, g = new THREE.Group(); g.position.set(7, 0, 0); st.add(g);
+    g.add(BT.phInstances(tb, [{ x: 0, y: 0, z: 0, s: 0.75 }, { x: 0, y: 0, z: 3, s: 0.75 }], { shadow: true }));
+    g.add(BT.phInstances(ch, [{ x: 0.95, y: 0, z: 0, ry: -Math.PI / 2 }, { x: -0.95, y: 0, z: 0, ry: Math.PI / 2 }, { x: 0.95, y: 0, z: 3, ry: -Math.PI / 2 }, { x: -0.95, y: 0, z: 3, ry: Math.PI / 2 }], { shadow: true }));
+    const k = 2.2; // cakes a little bigger than life, so they read on a phone
+    g.add(BT.phInstances(c1, [{ x: -0.2, y: 0.76, z: 0.1, s: k }]), BT.phInstances(c2, [{ x: 0.22, y: 0.76, z: -0.1, s: k }]), BT.phInstances(cr, [{ x: -0.15, y: 0.76, z: 3.1, s: k, ry: 0.4 }, { x: 0.18, y: 0.76, z: 2.9, s: k, ry: 1.9 }]));
+  })));
+
+  return Promise.all(jobs).then(() => { BT.bus.emit('polyhaven', G.ph); return G.ph; });
 };
 /* ===== BONNTOWN interface: title, characters and creator, HUD, map, The Honeydew,
    friends, cipher, cards, settings and pause. Built for thumbs first.

@@ -11,7 +11,7 @@ async function run(b,block){const p=await (await b.newContext({viewport:{width:3
  const play=await p.evaluate(async()=>{const api=window.FML.loop.api,C=api.CF();C.cust=[{id:1,name:'Doc',order:['coffee'],got:[],pat:60,max:60}];const i=C.stations.findIndex(s=>s.item==='coffee');if(i<0)return 'no coffee station';api.station(i);for(let k=0;k<200&&!C.stations[i].ready;k++)api.tick(.05);api.station(i);const before=C.coins;api.serve(0);return C.coins>before?'served':'not served'});
  await p.close();return {...r,play,errs}}
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const a=await run(b,null);const parts=['floor-parquet','wall-plaster','counter-marble','counter-wood','window','table','chair','cup','plant'];
+ const a=await run(b,null);const parts=['floor-parquet','wall-plaster','wall-tile','counter-marble','counter-wood','window','table','chair','cup','pastry','plant'];
  check(parts.every(k=>a.dressed&&a.dressed[k]==='ok'),'every café texture, the window view and every prop loads',a.dressed);
  check(a.calls<200,'level 15 draws under 200 times a frame',{calls:a.calls});check(a.play==='served','an order can be cooked and served',a.play);check(!a.errs.length,'no page errors',a.errs);
  const c=await run(b,/assets\/cafe\/|three-extras/);

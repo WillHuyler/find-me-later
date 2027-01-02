@@ -57,7 +57,7 @@ BT.buildHomeItem = function (it) {
   const RB = (w, h, d, r) => BT.roundBox(w, h, d, r === undefined ? Math.min(w, h, d) * 0.2 : r, 2);
   const H = 3.0; // wall height
   switch (it.t) {
-    case 'floor': add(BT.boxUV(4, 0.12, 4, 2, 2), M.planks, 0, 0.06); g.children[0].material = pm(c, 0.7); if (c === def.c) g.children[0].material = M.planks; break;
+    case 'floor': add(BT.boxUV(4, 0.12, 4, 2, 2), M.planks, 0, 0.06); g.children[0].material = pm(c, 0.7); if (c === def.c) g.children[0].material = M.phFloor || M.planks; break;
     case 'wall': add(new THREE.BoxGeometry(4, H, 0.2), pm(c), 0, H / 2); add(new THREE.BoxGeometry(4.02, 0.12, 0.24), pm('#ffffff'), 0, 0.06); break;
     case 'window': {
       add(new THREE.BoxGeometry(4, 0.9, 0.2), pm(c), 0, 0.45); add(new THREE.BoxGeometry(4, 0.8, 0.2), pm(c), 0, H - 0.4);
