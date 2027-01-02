@@ -1,6 +1,6 @@
 # Kat-amisu Café: Poly Haven files
 
-Scene files for the 3D café. 26 files, 1.68 MB in all. Sources and licenses are in `/CREDITS.md`. Nothing in the game loads these yet.
+Scene files for the 3D café. 26 files, 1.67 MB in all. Sources and licenses are in `/CREDITS.md`. Nothing in the game loads these yet.
 
 All were test-loaded together in three.js 0.187.0 in desktop Chromium with software graphics, except `wall-tile`, which was checked in an earlier run of the same test. They have not been tried on a real iPhone.
 

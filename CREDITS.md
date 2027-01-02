@@ -30,7 +30,7 @@ All from [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.co
 | Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | CC0 | `textures/wall-plaster-*.webp` | Shrunk, color lightened |
 | Long White Tiles | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/long_white_tiles | CC0 | `textures/wall-tile-*.webp` | Shrunk, color lightened |
 | Marble 01 | Rob Tuytel | https://polyhaven.com/a/marble_01 | CC0 | `textures/counter-marble-*.webp` | Shrunk, color lightened |
-| Wooden Panels | Dimitrios Savva | https://polyhaven.com/a/wooden_panels | CC0 | `textures/counter-wood-*.webp` | Shrunk, color lightened |
+| Wooden Panels | Dimitrios Savva | https://polyhaven.com/a/wooden_panels | CC0 | `textures/counter-wood-*.webp` | Shrunk, color lightened and made less red |
 | Round Wooden Table 01 | Ulan Cabanilla | https://polyhaven.com/a/round_wooden_table_01 | CC0 | `props/table-round.glb` | Simplified, textures shrunk, compressed |
 | Painted Wooden Chair 01 | Kuutti Siitonen | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | `props/chair.glb` | Textures shrunk, compressed |
 | Potted Plant 02 | Rico Cilliers | https://polyhaven.com/a/potted_plant_02 | CC0 | `props/plant-large.glb` | Simplified, textures shrunk, compressed |
