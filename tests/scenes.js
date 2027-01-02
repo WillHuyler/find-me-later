@@ -1,5 +1,5 @@
 const fs=require('fs');const src=fs.readFileSync('m3test.js','utf8').split('(async()=>{')[0];
-eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);S().tut.fix=1;const G=W.FML.GREG;const vis=()=>[...D.querySelectorAll('#stageWrap canvas')].filter(c=>c.style.display!=='none').map(c=>c.id).concat(['pickw','mapw','solw','brainw','opw','paw','cafew','bcw'].filter(id=>D.getElementById(id)));
+eval(src+`(async()=>{await until(()=>W.FML&&W.FML.GREG);S().tut.fix=1;const G=W.FML.GREG;const vis=()=>[...D.querySelectorAll('#stageWrap canvas')].filter(c=>c.style.display!=='none').map(c=>c.id).concat(['pickw','mapw','scw','brainw','opw','paw','cafew','bcw'].filter(id=>D.getElementById(id)));
  const bad=[];for(const id of Object.keys(G)){if(!G[id].start)continue;try{G[id].start(1)}catch(e){bad.push(id+' start error '+e.message);continue}await sleep(40);const on=vis();
    W.FML.title();await sleep(10);const t=vis();if(t.length)bad.push(id+' -> title shows '+t.join(','));W.FML.arcadeHome();await sleep(10);const a=vis().filter(x=>x!=='pickw');if(a.length)bad.push(id+' -> arcade shows '+a.join(','));
    const sv=D.querySelector('#stage').innerHTML.length;if(sv>50)bad.push(id+' -> arcade still draws the title art');}

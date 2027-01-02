@@ -42,13 +42,32 @@ All from [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.co
 | Tea Set 01 | James Ray Cock, Rico Cilliers, Jurita Burger | https://polyhaven.com/a/tea_set_01 | CC0 | `props/tea-cup-and-pot.glb` | Simplified, textures shrunk, compressed, one cup and the teapot kept |
 | Standing Chalkboard 01 | ParzivalCG | https://polyhaven.com/a/standing_chalkboard_01 | CC0 | `props/chalkboard-stand.glb` | Simplified, textures shrunk, compressed |
 
+## Card tables: Poly Haven files (in `assets/cards/`)
+
+Used by Kat's Solitaire Collection, Dad's Favorite Table and Will & Kat Solitaire. All from [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.com/license) (public domain, commercial use allowed, no credit required). Downloaded January 2, 2027. Models were simplified and compressed, with small WebP textures. Pictures were shrunk, and the "detail" ones turned into a neutral grain that takes each room's own color. The tea cup on some tables is the café's `assets/cafe/props/tea-cup-and-pot.glb`, listed above.
+
+| File | Source | Artist | License |
+|---|---|---|---|
+| `props/spectacles.glb` | [Round Spectacles](https://polyhaven.com/a/round_spectacles) | Sean Buckley | CC0 |
+| `props/pocket-watch.glb` | [Pocket Watch](https://polyhaven.com/a/pocket_watch) | PierreB3D | CC0 |
+| `props/shell.glb` | [Lambis Shell](https://polyhaven.com/a/lambis_shell) | Kuutti Siitonen | CC0 |
+| `props/lantern.glb` | [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay | CC0 |
+| `props/compass.glb` | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer | CC0 |
+| `props/goblet.glb` | [Brass Goblets](https://polyhaven.com/a/brass_goblets) | Tina | CC0 |
+| `props/pillows.glb` | [Throw Pillows 01](https://polyhaven.com/a/throw_pillows_01) | Serhii Khromov | CC0 |
+| `textures/felt-detail.webp, felt-normal.webp` | [Polar Fleece](https://polyhaven.com/a/polar_fleece) | colormass, Rico Cilliers | CC0 |
+| `textures/velvet-detail.webp, velvet-normal.webp` | [Velour Velvet](https://polyhaven.com/a/velour_velvet) | colormass, Rico Cilliers | CC0 |
+| `textures/leather-detail.webp, leather-normal.webp` | [Brown Leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | CC0 |
+| `textures/wood-dark-color.webp` | [Walnut Veneer 02](https://polyhaven.com/a/walnut_veneer_02) | Jenelle van Heerden | CC0 |
+| `textures/wood-grain-detail.webp` | [Wood Table 001](https://polyhaven.com/a/wood_table_001) | Dimitrios Savva, Rico Cilliers | CC0 |
+
 ## Music and sound
 
 All music and sound effects are made by the game itself with the browser's Web Audio (`src/part2.js`, `src/part92.js`, Molly's Wonderland themes and place sounds in `src/part98.js`, and the solitaire card sounds, table music, fireplace and rain in `src/part99.js`). No recordings, samples or outside tracks are used.
 
 ## Card art
 
-The solitaire card faces, the twelve card art sets and their backs, the king, queen and jack pictures, the twelve rooms and everything on their tables, and the TriPeaks adventure's pictures are drawn by the game's own code (`src/part74.js`, `src/part100.js`, `src/part102.js`, `src/part103.js`). They are original to this game.
+The solitaire card faces, the twelve card art sets and their backs, the king, queen and jack pictures, the rooms, and the TriPeaks adventure's pictures are drawn by the game's own code (`src/part74.js`, `src/part100.js`, `src/part102.js`, `src/part103.js`). They are original to this game. The real wood, cloth and leather grain and some of the things on the tables are the Poly Haven files listed above.
 
 ## Photos
 
@@ -59,7 +78,7 @@ The solitaire card faces, the twelve card art sets and their backs, the king, qu
 
 - Card faces, court cards, the ace of spades and the Union Hall card back are original artwork drawn in code (`src/part105.js`). No images or fonts were downloaded.
 - The Union Hall back is an original design in the spirit of old labour-council giveaway decks. It does not use any real union's name, logo or label.
-- The Legacy Collection back, the Macmillan Union Hall back (clasped hands and M · M initials) and the Macmillan Legacy Room (desk, lighting, dust, card box, frames, prints and other props) are original, drawn in code. They use no AFL-CIO name, logo or artwork, and make no historical claims.
+- The Legacy Collection back, the Macmillan Union Hall back (clasped hands and M · M initials) and the Macmillan Legacy Room (desk, lighting, dust, card box, frames, prints and other props) are original, drawn in code; its wood and felt grain come from the Poly Haven files listed above. They use no AFL-CIO name, logo or artwork, and make no historical claims.
 
 ## Bonntown
 

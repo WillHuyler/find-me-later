@@ -7,7 +7,7 @@ function scWeekKey(d){d=d?new Date(d):new Date();const t=new Date(Date.UTC(d.get
 function scWeekSeed(k){let h=7;for(const ch of k)h=(h*131+ch.charCodeAt(0))%2147480000;return h+101}
 function scWeekGame(k){return SC_WEEK_GAMES[scWeekSeed(k)%SC_WEEK_GAMES.length]}
 function scWeekly(){const k=scWeekKey();solcPlay(scWeekGame(k),{weekly:k})}
-function scWinSeed(rv){const p=SC_WIN_POOL[rv];if(!p||!p.length)return null;return p[Math.floor(Math.random()*p.length)]}
+function scWinSeed(vid){const p=scWinPool(vid);if(!p||!p.length)return null;return p[Math.floor(Math.random()*p.length)]}
 /* how far a hand got: cards moved to the finished piles, or cleared from the layout in games without them */
 function scProgress(P){const fs=Object.values(P).filter(p=>p.type==='found');if(fs.length)return fs.reduce((a,p)=>a+p.cards.length,0);return Object.values(P).reduce((a,p)=>a+p.cards.filter(c=>c.gone).length,0)}
 function scVsRules(){return 'You each play the same deal, one after the other, on this phone. The one who gets more cards home wins. If you both clear the whole deal, fewer moves wins, and if that is level too, the quicker time. Undo is allowed and counts as a move. Tap I\'m done to stop early.'}

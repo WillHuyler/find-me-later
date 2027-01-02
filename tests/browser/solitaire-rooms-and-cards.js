@@ -6,12 +6,12 @@ await sleep(2500);await ev(()=>{const e=document.getElementById('obgIntro');if(e
 await ev(()=>window.FML.solcPlay('klondike',{fresh:true}));await sleep(4000);
 await ev(()=>{const api=window.FML.loop.api;api.stock();api.stock();api.stock()});await sleep(400);
 const snap=()=>ev(()=>JSON.stringify(Object.fromEntries(Object.entries(window.FML.loop.api.P).map(([k,p])=>[k,p.cards.map(c=>c.id+(c.up?'u':'d'))]))));const s0=await snap();const m0=await ev(()=>window.FML.loop.api.moves());
-await tap('#scO');await sleep(500);const rooms=await ev(()=>document.querySelectorAll('.scrooms button').length);ok('the settings sheet offers 13 rooms, the Legacy Room first',rooms===13,rooms);
+await tap('#scMenu');await sleep(450);await tap('#scO');await sleep(500);const rooms=await ev(()=>document.querySelectorAll('.scrooms button').length);ok('the settings sheet offers 13 rooms, the Legacy Room first',rooms===13,rooms);
 await tap('.scrooms button[data-v="aquarium"]');await sleep(1200);await tap('.scseg[data-k="look"] button[data-v="dark"]');await tap('.scseg[data-k="view"] button[data-v="angled"]');await tap('.scseg[data-k="touch"] button[data-v="long"]');await tap('#soK');await sleep(900);
 const a1=await ev(()=>({room:window.FML.loop.api.room(),dk:document.getElementById('scw').classList.contains('dk'),tilt:document.getElementById('scw').classList.contains('tilt'),opt:window.FML.S.arc.solc.opt,moves:window.FML.loop.api.moves()}));const s1=await snap();
 ok('changing the room, the card look and the view keeps the hand exactly as it was',a1.room==='aquarium'&&a1.dk&&a1.tilt&&a1.opt.touch==='long'&&s1===s0&&a1.moves===m0,{room:a1.room,dk:a1.dk,tilt:a1.tilt,same:s1===s0});
 await p.screenshot({path:OUT+'/s2_room.png'});
-await tap('#scDecks');await sleep(500);const arts=await ev(()=>({n:document.querySelectorAll('[data-art]').length,locked:document.querySelectorAll('[data-art]:disabled').length}));ok('the Cards sheet shows 12 art sets, some still to unlock',arts.n===12&&arts.locked>0,arts);
+await tap('#scMenu');await sleep(450);await tap('#scDecks');await sleep(500);const arts=await ev(()=>({n:document.querySelectorAll('[data-art]').length,locked:document.querySelectorAll('[data-art]:disabled').length}));ok('the Cards sheet shows 12 art sets, some still to unlock',arts.n===12&&arts.locked>0,arts);
 await tap('[data-art="beach"]');await sleep(500);await tap('#artX');await sleep(500);const s2=await snap();const a2=await ev(()=>({cls:document.getElementById('scw').className,art:window.FML.S.arc.solc.art}));
 ok('picking new card art redraws the cards and keeps the hand',a2.art==='beach'&&/art-beach/.test(a2.cls)&&s2===s0,a2);
 // screen reader names: face-up cards say what they are, face-down ones do not give themselves away
