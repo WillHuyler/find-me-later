@@ -2,7 +2,7 @@
    Corner ranks and suits always sit in the usual places; each set changes the paper, the inks,
    the court pictures and a small motif, all drawn in code and original to this game. */
 const SC_ARTS=[
- {id:'vintage',n:'Vintage Classic',need:0,bg:'linear-gradient(160deg,#fffefa,#f4efe4)',edge:'#d8d0c0',blk:'#1a1a1a',red:'#c8202e',robe:['#3a4e9a','#e24a58'],trim:'#d9a93a',tint:['#f1f4ff','#fff1f2'],back:'otter'},
+ {id:'vintage',n:'Vintage Classic',need:0,bg:'linear-gradient(160deg,#fffefa,#f4efe4)',edge:'#d8d0c0',blk:'#1a1a1a',red:'#c8202e',robe:['#3a4e9a','#e24a58'],trim:'#d9a93a',tint:['#f1f4ff','#fff1f2'],back:'union'},
  {id:'beach',n:'Orange Beach',need:0,bg:'linear-gradient(170deg,#fff8ec,#fbe8cc)',edge:'#e8c898',blk:'#145a6a',red:'#e0603a',robe:['#1f8aa0','#ff8a5a'],trim:'#ffd06a',tint:['#e6f6f8','#fff0e6'],motif:'sun',back:'sunset'},
  {id:'otter',n:'Princess Otter',need:0,bg:'linear-gradient(170deg,#fffaf2,#f6ead8)',edge:'#d8b890',blk:'#4a2e1a',red:'#d8508a',robe:['#8a6040','#f07aa8'],trim:'#ffd870',tint:['#f8efe4','#fff0f6'],motif:'otter',back:'otter'},
  {id:'highland',n:'Highland Cows',need:2,bg:'linear-gradient(170deg,#fbf6ec,#efe4d0)',edge:'#c8b090',blk:'#3a2a1c',red:'#b84a2a',robe:['#4a5a3a','#c8743a'],trim:'#d8c07a',tint:['#f0f0e4','#fbeee4'],motif:'fringe',back:'tartan'},

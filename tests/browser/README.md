@@ -29,3 +29,6 @@ Environment: `PW_PLAYWRIGHT` (path to playwright), `PW_CHROMIUM_DIR` (folder hol
 - `node solitaire-adventure.js 390 844`: proves all 240 adventure hands can be won with the in-game solvers (set SKIPPROOF=1 to skip that part, which takes a few minutes), checks the chapter list, chapters opening after 10 hands, the 12 pictures and the memory album, and wins a heart-layout TriPeaks hand, a Golf hand and a Pyramid hand by tapping the cards. `node ../campsolve.js lay heart 20 100` (or `golf x`, `pyr x`) searches for new winnable hands.
 - `node solitaire-modes.js 390 844`: Will vs. Kat gives both players the same deal and names the winner by cards home; We Got Us passes the turn after each move; Take a 90 shows no moves, clock or score; this week's hand keeps one deal all week and picks up where you left off; the only-winnable-deals setting deals a proved Golf hand; Dad's Favorite Table shows in Puzzle Palace, the Arcade and on the map.
 - `node solitaire-old-save.js`: makes a save on the live game (serve main on port 8766, or set MAIN_URL), opens this version with it, and checks wins and adventure stars carry over.
+
+- `solitaire.js` also checks that cards use the printed-card look and that an old save moves once to the Union Hall back.
+- `legacy-room.js` opens The Legacy Card Room and checks the Macmillan Legacy Room, the Legacy deck and Continue.

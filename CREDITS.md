@@ -30,3 +30,10 @@ The solitaire card faces, the twelve card art sets and their backs, the king, qu
 ## Photos
 
 `img/kat.jpg`, `img/will.jpg` and `img/us.jpg` are the owners' own photos.
+
+
+## Printed-card look (Kat's Solitaire Collection, Dad's Favorite Table, Will & Kat Solitaire)
+
+- Card faces, court cards, the ace of spades and the Union Hall card back are original artwork drawn in code (`src/part105.js`). No images or fonts were downloaded.
+- The Union Hall back is an original design in the spirit of old labour-council giveaway decks. It does not use any real union's name, logo or label.
+- The Legacy Collection back, the Macmillan Union Hall back (clasped hands and M · M initials) and the Macmillan Legacy Room (desk, lighting, dust, card box, frames, prints and other props) are original, drawn in code. They use no AFL-CIO name, logo or artwork, and make no historical claims.
