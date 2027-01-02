@@ -13,7 +13,7 @@ function set3dBuild(THREE,theme,host){const wrap=$('stageWrap');let cv=$('set3d'
  const fillF=new THREE.DirectionalLight('#ffe2bc',.6);fillF.position.set(0,2.5,8);scene.add(fillF);// returns {medals:[slots],lamp,update(t,dt)}
  // dust or sparkle motes drifting in the light
  const MN=90,mg=new THREE.BufferGeometry(),mp=new Float32Array(MN*3);for(let i=0;i<MN;i++){mp[i*3]=(rnd()-.5)*10;mp[i*3+1]=rnd()*6;mp[i*3+2]=-3+rnd()*5}mg.setAttribute('position',new THREE.BufferAttribute(mp,3));
- const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:T.mote||'#ffe7b0',size:.035,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(motes);
+ const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:T.mote||'#ffe7b0',size:T.softMotes?.06:.035,map:T.softMotes?set3dSoftDot(THREE):null,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(motes);
  const drops=[];let got=0;let flick=0;
  const medalGeo=new THREE.CylinderGeometry(.16,.16,.035,40),ribGeo=new THREE.BoxGeometry(.12,.28,.01);const gold=new THREE.MeshPhysicalMaterial({color:'#ffcc4d',metalness:.65,roughness:.28,clearcoat:1,emissive:'#7a5200',emissiveIntensity:.55});
  const ribMats=['#e0335c','#2f7de1','#36c75a','#9b59ff','#ff8a00'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6}));
@@ -47,20 +47,25 @@ function set3dCafeDress(THREE,scene,P){const base=new URL('assets/cafe/',documen
  const tex=(f,srgb,rep)=>new Promise(res=>TL.load(base+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,()=>res(null)));
  const set=(name,rep,apply)=>Promise.all([tex('textures/'+name+'-color.webp',1,rep),tex('textures/'+name+'-normal.webp',0,rep),tex('textures/'+name+'-arm.webp',0,rep)]).then(([c,n,a])=>{if(!alive())return;if(!c){P.fail(name);return}try{apply({map:c,normalMap:n||null,roughnessMap:a||null,aoMap:a||null,roughness:1,metalness:0});P.done(name)}catch(e){P.fail(name)}});
  set('floor-parquet',[4.7,3.5],m=>{P.floor.material=new THREE.MeshStandardMaterial(m)});
- set('wall-plaster',[8,3.5],m=>{P.wall.material=new THREE.MeshStandardMaterial({...m,color:'#ffe2c0'})});
+ set('wall-plaster',[8,3.5],m=>{P.wall.material=new THREE.MeshStandardMaterial({...m,color:'#fff0da'})});
+ set('wall-tile',[12.6,1],m=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(16,1.27),new THREE.MeshStandardMaterial(m));w.position.set(0,.635,-6.46);w.receiveShadow=true;const r=new THREE.Mesh(new THREE.BoxGeometry(16,.07,.1),new THREE.MeshStandardMaterial({color:'#8a5634',roughness:.5}));r.position.set(0,1.29,-6.44);scene.add(w,r)});
  set('counter-marble',[4.7,.93],m=>{P.ctr.material=new THREE.MeshPhysicalMaterial({...m,clearcoat:.6,clearcoatRoughness:.2})});
  set('counter-wood',[3.5,.5],m=>{const a=P.ctrB.material.slice();a[4]=new THREE.MeshStandardMaterial(m);P.ctrB.material=a});
  tex('sky/street-window.webp',1).then(t=>{if(!alive())return;if(!t){P.fail('window');return}t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;P.glow.material=new THREE.MeshBasicMaterial({map:t,toneMapped:false,fog:false});P.done('window')});
  // props: loaded once, then drawn as instances so many tables and chairs cost one draw each
  import(new URL('vendor/three-extras.min.js',document.baseURI).href).then(X=>{if(!alive())return;const L=new X.GLTFLoader().setMeshoptDecoder(X.MeshoptDecoder);
   const glb=f=>new Promise(res=>L.load(base+'props/'+f,g=>res(g.scene),undefined,()=>res(null)));const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
-  const inst=(root,spots,shadow)=>{root.updateMatrixWorld(true);const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});meshes.forEach(o=>{const im=new THREE.InstancedMesh(o.geometry,o.material,spots.length);spots.forEach((sp,i)=>{E.set(0,sp.ry||0,0);Q.setFromEuler(E);M4.compose(new THREE.Vector3(sp.x,sp.y||0,sp.z),Q,new THREE.Vector3(sp.s,sp.s,sp.s));im.setMatrixAt(i,M4.clone().multiply(o.matrixWorld))});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im)});return meshes.length};
+  const inst=(root,spots,shadow,tag)=>{root.updateMatrixWorld(true);const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});meshes.forEach(o=>{const im=new THREE.InstancedMesh(o.geometry,o.material,spots.length);spots.forEach((sp,i)=>{E.set(0,sp.ry||0,0);Q.setFromEuler(E);M4.compose(new THREE.Vector3(sp.x,sp.y||0,sp.z),Q,new THREE.Vector3(sp.s,sp.s,sp.s));im.setMatrixAt(i,M4.clone().multiply(o.matrixWorld))});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();im.castShadow=!!shadow;im.receiveShadow=true;if(tag)im.userData.pastry=tag;scene.add(im)});return meshes.length};
   const swap=(tag,ok)=>{if(ok)P.hide(tag);(ok?P.done:P.fail)(tag)};
   glb('table-round.glb').then(r=>{if(!alive())return;swap('table',r&&inst(r,P.tables.map(([x,z])=>({x,z,s:.75})),true))});
   glb('chair.glb').then(r=>{if(!alive())return;swap('chair',r&&inst(r,P.tables.flatMap(([x,z])=>[-1,1].map(s=>({x:x+s*.92,z,s:1,ry:s>0?-Math.PI/2:Math.PI/2}))),true))});
   glb('tea-cup-and-pot.glb').then(r=>{if(!alive())return;const cup=r&&r.getObjectByName('cup'),pot=r&&r.getObjectByName('teapot');let ok=false;if(cup){cup.position.set(0,0,0);ok=!!inst(cup,P.tables.map(([x,z])=>({x:x+.18,y:.76,z:z+.1,s:1,ry:.6})),false)}if(pot){pot.position.set(0,0,0);inst(pot,[{x:P.tables[1][0]-.2,y:.76,z:P.tables[1][1]-.1,s:1,ry:-.4}],false)}swap('cup',ok)});
+  // pastries on the counter for the shifts with room for them: a tray of croissants and a carrot cake on a stand
+  Promise.all([glb('croissant.glb'),glb('cake-carrot.glb')]).then(([c,k])=>{if(!alive())return;const ware=new THREE.MeshStandardMaterial({color:'#9fc4cf',roughness:.3});const dish=(pts,x,z,tag)=>{const m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([a,b])=>new THREE.Vector2(a,b)),32),ware);m.position.set(x,1.08,z);m.userData.pastry=tag;m.receiveShadow=true;scene.add(m)};
+   if(c){dish([[0,.012],[.17,.012],[.24,.035],[.245,.03],[.17,0],[0,0]],-.98,.62,1);inst(c,[[-.07,0,.05,.3],[.08,0,.06,-.4],[0,0,-.08,.1],[.01,.055,0,1.2]].map(([x,y,z,ry])=>({x:-.98+x,y:1.095+y,z:.62+z,s:1.05,ry})),false,1)}
+   if(k){dish([[0,.13],[.2,.13],[.21,.14],[.215,.125],[.03,.11],[.025,.03],[.1,.008],[.1,0],[0,0]],1.02,.6,2);inst(k,[{x:1.02,y:1.21,z:.6,s:1.45,ry:.5}],false,2)}(c&&k?P.done:P.fail)('pastry')});
   glb('plant-large.glb').then(r=>{if(!alive())return;swap('plant',r&&inst(r,P.plants.map(([x,z])=>({x,z,s:1.6})),true))});
- }).catch(()=>{['table','chair','cup','plant'].forEach(P.fail)})}
+ }).catch(()=>{['table','chair','cup','pastry','plant'].forEach(P.fail)})}
 // A soft round dot for steam and smoke
 function set3dSoftDot(THREE){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const SET3D_THEMES={
@@ -103,7 +108,7 @@ const SET3D_THEMES={
   const medals=[];for(let i=0;i<5;i++)medals.push(new THREE.Vector3(-.8+i*.4,1.27,2.15));
   return {medals,lamp,update:(t,dt,RM)=>{if(!RM)globe.rotation.y+=dt*.3;lamp.intensity=6+Math.sin(t*7)*.08}}}},
  // Kat-amisu Café: you stand behind the counter; customers wait across it; the stations steam while they cook
- cafe:{cam:[0,2.55,5.6],look:[0,1.35,-1],mote:'#fff2d0',envBg:'#5a4030',build(THREE,scene,rnd){
+ cafe:{softMotes:true,cam:[0,2.55,5.6],look:[0,1.35,-1],mote:'#fff2d0',envBg:'#5a4030',build(THREE,scene,rnd){
   // shared kit lighting: warm morning light through the window, a soft fill, and a generated room reflection
   kitStage(THREE,set3dRenderer(),scene,{bg:'#f2dcc0',fog:['#f2dcc0',11,24],sky:'#fff3e4',ground:'#8a5a3a',hemi:.5,key:'#ffe2b8',keyI:2.4,keyPos:[3.5,6,-4.5],box:8,env:.5,fill:'#ffe8d6',fillI:.35});
   const tx=(w,h,d)=>set3dTex(THREE,w,h,d);
@@ -128,7 +133,20 @@ const SET3D_THEMES={
   const chrome=new THREE.MeshPhysicalMaterial({color:'#e8ecf2',metalness:.7,roughness:.22,clearcoat:1});const black=new THREE.MeshStandardMaterial({color:'#2a2a2e',roughness:.5});
   const st={};const at=(x)=>new THREE.Vector3(x,1.08,1.32);const _ctrC=new THREE.Vector3(0,1.08,1.1);
   // coffee machine
-  st.coffee=(()=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.45),chrome);b.position.y=.3;const tp=new THREE.Mesh(new THREE.BoxGeometry(.72,.06,.47),new THREE.MeshStandardMaterial({color:'#e0335c'}));tp.position.y=.62;const pf=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.12,12),black);pf.position.set(0,.22,.25);const cup=new THREE.Mesh(new THREE.CylinderGeometry(.07,.05,.11,14),new THREE.MeshStandardMaterial({color:'#ffffff'}));cup.position.set(0,.06,.26);g.add(b,tp,pf,cup);g.position.copy(at(-1.64));return g})();
+  st.coffee=(()=>{const g=new THREE.Group();const mk=(geo,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;g.add(o);return o};
+   const rbox=(w,h,d,r)=>{const b=.012,W=w/2-b,H=h/2-b,q=new THREE.Shape();q.moveTo(-W+r,-H);q.lineTo(W-r,-H);q.quadraticCurveTo(W,-H,W,-H+r);q.lineTo(W,H-r);q.quadraticCurveTo(W,H,W-r,H);q.lineTo(-W+r,H);q.quadraticCurveTo(-W,H,-W,H-r);q.lineTo(-W,-H+r);q.quadraticCurveTo(-W,-H,-W+r,-H);const e=new THREE.ExtrudeGeometry(q,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:5});e.translate(0,0,-d/2+b);return e};
+   const steel=new THREE.MeshStandardMaterial({color:'#f4f6fa',metalness:.85,roughness:.24}),red=new THREE.MeshPhysicalMaterial({color:'#d92f4f',roughness:.28,clearcoat:1}),china=new THREE.MeshStandardMaterial({color:'#fffaf2',roughness:.3});
+   const cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||20);
+   mk(rbox(.84,.13,.52,.03),steel,0,.085,0);mk(rbox(.78,.4,.2,.03),china,0,.32,-.14);mk(rbox(.84,.22,.46,.06),red,0,.55,-.02);// base, back panel, enamel head
+   mk(new THREE.BoxGeometry(.66,.012,.26),black,0,.154,.1);for(let k=0;k<9;k++)mk(new THREE.BoxGeometry(.012,.014,.25),steel,-.28+k*.07,.16,.1);// drip tray
+   mk(rbox(.72,.03,.38,.012),steel,0,.675,-.02);// cup shelf
+   [-.2,.2].forEach(x=>{mk(cyl(.075,.085,.08),steel,x,.41,.1);mk(cyl(.08,.07,.04),black,x,.355,.1);mk(new THREE.CapsuleGeometry(.022,.15,4,10),black,x,.35,.25,Math.PI/2-.15);mk(cyl(.016,.012,.05,8),steel,x,.315,.1)});
+   mk(cyl(.06,.06,.02,24),steel,0,.56,.215,Math.PI/2);mk(cyl(.047,.047,.022,24),china,0,.56,.217,Math.PI/2);mk(new THREE.BoxGeometry(.006,.036,.004),black,.008,.568,.231,0,-.5);// pressure gauge
+   [-.3,-.2,.2,.3].forEach(x=>mk(cyl(.02,.02,.025,12),china,x,.55,.22,Math.PI/2));// buttons
+   mk(cyl(.011,.011,.26,8),steel,.37,.33,.15,.25);
+   const cup=(x,y,z)=>{mk(new THREE.LatheGeometry([[0,0],[.034,0],[.052,.03],[.06,.085],[.052,.085],[.044,.03],[0,.014]].map(([a,b])=>new THREE.Vector2(a,b)),18),china,x,y,z);mk(new THREE.TorusGeometry(.022,.007,6,12),china,x+.066,y+.048,z)};
+   cup(-.2,.166,.1);[[-.24,-.08],[-.08,-.1],[.08,-.08],[.23,-.1],[-.16,.05],[.15,.05]].forEach(([x,z])=>cup(x,.69,z));
+   set3dMergeStatic(THREE,g,new Set());g.children.forEach(o=>{o.scale.multiplyScalar(.86);o.position.multiplyScalar(.86)});g.position.copy(at(-1.64));return g})();
   st.eggs=(()=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.6),black);b.position.y=.06;const pan=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.06,24),black);pan.position.y=.16;const hd=new THREE.Mesh(new THREE.BoxGeometry(.35,.03,.05),black);hd.position.set(.38,.17,0);const egg=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.02,20),new THREE.MeshStandardMaterial({color:'#ffffff'}));egg.position.y=.2;const yolk=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshStandardMaterial({color:'#ffb020',roughness:.3}));yolk.scale.y=.6;yolk.position.y=.22;const burner=new THREE.Mesh(new THREE.TorusGeometry(.22,.02,6,24),new THREE.MeshBasicMaterial({color:'#ff5a2a'}));burner.rotation.x=Math.PI/2;burner.position.y=.125;g.add(b,pan,hd,egg,yolk,burner);g.userData.food=[egg,yolk];g.userData.burner=burner;g.position.copy(at(-.82));return g})();
   st.pancake=(()=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.1,.6),black);b.position.y=.05;const plate=new THREE.Mesh(new THREE.BoxGeometry(.84,.02,.54),new THREE.MeshStandardMaterial({color:'#5a5a62',metalness:.5,roughness:.4}));plate.position.y=.11;const cakes=[];for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.04,20),new THREE.MeshStandardMaterial({color:'#e9b26b',roughness:.6}));c.position.set(-.05,.14+i*.045,0);g.add(c);cakes.push(c)}const btr=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.08),new THREE.MeshStandardMaterial({color:'#fff3a0'}));btr.position.set(-.05,.28,0);g.add(b,plate,btr);g.userData.food=[...cakes,btr];g.position.copy(at(0));return g})();
   const caseG=(fill)=>{const g=new THREE.Group();const gl=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.5),new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,transparent:true,opacity:.25,clearcoat:1,depthWrite:false}));gl.position.y=.25;const base=new THREE.Mesh(new THREE.BoxGeometry(.84,.05,.54),woodM);base.position.y=.02;g.add(base,gl);fill(g);return g};
@@ -151,8 +169,9 @@ const SET3D_THEMES={
    reward:()=>{const c=new THREE.Mesh(coinG,coinM);c.position.set(0,2,0);c.userData={t:0,from:new THREE.Vector3(-.5+Math.random(),1.9,-.2),to:new THREE.Vector3(2.3+(Math.random()-.5)*.08,1.1+Math.min(.22,jarN*.012),.8)};jarN++;scene.add(c);coins.push(c);try{sfx.coin()}catch(e){}},
    update:(t,dt,RM,cam)=>{const C=typeof CF!=='undefined'?CF:null;if(!C)return;const have=new Set(C.stations.map(s=>s.item));
     Object.keys(st).forEach(k=>{st[k].visible=have.has(k);rings[k].visible=false});
+    scene.children.forEach(o=>{if(o.userData.pastry){o.visible=have.size<3;if(o.userData.pastry===2)o.position.x=(o.isInstancedMesh?0:1.02)-(have.size<2?1.05:0)/* clear of the coffee machine */}});
     {const vis=Object.keys(st).filter(k=>have.has(k)),n=vis.length;let halfW=1.6;if(cam){const d=cam.position.distanceTo(_ctrC);halfW=d*Math.tan(cam.fov*Math.PI/360)*cam.aspect}const use=halfW*1.84-.66/* room for a station's own width */;let spots;
-     if(n<2||(n-1)*.86<=use){const gap=n<2?0:Math.min(.86,use/(n-1));const off=(n<=3&&n%2&&(n-1)*gap+.62*2<=use+.66)?.62:0/* keep the middle customer in view */;spots=vis.map((k,j)=>[(j-(n-1)/2)*gap+off,1.32])}
+     if(n<2||(n-1)*.86<=use){const gap=n<2?0:Math.min(.86,use/(n-1));const off=(n<=3&&n%2&&(n-1)*gap+.62*2<=use)?.62:0/* keep the middle customer in view */;spots=vis.map((k,j)=>[(j-(n-1)/2)*gap+off,1.32])}
      else{const f=Math.ceil(n/2),gap=Math.min(.86,use/Math.max(1,f-1));spots=vis.map((k,j)=>j<f?[(j-(f-1)/2)*gap,1.36]:[(j-f-(n-f-1)/2)*gap,.56])}
      vis.forEach((k,j)=>{const [x,z]=spots[j];st[k].position.x+=(x-st[k].position.x)*Math.min(1,dt*8);st[k].position.z+=(z-st[k].position.z)*Math.min(1,dt*8);rings[k].position.x=st[k].position.x;rings[k].position.z=st[k].position.z})}
     C.stations.forEach(s=>{const g=st[s.item];if(!g)return;const cooking=s.prog>=0&&!s.ready&&!s.burnt;rings[s.item].visible=s.ready;if(s.ready)rings[s.item].scale.setScalar(1+Math.sin(t*6)*.06);
