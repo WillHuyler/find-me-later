@@ -7,6 +7,7 @@ Everything the game ships with, where it comes from, and its license. Add a line
 | What | Version | Source | License | File |
 |---|---|---|---|---|
 | three.js (3D engine), with its RoomEnvironment add-on | 0.187.0, pinned (0.188.0 turned the lake water grey) | npm `three` | MIT | `vendor/three.module.min.js`, license in `vendor/LICENSE-three.txt` |
+| three.js GLTFLoader and MeshoptDecoder add-ons | 0.187.0, same as above | npm `three` (`examples/jsm`) | MIT | `vendor/three-extras.min.js`, loaded only when the café opens; license in `vendor/LICENSE-three.txt` |
 | cannon-es (physics) | 0.20.0 | npm `cannon-es` | MIT | `vendor/cannon-es.min.js`, license in `vendor/LICENSE-cannon-es.txt` |
 
 ## Fonts
@@ -17,7 +18,29 @@ Everything the game ships with, where it comes from, and its license. Add a line
 
 ## Characters, scenes and textures
 
-All characters (the shared cast in `src/part91.js`), rooms, props and textures are made in code by the game itself. No outside models or images are used.
+All characters (the shared cast in `src/part91.js`), rooms, props and textures are made in code by the game itself. Apart from the Poly Haven files listed below, no outside models or images are used.
+
+## Kat-amisu Café: Poly Haven files (in `assets/cafe/`)
+
+All from [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.com/license) (public domain, commercial use allowed, no credit required). Downloaded January 2, 2027. Each was changed as listed. How to load them: `assets/cafe/README.md`.
+
+| What | Made by | Source | License | Files | Changes |
+|---|---|---|---|---|---|
+| Pretville Street | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/pretville_street | CC0 | `sky/street-window.webp`, `sky/street-light.hdr` | Cropped to a flat view; light map shrunk, sun capped |
+| Herringbone Parquet | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/herringbone_parquet | CC0 | `textures/floor-parquet-*.webp` | Shrunk |
+| Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | CC0 | `textures/wall-plaster-*.webp` | Shrunk, color lightened |
+| Long White Tiles | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/long_white_tiles | CC0 | `textures/wall-tile-*.webp` | Shrunk, color lightened |
+| Marble 01 | Rob Tuytel | https://polyhaven.com/a/marble_01 | CC0 | `textures/counter-marble-*.webp` | Shrunk, color lightened |
+| Wooden Panels | Dimitrios Savva | https://polyhaven.com/a/wooden_panels | CC0 | `textures/counter-wood-*.webp` | Shrunk, color lightened and made less red |
+| Round Wooden Table 01 | Ulan Cabanilla | https://polyhaven.com/a/round_wooden_table_01 | CC0 | `props/table-round.glb` | Simplified, textures shrunk, compressed |
+| Painted Wooden Chair 01 | Kuutti Siitonen | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | `props/chair.glb` | Textures shrunk, compressed |
+| Potted Plant 02 | Rico Cilliers | https://polyhaven.com/a/potted_plant_02 | CC0 | `props/plant-large.glb` | Simplified, textures shrunk, compressed |
+| Potted Plant 04 | James Ray Cock | https://polyhaven.com/a/potted_plant_04 | CC0 | `props/plant-small.glb` | Simplified, textures shrunk, compressed |
+| Croissant | Greg Zaal, Dario Barresi | https://polyhaven.com/a/croissant | CC0 | `props/croissant.glb` | Simplified, textures shrunk, compressed |
+| Carrot Cake | Greg Zaal, James Ray Cock | https://polyhaven.com/a/carrot_cake | CC0 | `props/cake-carrot.glb` | Simplified, textures shrunk, compressed |
+| Strawberry Chocolate Cake | Kuutti Siitonen | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 | `props/cake-strawberry.glb` | Simplified, textures shrunk, compressed |
+| Tea Set 01 | James Ray Cock, Rico Cilliers, Jurita Burger | https://polyhaven.com/a/tea_set_01 | CC0 | `props/tea-cup-and-pot.glb` | Simplified, textures shrunk, compressed, one cup and the teapot kept |
+| Standing Chalkboard 01 | ParzivalCG | https://polyhaven.com/a/standing_chalkboard_01 | CC0 | `props/chalkboard-stand.glb` | Simplified, textures shrunk, compressed |
 
 ## Music and sound
 
