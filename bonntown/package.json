@@ -1,0 +1,18 @@
+{
+  "name": "bonntown",
+  "private": true,
+  "description": "Bonntown by Orange Beach Games. Created by Chloe, Founder and Creative Director.",
+  "scripts": {
+    "build": "sh build.sh",
+    "validate": "node scripts/validate-assets.js",
+    "test:smoke": "node tests/smoke.js",
+    "test:bugs": "node tests/bugtest.js",
+    "test:story": "node tests/libtest.js",
+    "test:qa": "node tests/qa.js"
+  },
+  "devDependencies": {
+    "@pmndrs/assets": "1.7.0",
+    "playwright": "1.63.0",
+    "three": "0.162.0"
+  }
+}
