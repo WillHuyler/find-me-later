@@ -565,10 +565,10 @@ BT.World.prototype.cafeTable = function (x, z) {
   const g = new THREE.Group(); const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 16), white); top.position.y = 0.75; g.add(top);
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 8), white); leg.position.y = 0.37; g.add(leg);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), white); pole.position.y = 1.5; g.add(pole);
-  const um = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.7 })); um.position.y = 2.6; g.add(um);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6), white); pole.position.y = 1.5; g.add(pole); pole.userData.umbrella = true;
+  const um = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0xffb347, roughness: 0.7 })); um.position.y = 2.6; um.userData.umbrella = true; g.add(um);
   for (const a of [0, Math.PI]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.45), white); ch.position.set(Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.95); g.add(ch); const cb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.45), white); cb.position.set(Math.cos(a) * 1.18, 0.7, Math.sin(a) * 0.95); g.add(cb); }
-  g.position.set(x, 0.16, z); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.group.add(g);
+  g.position.set(x, 0.16, z); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.group.add(g); (this.cafeTables = this.cafeTables || []).push(g);
   this.addSolid(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0.9, { noWalk: true });
 };
 BT.World.prototype.barrier = function (x, z, ry) {

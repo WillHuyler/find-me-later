@@ -77,6 +77,8 @@ BT.Game = function (E, W, save, input, audio, radio) {
 
   /* ---------- boutique interior (built away from town, shown when you walk in) ---------- */
   G.interior = BT.buildBoutique(E.scene);
+  // real Poly Haven textures and models, loaded in the background; each part keeps its drawn look if a file fails
+  G.applyPolyHaven();
 
   if (save.inCar && save.inCar.id) { const c = G.cars.find((q) => q.id === save.inCar.id); if (c && save.pos) { c.x = save.pos.x; c.z = save.pos.z; c.ry = save.pos.ry || 0; c.y = W.groundAt(c.x, c.z, 3); c.update(0, null); G.enterCar(c, true); } }
   if (save.pos && save.pos.inside) { /* always come back outside the boutique door */ P.x = W.boutiqueDoor.x; P.z = W.boutiqueDoor.z + 2; P.ry = 0; }
@@ -106,7 +108,7 @@ BT.buildBoutique = function (scene) {
   const g = new THREE.Group(); g.position.set(2000, 0, 0); g.visible = false; g.name = 'boutique';
   const floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0xf7e9f0, roughness: 0.3, metalness: 0.05 })); floor.position.y = -0.1; floor.receiveShadow = true; g.add(floor);
   const wallM = new THREE.MeshStandardMaterial({ color: 0xffd6e8, roughness: 0.8, side: THREE.DoubleSide });
-  for (const [x, z, w, d] of [[0, -7, 18, 0.2], [0, 7, 18, 0.2], [-9, 0, 0.2, 14], [9, 0, 0.2, 14]]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 5, d), wallM); wl.position.set(x, 2.5, z); g.add(wl); }
+  const walls = []; for (const [x, z, w, d] of [[0, -7, 18, 0.2], [0, 7, 18, 0.2], [-9, 0, 0.2, 14], [9, 0, 0.2, 14]]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 5, d), wallM); wl.position.set(x, 2.5, z); g.add(wl); walls.push(wl); }
   const ceil = new THREE.Mesh(new THREE.BoxGeometry(18, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0xffffff })); ceil.position.y = 5; g.add(ceil);
   // racks of clothes in rainbow colours
   const cols = BT.PALETTE.slice(0, 10);
@@ -125,7 +127,7 @@ BT.buildBoutique = function (scene) {
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   scene.add(g);
   const doorSign = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 0.1), new THREE.MeshStandardMaterial({ color: 0xff6fae, emissive: 0xff6fae, emissiveIntensity: 0.3 })); doorSign.position.set(0, 1.5, 6.9); g.add(doorSign);
-  return { g, x: 2000, z: 0, bx: 9, bz: 7, ceil: 5, solids: [[-9, 9, -7.2, -6.8], [-9, 9, 6.8, 7.2], [-9.2, -8.8, -7, 7], [8.8, 9.2, -7, 7], [-7.5, -4.5, 2.5, 3.5], [5.3, 7.7, 2.3, 4.7], [-6, 6, -4.2, -3.8]], mannequins: [mq, mq2] };
+  return { g, x: 2000, z: 0, bx: 9, bz: 7, ceil: 5, solids: [[-9, 9, -7.2, -6.8], [-9, 9, 6.8, 7.2], [-9.2, -8.8, -7, 7], [8.8, 9.2, -7, 7], [-7.5, -4.5, 2.5, 3.5], [5.3, 7.7, 2.3, 4.7], [-6, 6, -4.2, -3.8]], mannequins: [mq, mq2], parts: { floor, walls, counter } };
 };
 
 /* ---------- honeycombs ---------- */
